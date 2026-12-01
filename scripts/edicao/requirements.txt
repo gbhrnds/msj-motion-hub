@@ -1,0 +1,5 @@
+# Estúdio de edição (scripts/edicao). ffmpeg/ffprobe precisam estar no PATH.
+faster-whisper>=1.1
+numpy>=1.26
+pillow>=10
+requests>=2.31

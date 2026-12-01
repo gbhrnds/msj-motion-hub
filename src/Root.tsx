@@ -10,6 +10,8 @@ import { V2Modulos } from "./versoes/v2/V2Modulos";
 import { RELOGIO_NO_LOOP_V3, V3Refinado } from "./versoes/v3/V3Refinado";
 import { framesFase1, framesFase2, VinhetaCompletaV1, VinhetaCompletaV3 } from "./fases/VinhetaCompleta";
 import tokens from "../brand/tokens.json";
+import { calculaEdicao, EdicaoVideo } from "./edicao/EdicaoVideo";
+import { propsVazias } from "./edicao/tipos";
 
 const fps = tokens.video.fps;
 // Fase 1 completa: 10 minutos de loop de conteudo (CLAUDE.md / tokens.json).
@@ -85,6 +87,18 @@ export const RemotionRoot: React.FC = () => {
         fps={fps}
         width={tokens.video.resolution.width}
         height={tokens.video.resolution.height}
+      />
+      {/* Estúdio de edição: vídeo bruto cortado + motion graphics + legendas.
+          Duração vem das props (projects/<projeto>/edicao/props.json). */}
+      <Composition
+        id="EdicaoVideo"
+        component={EdicaoVideo}
+        calculateMetadata={calculaEdicao}
+        durationInFrames={Math.round(propsVazias.duracao * fps)}
+        fps={fps}
+        width={tokens.video.resolution.width}
+        height={tokens.video.resolution.height}
+        defaultProps={propsVazias}
       />
       {/* Só para exportar telas ao Figma (npm run figma:exporta) */}
       <Composition

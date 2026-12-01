@@ -9,7 +9,13 @@
     "lint": "eslint src && tsc",
     "checa:formas": "remotion still src/index.ts ChecaFormas out/checa-formas.png",
     "figma:coletor": "node scripts/figma/coletor.mjs out/figma 4599",
-    "figma:svg": "node scripts/figma/monta-svg.mjs out/figma"
+    "figma:svg": "node scripts/figma/monta-svg.mjs out/figma",
+    "edicao:transcreve": "python3 scripts/edicao/transcreve.py",
+    "edicao:detecta": "python3 scripts/edicao/detecta.py",
+    "edicao:corta": "python3 scripts/edicao/corta.py",
+    "edicao:props": "python3 scripts/edicao/monta_props.py",
+    "edicao:finaliza": "python3 scripts/edicao/finaliza.py",
+    "edicao:visualiza": "python3 scripts/edicao/visualiza.py"
   },
   "repository": {},
   "license": "UNLICENSED",

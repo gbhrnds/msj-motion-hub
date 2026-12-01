@@ -15,10 +15,16 @@ Este hub substitui o fluxo manual em After Effects. O objetivo final é gerar
 o vídeo pronto (mp4) a partir de um arquivo de redação, passando por uma etapa
 de validação visual (storyboard estático) antes do render final.
 
+O hub também é o **estúdio de edição** do produtor: recebe vídeo bruto com fala,
+remove hesitações/pausas, adiciona motion graphics da marca e renderiza o mp4
+(seção "Estúdio de edição" abaixo).
+
 ## Regras técnicas inegociáveis
 - Resolução: **1920x1080**
 - Formato de entrega: **mp4**
-- **Sem áudio** (vídeo mudo)
+- **Sem áudio** (vídeo mudo) — vale para as vinhetas MSJ. Exceção: no estúdio
+  de edição (vídeo bruto com fala) a fala é o conteúdo e é mantida (H.264 + AAC,
+  -16 LUFS)
 - FPS: **23,976fps**
 - Ferramenta de produção: **Remotion** (React + TypeScript), renderizado via Chromium headless
 - Nenhuma produção passa pelo After Effects
@@ -92,6 +98,24 @@ Nunca pule a etapa 3 (storyboard estático) para economizar tempo — é nela qu
 erros de layout são pegos antes de gastar tempo/tokens com animação.
 O storyboard é sempre **estático** (PNGs + PDF); não existe animatic em vídeo.
 
+## Estúdio de edição (vídeo bruto → mp4 editado)
+Fluxo separado da vinheta, em `agents/edicao/` (comece por `E0-visao-geral.md`;
+skill de entrada: `estudio-edicao`). Ferramentas em `scripts/edicao/`
+(Python + ffmpeg) e composição Remotion `EdicaoVideo` em `src/edicao/`.
+Ideias e regras adaptadas de browser-use/video-use e heygen-com/hyperframes
+(créditos em `scripts/edicao/README.md`); o render continua no Remotion.
+
+1. `E1` transcrição palavra a palavra (faster-whisper local; Scribe opcional), em cache
+2. `E2` detecção de fillers/repetições/pausas → **estratégia aprovada** → corte (`edl.json`)
+3. `E3` plano de gráficos (`graficos.json`) → stills → **aprovação**
+4. `E4` render + loudness + autoavaliação dos cortes → entrega
+
+Regras que não mudam: nunca cortar dentro de palavra; nunca cortar antes da
+estratégia aprovada; legenda e gráficos só com o que foi dito ou dado pelo
+usuário (corrigir erro de reconhecimento pode, reescrever a fala não); todo o
+Brandbook vale para os gráficos; arquivos em `bruto/` são imutáveis e mídia
+pesada fica fora do git.
+
 ## Skills do projeto (`.claude/skills/`)
 Instaladas dentro do repositório para valer em qualquer sessão. Cada agente diz
 quando carregar cada uma.
@@ -101,6 +125,7 @@ quando carregar cada uma.
 | `remotion-best-practices` | remotion-dev/skills | 02, 03, 05, 06 |
 | `choreograph` | emilkowalski/skills | 05 (papéis e ordem dos elementos) |
 | `animate` | emilkowalski/skills | 05 (curvas e propriedades) |
+| `estudio-edicao` | do hub (video-use + hyperframes adaptados) | entrada do estúdio de edição (E1–E4) |
 
 Regra de precedência: as skills são genéricas (web/UI). Quando uma skill
 conflitar com este arquivo ou com `brand/tokens.json`, vale o projeto. Skills
@@ -114,8 +139,9 @@ msj-motion-hub/
 ├── CLAUDE.md
 ├── .claude/skills/     → skills de apoio (Remotion + motion), ver seção acima
 ├── brand/              → tokens, shapes SVG, fontes (fonte única da verdade visual)
-├── agents/             → instruções de cada etapa do pipeline
-├── src/                → código Remotion (componentes, motion, composição)
+├── agents/             → instruções de cada etapa do pipeline (edicao/ = estúdio)
+├── scripts/edicao/     → transcrição, detecção de cortes, corte, QA, finalização
+├── src/                → código Remotion (componentes, motion, composição; edicao/)
 └── projects/
     └── AAAA-MM_tipo-de-vinheta/
         ├── redacao.docx (ou .md convertido)
@@ -124,6 +150,8 @@ msj-motion-hub/
         ├── roteiro.json      → saída do parser
         ├── storyboard/       → pngs estáticos
         ├── storyboard.pdf
+        ├── bruto/            → vídeo bruto (estúdio de edição; fora do git)
+        ├── edicao/           → transcrições, EDL, gráficos, props (estúdio)
         └── render/
             └── MSJ_AAAA-MM_tipo_v1.mp4
 ```

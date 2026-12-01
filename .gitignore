@@ -4,3 +4,11 @@ out/
 
 # Render final completo (15 min) passa de 100 MB, limite do GitHub: entregar fora do git
 projects/*/render/MSJ_*_v*.mp4
+
+# Estúdio de edição: mídia bruta e intermediária fica fora do git
+projects/*/bruto/
+projects/*/edicao/base*.mp4
+projects/*/edicao/segmentos*/
+projects/*/edicao/verificacao/
+projects/*/render/*.mp4
+__pycache__/
