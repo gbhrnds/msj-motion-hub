@@ -103,46 +103,61 @@ let h = "";
 h += pag("az", `<div class="k">Retrospectiva 2026 · roteiro técnico final</div>
 <h1>Janela + Faixas</h1>
 <p style="font-size:44px;font-weight:700;margin:30px 0 40px">A fala vira janela; as faixas empurram a história.</p>
-<p style="font-size:28px">Proposta de identidade que mistura as propostas A e C, aplicada às 50 cenas do roteiro final.<br>Inclui a abertura com animação do logo, os templates de cada tipo de tela, o mapa das cenas e os assets que faltam.</p>
-<p style="position:absolute;bottom:80px;font-size:21px;max-width:1650px">Storyboard estático (sem animação). Texto: só o copy do roteiro. Pessoas: frames provisórios do Minuto Jeito Agi até chegar a montagem.</p>`);
+<p style="font-size:28px">v2 · Proposta de identidade que mistura as propostas A e C, aplicada às cenas 01–51 do roteiro final ajustado.<br>Abertura no b-roll, logo agi o vídeo todo, gráficos de altura fixa e a costura retângulo ↔ quadrado.</p>
+<p style="position:absolute;bottom:80px;font-size:21px;max-width:1650px">Storyboard estático; a costura retângulo ↔ quadrado tem animatic à parte. Texto: só o copy do roteiro. Pessoas: frames provisórios do Minuto Jeito Agi até chegar a montagem.</p>`);
 
 h += pag("", `<div class="k">O sistema</div><h2>Tudo é módulo oficial</h2>
-<div style="display:grid;grid-template-columns:1.25fr 1fr;gap:50px;align-items:start">
+<div class="mini" style="display:grid;grid-template-columns:1.35fr 1fr;gap:50px;align-items:start">
 <div>${md(chave(P, "1."))}</div>
 <div><img src="file://${path.join(PROJ, "referencia/modulos-oficiais.png")}" style="width:100%;border-radius:12px"><p style="font-size:19px;margin-top:10px">Módulos oficiais (assets/modulos): os painéis com vão diagonal são a base da janela e das faixas.</p></div></div>`);
 
-h += pag("", `<div class="k">Abertura · logo → pessoa falando (≈3s)</div>` +
+h += pag("", `<div class="k">Abertura · logo → b-roll (≈3s)</div>` +
   grade(4, [
     ["H01", "logo", "O agi sobe de dentro de uma máscara; o pingo verde cresce por último, no próprio lugar."],
-    ["H02", "logo sai, janela sobe", "O logo sai acelerando para cima; a janela de vídeo sobe de baixo, como na referência."],
-    ["H03", "janela cresce", "A janela cresce e abre o módulo de 2 painéis: o painel azul entra pelo vão diagonal."],
-    ["H04", "tela cheia + GC", "Tela cheia; o GC entra: traço verde e nome em Bold, sem placa."],
+    ["H02", "logo vira mosca", "O logo diminui e voa para o canto; um quadrado com o b-roll da cena 01 sobe de baixo."],
+    ["H03", "quadrado → retângulo", "A janela abre até 16:9; a imagem só recorta, nunca distorce."],
+    ["H04", "cena 01 em tela cheia", "B-roll com o V.O. do Marciano; a mosca passa para a versão negativa."],
   ]) + `<div style="margin-top:34px">${md(chave(P, "2.").split("\n").filter((l) => !l.startsWith("|")).join("\n"))}</div>`);
+
+const tq = (f) => `file://${path.join(Q, "transicao", `t${f}.png`)}`;
+const chaves = [
+  ["000", "0f · fala em tela cheia"], ["022", "22f · retângulo → quadrado"], ["040", "40f · quadrado segura"],
+  ["058", "58f · o título empurra o quadrado"], ["080", "80f · barras crescem na largura"], ["142", "142f · próxima fala empurra o dado"],
+  ["178", "178f · quadrado → retângulo"], ["205", "205f · tela cheia + GC"],
+];
+h += pag("", `<div class="k">Costura retângulo ↔ quadrado · animatic RET-2026-Transicao-Quadrado</div>
+<h2>Nossa versão da transição da referência</h2>
+<div class="g" style="grid-template-columns:repeat(4,1fr)">${chaves.map(([f, t]) => `<div><img src="${tq(f)}"><b>${t}</b></div>`).join("")}</div>
+<p style="margin-top:24px">A fala fecha num quadrado com canto de módulo grande, segura ~1s e é empurrada pelo dado; na volta, um quadrado com a próxima fala sobe, empurra o dado e abre até a tela cheia. Sem fade e sem blur; os elementos nunca se sobrepõem.</p>`);
+
+h += pag("mini", `<div class="k">Costura · tempos</div>${md(chave(P, "3.").split("\n").filter((l) => l.startsWith("|")).join("\n"))}
+<div class="k" style="margin-top:30px">Rodapé de período</div>${md(chave(P, "4."))}`);
 
 h += pag("", `<div class="k">Templates (1/2)</div>` +
   grade(3, [
-    ["H05", "T2 · fala → janela → dado", "Cena 07: a fala da Grazi encolhe para janela e os painéis do dado sobem empurrando-a."],
-    ["H06", "T3 · comparativo", "Cena 08: painéis-barra 2025 × 2026 com vão diagonal; 2026 em azul e maior; número conta."],
-    ["H07", "T4b · barras por trimestre", "Cena 09: barras-módulo crescem em sequência; 3T25 e 3T26 em destaque (dados do pptx)."],
-    ["H08", "T4 · de → para", "Cena 29: faixa azul com o título e faixa branca com o valor; o novo valor conta."],
-    ["H09", "T5 · lettering", "Cena 36: número-herói em painel azul; a frase entra palavra a palavra."],
-    ["H10", "T6 · pílulas", "Cena 16: uma pílula por batida da fala; a linha recentraliza."],
+    ["H05", "T1 · fala + GC", "Cenas de fala: tela cheia, mosca negativa, GC sem placa."],
+    ["H06", "T2 · retângulo → quadrado", "Cena 07: a fala da Grazi fecha num quadrado e segura antes do dado."],
+    ["H07", "T3 · comparativo", "Cena 08: módulos de mesma altura; o valor está só na largura; 2026 em azul."],
+    ["H08", "T4b · faixa por trimestre", "Cena 09: um módulo por trimestre, largura = posição; 3T25 e 3T26 em destaque."],
+    ["H09", "T4 · de → para", "Cena 30: duas linhas de módulo; o novo valor em azul e maior."],
+    ["H10", "T5 · lettering", "Cena 37: número-herói em painel azul; a frase entra palavra a palavra."],
   ]));
 
-h += pag("", `<div class="k">Templates (2/2)</div><div style="width:1320px;margin:0 auto">` +
-  grade(2, [
-    ["H11", "T7 · mídia", "Cena 45: o triângulo verde desce pela lista e abre cada veículo com a captura."],
-    ["H12", "T8 · tela dividida", "Cenas 14, 26 e 50: três painéis diagonais; cortes rápidos dentro de cada um."],
-    ["H13", "T9 · transição de ato", "Cenas 05, 19, 27 e 34: faixas azul, verde e branca sobem em cascata; a ilustração chega no último painel."],
-    ["H14", "T10 · encerramento", "Depois da cena 50: frase dos três e logo agi centralizado (exceção 2026-11-19)."],
-  ]) + `</div>`);
+h += pag("", `<div class="k">Templates (2/2)</div>` +
+  grade(3, [
+    ["H11", "T6 · pílulas", "Cena 16: uma pílula por batida da fala; a linha recentraliza."],
+    ["H12", "T7 · mídia", "Cena 46: o triângulo verde desce pela lista e abre a miniatura de cada matéria com a headline."],
+    ["H13", "T8 · tela dividida", "Cenas 14, 27 e 50: três painéis diagonais; cortes rápidos dentro de cada um."],
+    ["H14", "T9 · transição de ato", "Cenas 05, 19, 28, 35 e 42: faixas azul, verde e branca sobem em cascata; a ilustração chega no último painel."],
+    ["H15", "T10 · assinatura", "Cena 51: a mosca volta ao centro e cresce; o vídeo fecha como abriu."],
+  ]));
 
-const mapa = chave(P, "4.").trim().split("\n");
+const mapa = chave(P, "6.").trim().split("\n");
 const cab = mapa.slice(0, 2);
 const corpo = mapa.filter((l) => l.startsWith("|")).slice(2);
 const meio = Math.ceil(corpo.length / 2);
 const notaMapa = mapa.filter((l) => l.trim() && !l.startsWith("|")).join("\n");
-h += pag("mini", `<div class="k">Templates</div>${md(chave(P, "3.").split("\n").filter((l) => l.startsWith("|")).join("\n"))}
+h += pag("mini", `<div class="k">Templates</div>${md(chave(P, "5.").split("\n").filter((l) => l.startsWith("|")).join("\n"))}
 <div class="k" style="margin-top:26px">Mapa das cenas (1/2)</div>${md([...cab, ...corpo.slice(0, 16)].join("\n"))}`);
 h += pag("mini", `<div class="k">Mapa das cenas (2/2)</div>${md([...cab, ...corpo.slice(16)].join("\n"))}${md(notaMapa)}`);
 
@@ -151,8 +166,8 @@ h += pag("mini", `<div class="k">Assets que faltam (1/2)</div>
 h += pag("mini", `<div class="k">Assets que faltam (2/2)</div>
 <h3>Ilustrações das transições</h3>${md(chave(A, "4."))}<h3>Conteúdo e dados</h3>${md(chave(A, "5."))}<h3>GC e pessoas</h3>${md(chave(A, "6."))}<h3>Vídeo</h3>${md(chave(A, "7."))}`);
 
-h += pag("", `<div class="k">Para decidir</div><h2>Decisões e dúvidas</h2>${md(chave(P, "5."))}
-<p style="margin-top:40px"><b>Próximo passo:</b> com o OK nesta proposta, os animatics finais de cada template e da abertura, já no tempo de 23,976fps, prontos para receber a montagem.</p>`);
+h += pag("", `<div class="k">Para decidir</div><h2>Decisões e dúvidas</h2>${md(chave(P, "7."))}
+<p style="margin-top:40px"><b>Próximo passo:</b> com o OK na abertura e na costura, os animatics finais de cada template, já a 23,976fps, prontos para receber a montagem.</p>`);
 
 const htmlPath = path.join(TMP, "proposta.html");
 fs.writeFileSync(htmlPath, `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><style>${css}</style><body>${h}</body></html>`);
