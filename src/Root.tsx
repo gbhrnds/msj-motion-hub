@@ -14,6 +14,7 @@ import { EditorRespiroV1, schemaEditorRespiro } from "./versoes/v1/EditorV1";
 import { LAYOUT_V1 } from "./versoes/v1/layoutV1";
 import { FRAMES_MJA, MinutoJeitoAgi } from "./minuto-jeito-agi/MinutoJeitoAgi";
 import { QUADRO, QUADROS, RetrospectivaStoryboard } from "./retrospectiva/Storyboard";
+import { QUADRO_H, QUADROS_H, RetrospectivaHibrida } from "./retrospectiva/Hibrida";
 
 const fps = tokens.video.fps;
 // Fase 1 completa: 10 minutos de loop de conteudo (CLAUDE.md / tokens.json).
@@ -143,6 +144,14 @@ export const RemotionRoot: React.FC = () => {
         id="RET-2026-Storyboard"
         component={RetrospectivaStoryboard}
         durationInFrames={QUADROS.length * QUADRO}
+        fps={fps}
+        width={tokens.video.resolution.width}
+        height={tokens.video.resolution.height}
+      />
+      <Composition
+        id="RET-2026-Hibrida"
+        component={RetrospectivaHibrida}
+        durationInFrames={QUADROS_H.length * QUADRO_H}
         fps={fps}
         width={tokens.video.resolution.width}
         height={tokens.video.resolution.height}

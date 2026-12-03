@@ -20,22 +20,22 @@ import { CamadaGrafismos } from "../motion/CamadaGrafismos";
 
 export const QUADRO = 30;
 
-const W = 1920;
-const H = 1080;
-const X = 140; // coluna de texto
+export const W = 1920;
+export const H = 1080;
+export const X = 140; // coluna de texto
 
-const FALA_PIU = "projects/retrospectiva-2026/storyboard/provisorio/fala-117.jpg";
-const FALA_MARINA = "projects/retrospectiva-2026/storyboard/provisorio/fala-57.jpg";
-const FALA_BROLL = "projects/retrospectiva-2026/storyboard/provisorio/fala-85.jpg";
+export const FALA_PIU = "projects/retrospectiva-2026/storyboard/provisorio/fala-117.jpg";
+export const FALA_MARINA = "projects/retrospectiva-2026/storyboard/provisorio/fala-57.jpg";
+export const FALA_BROLL = "projects/retrospectiva-2026/storyboard/provisorio/fala-85.jpg";
 const LOGO_POS = "brand/logos/agibank-positive-rgb.svg";
 const LOGO_NEG = "brand/logos/agibank-negative-rgb.svg";
-const SETA_CIMA = "brand/icons/arrow-up.svg";
-const SETA_BAIXO = "brand/icons/arrow-down.svg";
-const SETA_DIR = "brand/icons/arrow-right.svg";
+export const SETA_CIMA = "brand/icons/arrow-up.svg";
+export const SETA_BAIXO = "brand/icons/arrow-down.svg";
+export const SETA_DIR = "brand/icons/arrow-right.svg";
 
 /* ------------------------------------------------------------ primitivas */
 
-const T: React.FC<{
+export const T: React.FC<{
   x: number;
   y: number;
   tam: number;
@@ -68,14 +68,14 @@ const T: React.FC<{
   </div>
 );
 
-const Fundo: React.FC<{ c: string }> = ({ c }) => <AbsoluteFill style={{ backgroundColor: c }} />;
+export const Fundo: React.FC<{ c: string }> = ({ c }) => <AbsoluteFill style={{ backgroundColor: c }} />;
 
-const Foto: React.FC<{ src: string; style?: React.CSSProperties }> = ({ src, style }) => (
+export const Foto: React.FC<{ src: string; style?: React.CSSProperties }> = ({ src, style }) => (
   <Img src={staticFile(src)} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", ...style }} />
 );
 
 /** Vídeo em card (técnica "janela" da referência): módulo com canto arredondado. */
-const Card: React.FC<{
+export const Card: React.FC<{
   x: number;
   y: number;
   w: number;
@@ -107,7 +107,7 @@ const Card: React.FC<{
 );
 
 /** Foto recortada por forma oficial (escala/rotação apenas). */
-const FotoForma: React.FC<{ forma: ShapeName; x: number; y: number; largura: number; src: string; rot?: number }> = ({
+export const FotoForma: React.FC<{ forma: ShapeName; x: number; y: number; largura: number; src: string; rot?: number }> = ({
   forma,
   x,
   y,
@@ -140,7 +140,7 @@ const FotoForma: React.FC<{ forma: ShapeName; x: number; y: number; largura: num
 };
 
 /** Módulo da marca: borda externa reta, divisão interna diagonal (p.49–54). */
-const Modulo: React.FC<{
+export const Modulo: React.FC<{
   x: number;
   y: number;
   w: number;
@@ -167,7 +167,7 @@ const Modulo: React.FC<{
 );
 
 /** Pílula (tag) com ícone oficial opcional. */
-const Pilula: React.FC<{
+export const Pilula: React.FC<{
   x: number;
   y: number;
   fundo: string;
@@ -201,7 +201,7 @@ const Pilula: React.FC<{
 );
 
 /** Faixa horizontal de borda diagonal (linguagem dos módulos, proposta C). */
-const Faixa: React.FC<{ c: string; topo: [number, number]; base: [number, number]; children?: React.ReactNode }> = ({
+export const Faixa: React.FC<{ c: string; topo: [number, number]; base: [number, number]; children?: React.ReactNode }> = ({
   c,
   topo,
   base,
@@ -217,7 +217,7 @@ const Faixa: React.FC<{ c: string; topo: [number, number]; base: [number, number
   </AbsoluteFill>
 );
 
-const Formas: React.FC<{ tela: string; formas: GrafismoSpec[]; zonas: ZonaLivre[] }> = ({ tela, formas, zonas }) => (
+export const Formas: React.FC<{ tela: string; formas: GrafismoSpec[]; zonas: ZonaLivre[] }> = ({ tela, formas, zonas }) => (
   <CamadaGrafismos tela={tela} formas={formas.map((f) => ({ wiggle: false, ...f }))} zonasLivres={zonas} comContador={false} />
 );
 
@@ -227,7 +227,7 @@ const Logo: React.FC<{ src: string; cy: number; w?: number }> = ({ src, cy, w = 
 );
 
 /** Etiqueta de placeholder (não é copy): onde entra material ainda não recebido. */
-const AReceber: React.FC<{ texto: string; c: string }> = ({ texto, c }) => (
+export const AReceber: React.FC<{ texto: string; c: string }> = ({ texto, c }) => (
   <div
     style={{
       position: "absolute",
