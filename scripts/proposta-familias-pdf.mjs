@@ -1,4 +1,4 @@
-// PDF das famílias padronizadas (v3) da Retrospectiva 2026.
+// PDF das famílias padronizadas (v3.1) da Retrospectiva 2026.
 // Lê projects/retrospectiva-2026/proposta-familias.md e os PNGs de storyboard/familias
 // (COMP=RET-2026-Familias node scripts/storyboard-retrospectiva.mjs ... + quadros-chave dos animatics).
 // Uso: node scripts/proposta-familias-pdf.mjs
@@ -103,7 +103,7 @@ const kf = (dir, lista, legendas) =>
   `<div class="g" style="grid-template-columns:repeat(4,1fr)">${lista.map((t, i) => `<div><img src="file://${path.join(Q, dir, `t${t}.png`)}"><b>${legendas[i]}</b></div>`).join("")}</div>`;
 
 let h = "";
-h += pag("az", `<div class="k">Retrospectiva 2026 · v3</div>
+h += pag("az", `<div class="k">Retrospectiva 2026 · v3.1</div>
 <h1>Famílias</h1>
 <p style="font-size:44px;font-weight:700;margin:30px 0 40px">Gráficos, tabelas, letterings, mídia e logo com uma regra só cada.</p>
 <p style="font-size:28px">Colunas verticais com o crescimento em destaque, GC só texto, card padrão de matéria,<br>gráfico do Agi+ recriado, marcas de programa e as animações de abertura (agi) e assinatura (Agibank).</p>
@@ -128,24 +128,24 @@ h += pag("", `<div class="k">Fala · costura retângulo ↔ quadrado com a famí
 
 h += pag("", `<div class="k">Fala e gráfico (1/2)</div>` + grade(3, [
   ["F03", "GC só texto", "Nome em Bold e cargo em Regular, sem barra; mosca negativa sobre o vídeo."],
-  ["F06", "comparativo · versão A", "Colunas de mesma largura, altura = valor; o crescimento vira a 3ª coluna, verde."],
+  ["F06", "comparativo · versão A", "Módulo de valor (número centralizado) + módulo-base com o ano; o crescimento é a 3ª coluna, verde."],
   ["F07", "comparativo · versão B", "Alternativa: ponte verde ligando o topo das colunas, com o crescimento no meio."],
   ["F08", "ranking · cena 09", "Só 3T25 e 3T26; o índice (↓ 19 posições) no módulo verde."],
-  ["F09", "de → para · cena 30", "Sem ano no roteiro: a seta oficial fica no lugar do rótulo."],
+  ["F09", "de → para · cena 30", "Base com o período do rodapé (3T25 · 3T26); número centralizado."],
   ["F10", "curva Agi+ · cena 15", "Recriado do relatório; logo Agi+ oficial no título; ~3x no módulo verde."],
 ]));
 
 h += pag("", `<div class="k">Tabela e lettering</div>` + grade(3, [
-  ["F11", "tabela · Ratings (cena 32)", "Uma linha de módulo por agência: AA- em Light, AA em módulo azul."],
-  ["F12", "número-herói · cena 37", "Número em painel azul; a frase entra palavra a palavra."],
+  ["F11", "tabela · Ratings (cena 32)", "Fileira de módulos por agência, texto centralizado; AA- em Light, seta + AA em módulo azul."],
+  ["F12", "número-herói · cena 37", "Composição centralizada; número centralizado no módulo azul."],
   ["F13", "wordmark · AgiFlow (cena 39)", "Início Light azul, final Bold verde, pingo do i verde. Mesma regra para AgêncIA."],
   ["F14", "programa com logo · cena 24", "Logo oficial do Tô de Dono + número em painel."],
-  ["F15", "pílulas · cena 16", "Uma pílula por batida da fala."],
+  ["F15", "pílulas · cena 16", "Fileira de módulos (mesmo vão diagonal), texto centralizado; uma por batida da fala."],
   ["F05", "retângulo → quadrado", "A fala fecha no quadrado antes do dado."],
 ]));
 
 h += pag("", `<div class="k">Mídia, tela dividida, transição e assinatura</div><div style="width:1400px;margin:0 auto">` + grade(2, [
-  ["F16", "mídia · cena 46", "Card padrão: logo do veículo · headline · nome do veículo. Entram subindo em cascata."],
+  ["F16", "mídia · cena 46", "Lista da v1: linhas com o logo do veículo; a ativa abre no card (logo · headline · veículo)."],
   ["F17", "tela dividida · cena 50", "Três painéis diagonais; ponto de partida da assinatura."],
   ["F18", "transição · cena 19", "Faixas em cascata; mapa do Brasil (ícone novo) e bonequinhos acendendo."],
   ["F19", "assinatura · cena 51", "Agibank negativo sobre o azul."],

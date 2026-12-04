@@ -1,4 +1,4 @@
-# Retrospectiva 2026 · famílias padronizadas (v3)
+# Retrospectiva 2026 · famílias padronizadas (v3.1)
 
 **Base:** proposta híbrida v2 + retorno de 2026-12-04. Quadros em `storyboard/familias/`
 (composição `RET-2026-Familias`); animatics `RET-2026-Abertura-Agi`, `RET-2026-Assinatura-Agibank`
@@ -6,13 +6,20 @@ e `RET-2026-Transicao-Quadrado`. PDF em `proposta-familias.pdf`.
 
 ## 1. O que mudou na v3
 
-- **Gráficos em colunas verticais:** mesma largura, altura proporcional ao valor (base zero).
-  O crescimento ganha destaque num **módulo verde, sempre na terceira coluna** (versão A). Versão B
-  (alternativa): uma "ponte" verde liga o topo das duas colunas, com o crescimento no meio.
+- **Formato único de módulo (v3.1):** todo módulo (coluna, base de ano, célula de tabela, pílula,
+  linha de mídia, painel de número) é o mesmo quadrilátero arredondado. Os lados que encostam em outro
+  módulo são vãos diagonais com o mesmo ângulo da tela dividida; os vãos horizontais são retos.
+- **Gráficos em colunas verticais de módulos (v3.1):** cada coluna tem um módulo-base de altura fixa
+  com o ano ou período, e em cima o módulo de valor, com altura proporcional ao valor (base zero).
+  Número, ano, ícone e índice ficam centralizados dentro do módulo. O crescimento ganha destaque num
+  **módulo verde, sempre na terceira coluna** (versão A). Versão B (alternativa): uma "ponte" verde liga
+  o topo das duas colunas.
 - **Rodapé:** só onde o roteiro traz o período. Onde não há, a tela fica sem rodapé.
 - **GC:** só texto, sem barra: nome em Bold e cargo em Regular.
 - **Cena 09:** só 3T25 e 3T26, mais o índice (↓ 19 posições) no módulo verde.
-- **Mídia:** card padrão com logo do veículo, headline da matéria e nome do veículo.
+- **Mídia (v3.1):** a lista da v1 (frase do roteiro à esquerda, pilha de módulos à direita). Cada linha
+  fechada mostra o logo do veículo; a linha ativa se abre no card padrão: logo, headline e nome do veículo.
+- **Letterings (v3.1):** centralizados na tela, com o número centralizado no módulo.
 - **Agi+ (cena 15):** gráfico recriado na nossa família, com o logo Agi+ oficial.
 - **Programas sem logo** (AgiFlow, AgêncIA): wordmark em Agibank Sans, início Light azul,
   final Bold verde, pingo de todo "i" em verde. **Tô de Dono:** logo oficial.
@@ -24,10 +31,10 @@ e `RET-2026-Transicao-Quadrado`. PDF em `proposta-familias.pdf`.
 |---|---|---|
 | Logo | Abertura: agi grande no quadrado azul. Resto do vídeo: mosca no canto superior direito. Fim: assinatura Agibank | abertura, todas, 51 |
 | Fala | Tela cheia; GC só texto (nome + cargo), no canto inferior esquerdo; costura retângulo ↔ quadrado | 02–04, 06, 10, 20, 29, 33, 36, 41, 43–45, 48–50 |
-| Gráfico | Cabeçalho no mesmo lugar (Medium 56, azul); colunas de 480px com número acima e rótulo abaixo da linha de base; crescimento = módulo verde na 3ª coluna; rodapé só se houver período | 08, 09, 11, 13, 15, 17, 21, 22, 23, 25, 26, 30 |
-| Tabela | Linhas de módulo de altura fixa; rótulo em módulo branco, valor antigo Light, valor novo em módulo azul | 32 |
-| Lettering | Número-herói em painel azul; marca de programa (logo ou wordmark) + resto da frase; pílulas | 07, 12, 16, 18, 24, 31, 37–40 |
-| Mídia | Card branco de tamanho único: logo do veículo · headline · nome do veículo; cards entram subindo em cascata | 34, 46, 47 |
+| Gráfico | Cabeçalho no mesmo lugar (Medium 56, azul); colunas de 520px = módulo de valor (número centralizado) + módulo-base (ano centralizado); crescimento = módulo verde na 3ª coluna, conteúdo centralizado; rodapé só se houver período | 08, 09, 11, 13, 15, 17, 21, 22, 23, 25, 26, 30 |
+| Tabela | Linhas de módulo de altura fixa, vãos diagonais alinhados entre linhas; texto centralizado na célula; valor antigo Light, valor novo em módulo azul com a seta | 32 |
+| Lettering | Composição centralizada; número-herói centralizado num módulo azul; marca de programa (logo ou wordmark) + resto da frase; pílulas como fileira de módulos | 07, 12, 16, 18, 24, 31, 37–40 |
+| Mídia | Frase à esquerda + pilha de módulos azuis com o logo do veículo; a linha ativa abre no card branco (logo · headline · veículo), uma de cada vez | 34, 46, 47 |
 | Transição | Faixas azul, verde e branca em cascata; ícone novo no último painel | 05, 19, 28, 35, 42 |
 
 ## 3. Animações de logo
