@@ -16,6 +16,8 @@ import { FRAMES_MJA, MinutoJeitoAgi } from "./minuto-jeito-agi/MinutoJeitoAgi";
 import { QUADRO, QUADROS, RetrospectivaStoryboard } from "./retrospectiva/Storyboard";
 import { QUADRO_H, QUADROS_H, RetrospectivaHibrida } from "./retrospectiva/Hibrida";
 import { RetTransicaoQuadrado, TRANSICAO_FRAMES } from "./retrospectiva/Transicao";
+import { QUADRO_F, QUADROS_F, RetrospectivaFamilias } from "./retrospectiva/Familias";
+import { ABERTURA_FRAMES, ASSINATURA_FRAMES, RetAberturaAgi, RetAssinaturaAgibank } from "./retrospectiva/LogoAnimado";
 
 const fps = tokens.video.fps;
 // Fase 1 completa: 10 minutos de loop de conteudo (CLAUDE.md / tokens.json).
@@ -161,6 +163,30 @@ export const RemotionRoot: React.FC = () => {
         id="RET-2026-Transicao-Quadrado"
         component={RetTransicaoQuadrado}
         durationInFrames={TRANSICAO_FRAMES}
+        fps={fps}
+        width={tokens.video.resolution.width}
+        height={tokens.video.resolution.height}
+      />
+      <Composition
+        id="RET-2026-Familias"
+        component={RetrospectivaFamilias}
+        durationInFrames={QUADROS_F.length * QUADRO_F}
+        fps={fps}
+        width={tokens.video.resolution.width}
+        height={tokens.video.resolution.height}
+      />
+      <Composition
+        id="RET-2026-Abertura-Agi"
+        component={RetAberturaAgi}
+        durationInFrames={ABERTURA_FRAMES}
+        fps={fps}
+        width={tokens.video.resolution.width}
+        height={tokens.video.resolution.height}
+      />
+      <Composition
+        id="RET-2026-Assinatura-Agibank"
+        component={RetAssinaturaAgibank}
+        durationInFrames={ASSINATURA_FRAMES}
         fps={fps}
         width={tokens.video.resolution.width}
         height={tokens.video.resolution.height}

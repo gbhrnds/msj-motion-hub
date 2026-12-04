@@ -1,19 +1,11 @@
 import React from "react";
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from "remotion";
 import { cor } from "../brand/theme";
-import {
-  GC,
-  GRAF,
-  GRAZI,
-  LinhaModulo,
-  MARINA,
-  Mosca,
-  MOSCA,
-  NPS,
-  Painel,
-  ret,
-} from "./Hibrida";
-import { Fundo, Pilula, SETA_CIMA, T, X } from "./Storyboard";
+import { GRAZI, MARINA, Painel, ret } from "./Hibrida";
+import { CAB, COL, ColunaCrescimento, ColunaDado, GCF, moscaCx, MOSCA_F, NPS_COL } from "./Familias";
+import { MarcaCruzando } from "./Marca";
+import { roundedPolygon } from "../brand/roundedPolygon";
+import { Fundo, SETA_CIMA, T, X } from "./Storyboard";
 
 /*
  * Animatic da costura "retângulo ↔ quadrado" (versão Agibank da transição da referência).
@@ -22,7 +14,7 @@ import { Fundo, Pilula, SETA_CIMA, T, X } from "./Storyboard";
  *   → as barras crescem só na largura (altura fixa) → o dado sai para cima
  *   → um quadrado com a próxima fala sobe → abre até 16:9 → GC.
  * Sem fade e sem blur: tudo é máscara, escala uniforme e deslocamento vertical.
- * Pessoas: frames PROVISÓRIOS. Texto: copy da cena 08 do roteiro.
+ * Pessoas: frames PROVISÓRIOS. Texto: copy da cena 08 do roteiro. Gráfico: família de colunas verticais.
  */
 
 export const TRANSICAO_FRAMES = 210;
@@ -46,9 +38,8 @@ const lerpCaixa = (a: Caixa, b: Caixa, p: number): Caixa => ({
   r: mix(a.r, b.r, p),
 });
 
-/** A mosca troca de versão conforme o fundo que está atrás dela (vídeo → negativa; cinza → positiva). */
-const sobreVideo = (cx: Caixa[]) =>
-  cx.some((c) => MOSCA.cx > c.x && MOSCA.cx < c.x + c.w && MOSCA.cy > c.y && MOSCA.cy < c.y + c.h);
+/** Contorno de uma caixa (para a mosca trocar de versão exatamente na borda do vídeo). */
+const contorno = (c: Caixa) => roundedPolygon(ret(c.x, c.y, c.w, c.h), c.r);
 
 /** Texto que sobe de dentro de uma máscara (linha). */
 const Sobe: React.FC<{ x: number; y: number; w: number; h: number; p: number; children: React.ReactNode }> = ({
@@ -85,30 +76,29 @@ export const RetTransicaoQuadrado: React.FC = () => {
 
   // 1) Grazi: retângulo → quadrado (14–32); o título do dado sobe e EMPURRA o quadrado para fora
   const c1 = lerpCaixa(CHEIA, QUAD, tw(f, 14, 32, morfa));
-  const topoDado = GRAF.titulo + dy(0, GRAF.titulo + 70);
+  const topoDado = CAB.y + dy(0, 0);
   const extra = mix(0, -1000, tw(f, 60, 74, sai));
   const grazi: Caixa = { ...c1, y: Math.min(c1.y + extra, topoDado - VAO_EMPURRA - c1.h) };
 
-  const telas = [grazi, ...(f >= 134 ? [marina] : [])];
-  const pilula = tw(f, 88, 104);
+  const pilula = tw(f, 84, 100);
+  // a mosca está "dentro" do vídeo que estiver atrás dela
+  const atras = f >= 160 ? marina : grazi.y + grazi.h > 0 ? grazi : null;
 
   return (
     <AbsoluteFill>
       <Fundo c={cor.cinzaClaro} />
 
-      {/* dado (cena 08) */}
+      {/* dado (cena 08) · família de colunas verticais */}
       {f >= 54 && f < 160 ? (
         <>
-          <Sobe x={X} y={GRAF.titulo + dy(0, GRAF.titulo + 70) - 10} w={600} h={90} p={tw(f, 54, 68)}>
-            <T x={X} y={GRAF.titulo + dy(0, GRAF.titulo + 70)} tam={60} peso={500} c={cor.azul}>Total NPS</T>
+          <Sobe x={X} y={CAB.y + dy(0, 0) - 10} w={700} h={90} p={tw(f, 54, 68)}>
+            <T x={X} y={CAB.y + dy(0, 0)} tam={CAB.tam} peso={500} c={cor.azul}>Total NPS</T>
           </Sobe>
-          <LinhaModulo y={GRAF.l1} dy={dy(3, GRAF.l1 + 160)} l={NPS[0]} max={77} p={cresce} texto={conta(72)} />
-          <LinhaModulo y={GRAF.l2} dy={dy(6, GRAF.l2 + 160)} l={NPS[1]} max={77} p={cresce} texto={conta(77)} />
-          <Sobe x={X} y={GRAF.pilula + dy(8, GRAF.pilula + 80) - 10} w={300} h={100} p={pilula}>
-            <Pilula x={X} y={GRAF.pilula + dy(8, GRAF.pilula + 80)} fundo={cor.verde} c={cor.azulEscuro} tam={44} icone={SETA_CIMA}>7%</Pilula>
-          </Sobe>
-          <Sobe x={X} y={985 + dy(10, 1015) - 4} w={600} h={40} p={tw(f, 92, 104)}>
-            <T x={X} y={985 + dy(10, 1015)} tam={24} c={cor.azul}>*Janeiro/25 a novembro/26</T>
+          <ColunaDado i={0} c={NPS_COL[0]} max={77} p={cresce} dy={dy(3, 0)} texto={conta(72)} />
+          <ColunaDado i={1} c={NPS_COL[1]} max={77} p={cresce} dy={dy(6, 0)} texto={conta(77)} />
+          <ColunaCrescimento texto="7%" seta={SETA_CIMA} h={COL.alt} p={pilula} dy={dy(8, 0)} />
+          <Sobe x={X} y={985 + dy(10, 0) - 4} w={600} h={40} p={tw(f, 92, 104)}>
+            <T x={X} y={985 + dy(10, 0)} tam={24} c={cor.azul}>*Janeiro/25 a novembro/26</T>
           </Sobe>
         </>
       ) : null}
@@ -119,9 +109,13 @@ export const RetTransicaoQuadrado: React.FC = () => {
       {f >= 134 ? (
         <Painel pts={ret(marina.x, marina.y, marina.w, marina.h)} r={marina.r} src={MARINA} foco={[0.62, 0.3]} />
       ) : null}
-      {f >= 186 ? <GC nome="Marina" dy={(1 - gc) * 140} /> : null}
+      {f >= 186 ? (
+        <div style={{ position: "absolute", inset: 0, clipPath: "inset(0 0 40px 0)" }}>
+          <GCF nome="Marina" dy={(1 - gc) * 160} />
+        </div>
+      ) : null}
 
-      <Mosca neg={sobreVideo(telas)} />
+      <MarcaCruzando altura={MOSCA_F.altura} cx={moscaCx()} cy={MOSCA_F.cy} painel={atras ? contorno(atras) : null} />
     </AbsoluteFill>
   );
 };

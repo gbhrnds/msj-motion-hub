@@ -1,0 +1,87 @@
+# Retrospectiva 2026 · famílias padronizadas (v3)
+
+**Base:** proposta híbrida v2 + retorno de 2026-12-04. Quadros em `storyboard/familias/`
+(composição `RET-2026-Familias`); animatics `RET-2026-Abertura-Agi`, `RET-2026-Assinatura-Agibank`
+e `RET-2026-Transicao-Quadrado`. PDF em `proposta-familias.pdf`.
+
+## 1. O que mudou na v3
+
+- **Gráficos em colunas verticais:** mesma largura, altura proporcional ao valor (base zero).
+  O crescimento ganha destaque num **módulo verde, sempre na terceira coluna** (versão A). Versão B
+  (alternativa): uma "ponte" verde liga o topo das duas colunas, com o crescimento no meio.
+- **Rodapé:** só onde o roteiro traz o período. Onde não há, a tela fica sem rodapé.
+- **GC:** só texto, sem barra: nome em Bold e cargo em Regular.
+- **Cena 09:** só 3T25 e 3T26, mais o índice (↓ 19 posições) no módulo verde.
+- **Mídia:** card padrão com logo do veículo, headline da matéria e nome do veículo.
+- **Agi+ (cena 15):** gráfico recriado na nossa família, com o logo Agi+ oficial.
+- **Programas sem logo** (AgiFlow, AgêncIA): wordmark em Agibank Sans, início Light azul,
+  final Bold verde, pingo de todo "i" em verde. **Tô de Dono:** logo oficial.
+- **Logo:** abertura com o agi e assinatura como **Agibank**, as duas com animação própria.
+
+## 2. As famílias
+
+| Família | Regra fixa | Cenas |
+|---|---|---|
+| Logo | Abertura: agi grande no quadrado azul. Resto do vídeo: mosca no canto superior direito. Fim: assinatura Agibank | abertura, todas, 51 |
+| Fala | Tela cheia; GC só texto (nome + cargo), no canto inferior esquerdo; costura retângulo ↔ quadrado | 02–04, 06, 10, 20, 29, 33, 36, 41, 43–45, 48–50 |
+| Gráfico | Cabeçalho no mesmo lugar (Medium 56, azul); colunas de 480px com número acima e rótulo abaixo da linha de base; crescimento = módulo verde na 3ª coluna; rodapé só se houver período | 08, 09, 11, 13, 15, 17, 21, 22, 23, 25, 26, 30 |
+| Tabela | Linhas de módulo de altura fixa; rótulo em módulo branco, valor antigo Light, valor novo em módulo azul | 32 |
+| Lettering | Número-herói em painel azul; marca de programa (logo ou wordmark) + resto da frase; pílulas | 07, 12, 16, 18, 24, 31, 37–40 |
+| Mídia | Card branco de tamanho único: logo do veículo · headline · nome do veículo; cards entram subindo em cascata | 34, 46, 47 |
+| Transição | Faixas azul, verde e branca em cascata; ícone novo no último painel | 05, 19, 28, 35, 42 |
+
+## 3. Animações de logo
+
+**Abertura · "agi na janela" (~4,7s, `RET-2026-Abertura-Agi`):**
+1. Um quadrado verde e, colado nele, um azul sobem em cascata: as faixas, em forma de janela.
+2. O agi branco sobe de dentro do quadrado e o pingo verde nasce no próprio lugar, com um leve rebote.
+3. O agi encolhe e voa para o canto, virando a mosca. Ele troca de versão exatamente quando cruza
+   a borda do quadrado: negativo dentro, positivo fora.
+4. O b-roll da cena 01 sobe dentro do quadrado, empurrando o azul, e o quadrado se abre até a tela cheia.
+
+**Assinatura · "do agi ao Agibank" (~5,5s, `RET-2026-Assinatura-Agibank`):**
+1. Os três painéis da tela dividida (cena 50) saem para cima em cascata, com uma faixa verde passando
+   por baixo, e revelam o azul.
+2. A mosca volta ao centro e cresce.
+3. O "bank" é revelado por um corte diagonal (o ângulo do vão dos módulos) enquanto o conjunto se
+   recentraliza. O pingo pulsa uma vez.
+
+O agi da mosca é exatamente a parte "agi" do logo Agibank (mesma geometria, conferida no SVG oficial),
+então a assinatura nasce da própria mosca, sem troca de arte. Nenhuma letra sai do lugar: só máscara,
+escala uniforme e deslocamento do conjunto. **Precisa da aprovação de vocês** (animação de logo).
+
+## 4. Mídia: matérias lidas dos links
+
+| Cena | Veículo | Headline (como publicada) | Logo |
+|---|---|---|---|
+| 46 | G1 | Agibank precifica IPO nos EUA a US$ 12 por ação e estreia na Bolsa de Nova York nesta quarta-feira | do site |
+| 46 | Bloomberg Línea | Agibank estreia após primeiro IPO de empresa brasileira na NYSE desde o Nubank | do site |
+| 46 | Finsiders Brasil | Agibank capta US$ 240 milhões e estreia na Nyse valendo US$ 1,9 bi | **falta** (o servidor de imagens do site recusou o download) |
+| 46 | Forbes Brasil | Agibank Movimenta US$ 276 Milhões em Sua Estreia na Bolsa de NY | do site |
+| 46 | InfoMoney | Agibank lança IPO nos EUA que pode levantar US$ 830 milhões | do site |
+| 47 | Bloomberg Línea | Agibank supera turbulência no consignado e volta a crescer com aumento nos empréstimos | do site |
+| 47 | Brazil Journal | Em “founder mode”, Marciano volta ao comando do Agibank | **falta** (o logo do site é texto em fonte própria, não arquivo) |
+| 47 | NeoFeed | Agibank vai além do consignado e busca receita recorrente com assinatura para a baixa renda | do site |
+
+Logos de terceiros em `midia/logos/` (versões monocromáticas para fundo claro, do próprio site).
+Antes de publicar, vale confirmar com o jurídico/comunicação o uso das marcas dos veículos.
+
+## 5. Ícones novos (estudos do agibank-motion-hub, branch `claude/gracious-cerf-fcyuwk`)
+
+Copiados para `brand/icons/novos/`: `store` e `store-alt` (cena 05), `brazil-map` (19),
+`world-map` (28), `robot` (35 e acento de 37–40), `database` (38), `agents` (40), `trophy` (25),
+`graduation-cap` (22) e `book` (23). Os `cofrinho` ficaram de fora porque o roteiro não pede.
+Quando os estudos forem aprovados e entrarem no `main`, a gente troca a origem.
+
+## 6. Decisões e dúvidas
+
+1. **Versão A ou B** do crescimento (terceira coluna verde ou ponte)?
+2. **Contraste do wordmark:** verde sobre cinza claro tem contraste baixo para leitura (o Brandbook pede
+   texto azul-escuro sobre o cinza). Em tamanho grande funciona como marca, mas a alternativa segura é o
+   wordmark sobre azul-escuro: início Light **branco** e final Bold verde.
+3. **Tô de Dono:** recebemos só a versão negativa (branca). A positiva (azul) foi derivada trocando o
+   branco pelo azul Agibank. Confirmar ou mandar a oficial.
+4. **Cena 34:** os recortes 01 e 02 ainda não têm link (o do roteiro anterior era um redirecionamento
+   do Google).
+5. **GC:** falta o cargo de Juliano, Graziella e Marina.
+6. **Ratings:** confirmar que AA- → AA vale para as três agências.

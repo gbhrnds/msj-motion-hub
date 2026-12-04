@@ -4,6 +4,21 @@ Levantado contra o roteiro técnico final ajustado (2026-12-03, cenas 01–51) e
 `msj-motion-hub/brand/` e `agibank-motion-hub/assets/` (128 ícones oficiais, logos agi/agibank,
 programas do Jeito Agi, Programa de Estágio, 11 módulos, 40 formas, texturas).
 
+## Atualização 2026-12-04 (o que já chegou)
+
+- **Logos:** Agi+ (`brand/logos/agi-mais-*.svg`, do .ai de identidade) e Tô de Dono
+  (`brand/logos/to-de-dono-*.svg`; a positiva foi derivada da negativa) recebidos. Programa de
+  Estágio copiado (`brand/logos/internship-program-*.svg`). AgiFlow e AgêncIA: sem logo, usam o
+  wordmark tipográfico (ver `proposta-familias.md`).
+- **Ícones:** estudos novos em `brand/icons/novos/` (loja, mapa do Brasil, mapa-múndi, robô, banco de
+  dados, agentes, troféu, capelo, livro).
+- **Mídia:** headlines das 8 matérias lidas dos links; logos de G1, Bloomberg Línea, Forbes Brasil,
+  InfoMoney e NeoFeed em `midia/logos/`. Faltam os de Finsiders Brasil e Brazil Journal, e os links
+  da cena 34.
+- **Gráfico Agi+:** recriado a partir da imagem do relatório.
+
+Abaixo, o levantamento original (os itens resolvidos acima continuam listados para histórico).
+
 ## 1. Logos de produto e programa
 
 | Asset | Cena | Situação |
