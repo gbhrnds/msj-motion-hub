@@ -1,4 +1,4 @@
-// PDF das famílias padronizadas (v3.1) da Retrospectiva 2026.
+// PDF das famílias padronizadas (v3.2) da Retrospectiva 2026.
 // Lê projects/retrospectiva-2026/proposta-familias.md e os PNGs de storyboard/familias
 // (COMP=RET-2026-Familias node scripts/storyboard-retrospectiva.mjs ... + quadros-chave dos animatics).
 // Uso: node scripts/proposta-familias-pdf.mjs
@@ -103,7 +103,7 @@ const kf = (dir, lista, legendas) =>
   `<div class="g" style="grid-template-columns:repeat(4,1fr)">${lista.map((t, i) => `<div><img src="file://${path.join(Q, dir, `t${t}.png`)}"><b>${legendas[i]}</b></div>`).join("")}</div>`;
 
 let h = "";
-h += pag("az", `<div class="k">Retrospectiva 2026 · v3.1</div>
+h += pag("az", `<div class="k">Retrospectiva 2026 · v3.2</div>
 <h1>Famílias</h1>
 <p style="font-size:44px;font-weight:700;margin:30px 0 40px">Gráficos, tabelas, letterings, mídia e logo com uma regra só cada.</p>
 <p style="font-size:28px">Colunas verticais com o crescimento em destaque, GC só texto, card padrão de matéria,<br>gráfico do Agi+ recriado, marcas de programa e as animações de abertura (agi) e assinatura (Agibank).</p>
@@ -115,12 +115,12 @@ const tres = chave(P, "3.");
 const corte = tres.indexOf("**Assinatura");
 const tresA = tres.slice(0, corte);
 const tresB = tres.slice(corte);
-h += pag("", `<div class="k">Logo · abertura "agi na janela" · RET-2026-Abertura-Agi</div>` +
-  kf("abertura", ["0.4", "0.8", "1.3", "2.0", "2.4", "2.9", "3.4", "4.6"], ["quadrado verde sobe", "o azul cobre o verde", "o agi sobe de dentro", "o pingo nasce no lugar", "o agi voa para o canto", "a cor troca na borda", "o b-roll sobe no quadrado", "quadrado → tela cheia"]) +
+h += pag("", `<div class="k">Logo · abertura agi positivo · RET-2026-Abertura-Agi</div>` +
+  kf("abertura", ["0.3", "0.6", "1.1", "1.8", "2.2", "2.6", "3.2", "4.2"], ["o agi sobe da máscara", "o pingo nasce no lugar", "agi completo", "o agi voa; o quadrado sobe", "a mosca no canto", "quadrado com o b-roll", "o quadrado vira retângulo", "tela cheia; mosca negativa"]) +
   `<div style="margin-top:26px">${md(tresA)}</div>`);
 
-h += pag("", `<div class="k">Logo · assinatura "do agi ao Agibank" · RET-2026-Assinatura-Agibank</div>` +
-  kf("assinatura", ["0.3", "0.8", "1.2", "1.7", "2.2", "2.6", "3.3", "5.0"], ["tela dividida (cena 50)", "painéis sobem; faixa verde", "o azul aparece", "a mosca vem ao centro", "agi grande", "o bank é revelado", "Agibank completo", "assinatura"]) +
+h += pag("", `<div class="k">Logo · assinatura do agi ao Agibank · RET-2026-Assinatura-Agibank</div>` +
+  kf("assinatura", ["0.1", "0.6", "1.0", "1.6", "2.3", "2.9", "3.6", "5.0"], ["tela dividida (cena 50)", "laterais saem", "o retângulo vira quadrado", "o quadrado segura", "o quadrado sai; a mosca desce", "agi no centro", "o bank é revelado", "Agibank positivo"]) +
   `<div style="margin-top:26px">${md(tresB)}</div>`);
 
 h += pag("", `<div class="k">Fala · costura retângulo ↔ quadrado com a família de colunas · RET-2026-Transicao-Quadrado</div>` +
@@ -128,19 +128,19 @@ h += pag("", `<div class="k">Fala · costura retângulo ↔ quadrado com a famí
 
 h += pag("", `<div class="k">Fala e gráfico (1/2)</div>` + grade(3, [
   ["F03", "GC só texto", "Nome em Bold e cargo em Regular, sem barra; mosca negativa sobre o vídeo."],
-  ["F06", "comparativo · versão A", "Módulo de valor (número centralizado) + módulo-base com o ano; o crescimento é a 3ª coluna, verde."],
-  ["F07", "comparativo · versão B", "Alternativa: ponte verde ligando o topo das colunas, com o crescimento no meio."],
+  ["F06", "comparativo", "Módulos de mesma altura: valor (número centralizado) + base com o ano; crescimento na 3ª coluna, verde."],
+  ["F01", "abertura", "agi positivo no cinza claro."],
   ["F08", "ranking · cena 09", "Só 3T25 e 3T26; o índice (↓ 19 posições) no módulo verde."],
   ["F09", "de → para · cena 30", "Base com o período do rodapé (3T25 · 3T26); número centralizado."],
   ["F10", "curva Agi+ · cena 15", "Recriado do relatório; logo Agi+ oficial no título; ~3x no módulo verde."],
 ]));
 
 h += pag("", `<div class="k">Tabela e lettering</div>` + grade(3, [
-  ["F11", "tabela · Ratings (cena 32)", "Fileira de módulos por agência, texto centralizado; AA- em Light, seta + AA em módulo azul."],
-  ["F12", "número-herói · cena 37", "Composição centralizada; número centralizado no módulo azul."],
+  ["F11", "tabela · Ratings (cena 32)", "Fileiras de mesma altura, vãos alternados alinhados entre as linhas; texto centralizado."],
+  ["F12", "número-herói · cena 37", "Grupo centralizado; textos nas margens do módulo; número centralizado nele."],
   ["F13", "wordmark · AgiFlow (cena 39)", "Início Light azul, final Bold verde, pingo do i verde. Mesma regra para AgêncIA."],
-  ["F14", "programa com logo · cena 24", "Logo oficial do Tô de Dono + número em painel."],
-  ["F15", "pílulas · cena 16", "Fileira de módulos (mesmo vão diagonal), texto centralizado; uma por batida da fala."],
+  ["F14", "programa com logo · cena 24", "Logo oficial; módulo 421 e complemento na margem esquerda do logo."],
+  ["F15", "pílulas · cena 16", "Fileira de módulos de mesma altura; a frase segue a margem da fileira."],
   ["F05", "retângulo → quadrado", "A fala fecha no quadrado antes do dado."],
 ]));
 
@@ -148,12 +148,12 @@ h += pag("", `<div class="k">Mídia, tela dividida, transição e assinatura</di
   ["F16", "mídia · cena 46", "Lista da v1: linhas com o logo do veículo; a ativa abre no card (logo · headline · veículo)."],
   ["F17", "tela dividida · cena 50", "Três painéis diagonais; ponto de partida da assinatura."],
   ["F18", "transição · cena 19", "Faixas em cascata; mapa do Brasil (ícone novo) e bonequinhos acendendo."],
-  ["F19", "assinatura · cena 51", "Agibank negativo sobre o azul."],
+  ["F19", "assinatura · cena 51", "Agibank positivo no cinza claro."],
 ]) + `</div>`);
 
 h += pag("mini", `<div class="k">Mídia · matérias lidas dos links</div>${md(chave(P, "4."))}<div class="k" style="margin-top:24px">Ícones novos</div>${md(chave(P, "5."))}`);
 h += pag("", `<div class="k">Para decidir</div><h2>Decisões e dúvidas</h2>${md(chave(P, "6."))}
-<p style="margin-top:40px"><b>Próximo passo:</b> com a família de gráfico escolhida (A ou B) e as animações de logo aprovadas, os animatics de cada família no tempo do roteiro.</p>`);
+<p style="margin-top:40px"><b>Próximo passo:</b> ver <code>analise-o-que-falta.md</code>.</p>`);
 
 const htmlPath = path.join(TMP, "proposta.html");
 fs.writeFileSync(htmlPath, `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><style>${css}</style><body>${h}</body></html>`);

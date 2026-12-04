@@ -1,10 +1,20 @@
-# Retrospectiva 2026 · famílias padronizadas (v3.1)
+# Retrospectiva 2026 · famílias padronizadas (v3.2)
 
 **Base:** proposta híbrida v2 + retorno de 2026-12-04. Quadros em `storyboard/familias/`
 (composição `RET-2026-Familias`); animatics `RET-2026-Abertura-Agi`, `RET-2026-Assinatura-Agibank`
 e `RET-2026-Transicao-Quadrado`. PDF em `proposta-familias.pdf`.
 
 ## 1. O que mudou na v3
+
+- **v3.2 · módulos de mesma altura:** numa fileira, todos os módulos têm a mesma altura e se encaixam; só a
+  largura varia. Os vãos entre módulos alternam o sentido da diagonal (como a tela dividida), deixando
+  as formas irregulares, mas encaixadas. O valor fica só no número. Com isso a versão B (ponte) perdeu o
+  sentido e saiu: o crescimento é sempre a terceira coluna verde.
+- **v3.2 · texto acompanha a margem do módulo:** fora do módulo, o texto começa na margem esquerda dele
+  e não passa da direita.
+- **v3.2 · faixa para as cenas só de número** (07, 12, 18, 31), vinda da proposta C. Storyboard de todas as
+  cenas de lettering em `storyboard-letterings.pdf`.
+- **v3.2 · logo positivo no cinza claro**, com quadrado ↔ retângulo na abertura e na assinatura.
 
 - **Formato único de módulo (v3.1):** todo módulo (coluna, base de ano, célula de tabela, pílula,
   linha de mídia, painel de número) é o mesmo quadrilátero arredondado. Os lados que encostam em outro
@@ -39,19 +49,18 @@ e `RET-2026-Transicao-Quadrado`. PDF em `proposta-familias.pdf`.
 
 ## 3. Animações de logo
 
-**Abertura · "agi na janela" (~4,7s, `RET-2026-Abertura-Agi`):**
-1. Um quadrado verde e, colado nele, um azul sobem em cascata: as faixas, em forma de janela.
-2. O agi branco sobe de dentro do quadrado e o pingo verde nasce no próprio lugar, com um leve rebote.
-3. O agi encolhe e voa para o canto, virando a mosca. Ele troca de versão exatamente quando cruza
-   a borda do quadrado: negativo dentro, positivo fora.
-4. O b-roll da cena 01 sobe dentro do quadrado, empurrando o azul, e o quadrado se abre até a tela cheia.
+**Abertura · agi positivo no cinza (~4,3s, `RET-2026-Abertura-Agi`):**
+1. Fundo cinza claro (#F3F3F3). O agi azul sobe de dentro de uma máscara no centro e o pingo verde
+   nasce no próprio lugar, com um leve rebote.
+2. O agi encolhe e voa para o canto, virando a mosca, enquanto um quadrado com o b-roll da cena 01 sobe.
+3. **O quadrado vira retângulo** até a tela cheia. A mosca troca para a versão negativa exatamente
+   quando o vídeo passa por baixo dela.
 
-**Assinatura · "do agi ao Agibank" (~5,5s, `RET-2026-Assinatura-Agibank`):**
-1. Os três painéis da tela dividida (cena 50) saem para cima em cascata, com uma faixa verde passando
-   por baixo, e revelam o azul.
-2. A mosca volta ao centro e cresce.
-3. O "bank" é revelado por um corte diagonal (o ângulo do vão dos módulos) enquanto o conjunto se
-   recentraliza. O pingo pulsa uma vez.
+**Assinatura · do agi ao Agibank (~5,3s, `RET-2026-Assinatura-Agibank`):**
+1. Na tela dividida (cena 50), os painéis laterais saem, um para cima e outro para baixo, e **o retângulo
+   do meio vira quadrado**.
+2. O quadrado sai para cima e revela o cinza; a mosca volta ao centro e cresce, já positiva.
+3. O "bank" é revelado por um corte diagonal e o pingo pulsa uma vez. Fim: Agibank positivo no cinza.
 
 O agi da mosca é exatamente a parte "agi" do logo Agibank (mesma geometria, conferida no SVG oficial),
 então a assinatura nasce da própria mosca, sem troca de arte. Nenhuma letra sai do lugar: só máscara,
@@ -82,7 +91,7 @@ Quando os estudos forem aprovados e entrarem no `main`, a gente troca a origem.
 
 ## 6. Decisões e dúvidas
 
-1. **Versão A ou B** do crescimento (terceira coluna verde ou ponte)?
+1. ~~Versão A ou B~~: resolvido na v3.2 (módulos de mesma altura → terceira coluna verde).
 2. **Contraste do wordmark:** verde sobre cinza claro tem contraste baixo para leitura (o Brandbook pede
    texto azul-escuro sobre o cinza). Em tamanho grande funciona como marca, mas a alternativa segura é o
    wordmark sobre azul-escuro: início Light **branco** e final Bold verde.

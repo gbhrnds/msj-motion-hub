@@ -5,9 +5,10 @@ import { cor } from "../brand/theme";
 import { fontFamily } from "../fonts";
 import { BROLL, GRAZI, JULIANO, MARINA, Painel, ret } from "./Hibrida";
 import { quebraBoa } from "../brand/quebraDeLinha";
+import { L16, L24, L37, L39 } from "./Letterings";
 import { Marca } from "./Marca";
-import { caixa, hDiag, hReta, modulo, VAO, vDiag, vReta } from "./Modulo";
-import { AReceber, Formas, Fundo, SETA_BAIXO, SETA_CIMA, SETA_DIR, T, W, X } from "./Storyboard";
+import { caixa, fileira, hDiag, hReta, linhaVao, modulo, VAO, vReta } from "./Modulo";
+import { AReceber, Fundo, SETA_BAIXO, SETA_CIMA, SETA_DIR, T, X } from "./Storyboard";
 
 /*
  * Retrospectiva 2026 · famílias padronizadas (v3).
@@ -34,7 +35,6 @@ export const moscaCx = () => DIR - (499.28 * MOSCA_F.altura) / 349.73 / 2;
 export const MoscaF: React.FC<{ neg?: boolean }> = ({ neg }) => (
   <Marca altura={MOSCA_F.altura} cx={moscaCx()} cy={MOSCA_F.cy} neg={neg} />
 );
-const ZONA_MOSCA = { id: "mosca", x: DIR - 90, y: 60, largura: 90, altura: 64 };
 
 /** Cabeçalho único das famílias de dado. */
 export const CAB = { y: 150, tam: 56 };
@@ -60,10 +60,10 @@ export const GCF: React.FC<{ nome: string; cargo?: string; dy?: number }> = ({ n
 
 /**
  * Geometria das colunas (formato único de módulo, ver Modulo.ts):
- *   cada coluna = MÓDULO DE VALOR (altura proporcional ao valor, base zero, número centralizado)
- *               + MÓDULO-BASE de altura fixa com o ano/período centralizado;
- *   o vão entre valor e base é uma diagonal única que atravessa a fileira inteira;
- *   os vãos entre colunas são diagonais paralelas; a 3ª coluna é o módulo verde de crescimento.
+ *   regra do Brandbook: todos os módulos da fileira têm a MESMA ALTURA e se encaixam;
+ *   cada coluna = MÓDULO DE VALOR (número centralizado) + MÓDULO-BASE (ano/período centralizado);
+ *   os vãos entre colunas alternam o sentido da diagonal (formas irregulares, sempre encaixadas);
+ *   a 3ª coluna é o módulo verde de crescimento, da altura total. O valor fica no número.
  */
 export const COL = { base: 900, alt: 440, larg: 520, vao: VAO, hBase: 96 };
 export const colX = (i: number) => X + i * (COL.larg + COL.vao);
@@ -71,16 +71,17 @@ const ULTIMA = 2;
 /** linha do vão valor/base (mesma para a fileira toda) */
 const linhaBase = (dy: number) => hDiag(X, COL.base - COL.hBase + dy);
 const linhaValor = (dy: number) => hDiag(X, COL.base - COL.hBase - COL.vao + dy);
+const Y_MEIO = COL.base - (COL.alt + COL.vao + COL.hBase) / 2;
 const lados = (i: number) => ({
-  esq: i > 0 ? vDiag(colX(i), COL.base) : vReta(colX(i)),
-  dir: i < ULTIMA ? vDiag(colX(i) + COL.larg, COL.base) : vReta(colX(i) + COL.larg),
+  esq: i > 0 ? linhaVao(colX(i), Y_MEIO, i - 1) : vReta(colX(i)),
+  dir: i < ULTIMA ? linhaVao(colX(i) + COL.larg, Y_MEIO, i) : vReta(colX(i) + COL.larg),
 });
 const yEm = (l: { y0: number; s: number }, x: number) => l.y0 + l.s * x;
 
 export type Coluna = { rotulo?: string; valor: number; texto: string; sufixo?: string; destaque?: boolean };
 
 /** Caixa de conteúdo centralizada sobre um bbox. */
-const Centro: React.FC<{ pts: [number, number][]; children: React.ReactNode; col?: boolean; gap?: number; o?: number }> = ({ pts, children, col, gap = 12, o = 1 }) => {
+export const Centro: React.FC<{ pts: [number, number][]; children: React.ReactNode; col?: boolean; gap?: number; o?: number }> = ({ pts, children, col, gap = 12, o = 1 }) => {
   const xs = pts.map((p) => p[0]);
   const ys = pts.map((p) => p[1]);
   return (
@@ -101,7 +102,8 @@ export const ColunaDado: React.FC<{ i: number; c: Coluna; max: number; p?: numbe
 }) => {
   const { esq, dir } = lados(i);
   const xm = colX(i) + COL.larg / 2;
-  const h = Math.max(24, (COL.alt * c.valor * p) / max);
+  const h = Math.max(24, COL.alt * p); // mesma altura para todos (regra de módulo)
+  void max;
   const topo = yEm(linhaValor(dy), xm) - h;
   const valor = modulo({ x0: esq.x0 - esq.k * dy, k: esq.k }, { x0: dir.x0 - dir.k * dy, k: dir.k }, hReta(topo), linhaValor(dy));
   const base = modulo({ x0: esq.x0 - esq.k * dy, k: esq.k }, { x0: dir.x0 - dir.k * dy, k: dir.k }, linhaBase(dy), hReta(COL.base + dy));
@@ -138,7 +140,7 @@ export const ColunaCrescimento: React.FC<{ texto: string; sufixo?: string; seta:
   const { esq, dir } = lados(ULTIMA);
   const total = h + COL.vao + COL.hBase;
   const hh = Math.max(24, total * p);
-  const pts = modulo({ x0: esq.x0 - esq.k * dy, k: esq.k }, dir, hReta(COL.base + dy - hh), hReta(COL.base + dy));
+  const pts = modulo({ x0: esq.x0 - esq.k * dy, k: esq.k }, { x0: dir.x0 - dir.k * dy, k: dir.k }, hReta(COL.base + dy - hh), hReta(COL.base + dy));
   return (
     <>
       <Painel pts={pts} c={cor.verde} />
@@ -146,28 +148,6 @@ export const ColunaCrescimento: React.FC<{ texto: string; sufixo?: string; seta:
         <Icone arquivo={seta} cor={cor.azulEscuro} tamanho={84} />
         <div style={{ fontWeight: 800, fontSize: sufixo ? 150 : 170, lineHeight: 1, letterSpacing: "-0.03em", color: cor.azulEscuro }}>{texto}</div>
         {sufixo ? <div style={{ fontWeight: 500, fontSize: 44, color: cor.azulEscuro }}>{sufixo}</div> : null}
-      </Centro>
-    </>
-  );
-};
-
-/** Versão B: duas colunas + "ponte" verde ligando os topos, com o crescimento num módulo centralizado. */
-const Ponte: React.FC<{ h0: number; h1: number; texto: string }> = ({ h0, h1, texto }) => {
-  const xa = colX(0) + COL.larg / 2;
-  const xb = colX(1) + COL.larg / 2;
-  const ya = yEm(linhaValor(0), xa) - h0 - 24;
-  const yb = yEm(linhaValor(0), xb) - h1 - 24;
-  const yTopo = Math.min(ya, yb) - 90;
-  const caixaP = caixa((xa + xb) / 2 - 160, yTopo - 60, 320, 120, { dir: true });
-  return (
-    <>
-      <svg style={{ position: "absolute", left: 0, top: 0 }} width={1920} height={1080}>
-        <path d={`M${xa} ${ya} V${yTopo} H${xb} V${yb}`} stroke={cor.verde} strokeWidth={10} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-      <Painel pts={caixaP} c={cor.verde} />
-      <Centro pts={caixaP} gap={12}>
-        <Icone arquivo={SETA_CIMA} cor={cor.azulEscuro} tamanho={60} />
-        <span style={{ fontWeight: 800, fontSize: 84, color: cor.azulEscuro, letterSpacing: "-0.02em" }}>{texto}</span>
       </Centro>
     </>
   );
@@ -185,19 +165,6 @@ const F06: React.FC = () => (
     <ColunaDado i={0} c={NPS_COL[0]} max={77} />
     <ColunaDado i={1} c={NPS_COL[1]} max={77} />
     <ColunaCrescimento texto="7%" seta={SETA_CIMA} h={COL.alt} />
-    <RodapeF>*Janeiro/25 a novembro/26</RodapeF>
-    <MoscaF />
-  </AbsoluteFill>
-);
-
-/** Versão B (alternativa): ponte de crescimento sobre as colunas. */
-const F07: React.FC = () => (
-  <AbsoluteFill>
-    <Fundo c={cor.cinzaClaro} />
-    <Cabecalho>Total NPS</Cabecalho>
-    <ColunaDado i={0} c={NPS_COL[0]} max={77} />
-    <ColunaDado i={1} c={NPS_COL[1]} max={77} />
-    <Ponte h0={(COL.alt * 72) / 77} h1={COL.alt} texto="7%" />
     <RodapeF>*Janeiro/25 a novembro/26</RodapeF>
     <MoscaF />
   </AbsoluteFill>
@@ -309,10 +276,7 @@ const F11: React.FC = () => {
       <Cabecalho>Ratings</Cabecalho>
       {AGENCIAS.map((a, i) => {
         const y = y0 + i * (h + VAO);
-        const topo = i > 0 ? hDiag(X, y) : hReta(y);
-        const base = i < AGENCIAS.length - 1 ? hDiag(X, y + h) : hReta(y + h);
-        const cel = (j: number) =>
-          modulo(j > 0 ? vDiag(cols[j].x, y0 + 3 * h + 2 * VAO) : vReta(cols[j].x), j < 2 ? vDiag(cols[j].x + cols[j].w, y0 + 3 * h + 2 * VAO) : vReta(cols[j].x + cols[j].w), topo, base);
+        const cel = (j: number) => fileira(cols, y, h, y0 + (3 * h + 2 * VAO) / 2)[j];
         return (
           <React.Fragment key={a}>
             <Painel pts={cel(0)} c={cor.branco} />
@@ -338,33 +302,6 @@ const F11: React.FC = () => {
 
 /* =========================================================== família LETTERING */
 
-/** Lettering centralizado: frase de entrada · número-herói num módulo grande · complemento. */
-const F12: React.FC = () => {
-  const painel = caixa(510, 320, 900, 420, { dir: true });
-  return (
-    <AbsoluteFill>
-      <Fundo c={cor.cinzaClaro} />
-      <T x={0} y={220} tam={64} c={cor.azul} centro>Hoje, mais de</T>
-      <Painel pts={painel} r={30} c={cor.azul} />
-      <Centro pts={painel}>
-        <span style={{ fontSize: 340, fontWeight: 800, lineHeight: 1, letterSpacing: "-0.03em", color: cor.branco }}>40%</span>
-      </Centro>
-      <T x={0} y={790} tam={68} peso={500} c={cor.azul} centro lh={1.12}>dos nossos atendimentos já são feitos por IA</T>
-      <MoscaF />
-      <Formas
-        tela="F12"
-        formas={[{ id: "a", nome: "quadrilateral-13", x: 1560, y: 500, largura: 200, cor: cor.verde, modo: "outline", rotacao: -8 }]}
-        zonas={[
-          { id: "t0", x: 700, y: 220, largura: 520, altura: 80 },
-          { id: "p", x: 510, y: 320, largura: 900, altura: 420 },
-          { id: "t1", x: 200, y: 790, largura: 1520, altura: 90 },
-          ZONA_MOSCA,
-        ]}
-      />
-    </AbsoluteFill>
-  );
-};
-
 /**
  * Wordmark de programa sem logo: início Light azul, final Bold verde; o pingo de todo "i"
  * fica verde (o "i" é desenhado azul e recebe por cima o pingo verde, recortado da própria letra).
@@ -385,72 +322,6 @@ export const Wordmark: React.FC<{ inicio: string; fim: string; tam: number; clar
       {[...inicio].map((ch, i) => letra(ch, i, base, 300))}
       {[...fim].map((ch, i) => letra(ch, 100 + i, cor.verde, 700))}
     </span>
-  );
-};
-
-/** Cena 39: AgiFlow (wordmark) + resto da frase do roteiro, centralizados. */
-const F13: React.FC = () => (
-  <AbsoluteFill>
-    <Fundo c={cor.cinzaClaro} />
-    <div style={{ position: "absolute", left: 0, top: 330, width: W, textAlign: "center" }}>
-      <Wordmark inicio="Agi" fim="Flow" tam={230} />
-    </div>
-    <T x={0} y={640} tam={76} peso={500} c={cor.azul} centro lh={1.1}>pode acelerar o tempo de entregas de 90 para 15 dias</T>
-    <MoscaF />
-  </AbsoluteFill>
-);
-
-/** Cena 24: programa com logo próprio (Tô de Dono), centralizado. */
-const TDD_RATIO = 1847.5 / 331.5;
-const F14: React.FC = () => {
-  const painel = caixa(710, 470, 500, 250, { dir: true });
-  return (
-    <AbsoluteFill>
-      <Fundo c={cor.azulEscuro} />
-      <Img src={staticFile("brand/logos/to-de-dono-negative.svg")} style={{ position: "absolute", left: (W - 1000) / 2, top: 230, width: 1000, height: 1000 / TDD_RATIO }} />
-      <Painel pts={painel} r={30} c={cor.azul} />
-      <Centro pts={painel}>
-        <span style={{ fontSize: 200, fontWeight: 800, lineHeight: 1, letterSpacing: "-0.02em", color: cor.branco }}>421</span>
-      </Centro>
-      <T x={0} y={770} tam={64} peso={500} c={cor.branco} centro>contemplados em 2026</T>
-      <MoscaF neg />
-    </AbsoluteFill>
-  );
-};
-
-/** Pílulas: a mesma fileira de módulos (vãos diagonais), texto centralizado. */
-const F15: React.FC = () => {
-  const h = 120;
-  const y = 400;
-  const itens = [
-    { t: "Open finance,", w: 520, c: cor.azul },
-    { t: "CDB", w: 230, c: cor.azulMedio },
-    { t: "carteiras digitais", w: 620, c: cor.azulEscuro },
-  ];
-  const vaoE = 96; // vão maior para o "e" do roteiro
-  const total = itens.reduce((a, b) => a + b.w, 0) + VAO + vaoE;
-  const x0 = (W - total) / 2;
-  const xs = [x0, x0 + itens[0].w + VAO, x0 + itens[0].w + VAO + itens[1].w + vaoE];
-  return (
-    <AbsoluteFill>
-      <Fundo c={cor.cinzaClaro} />
-      {itens.map((it, i) => {
-        const pts = caixa(xs[i], y, it.w, h, { esq: i > 0, dir: i < 2 });
-        return (
-          <React.Fragment key={it.t}>
-            <Painel pts={pts} c={it.c} />
-            <Centro pts={pts}>
-              <span style={{ fontSize: 68, fontWeight: 700, color: cor.branco, whiteSpace: "nowrap" }}>{it.t}</span>
-            </Centro>
-          </React.Fragment>
-        );
-      })}
-      <Centro pts={caixa(xs[1] + itens[1].w, y, vaoE, h)}>
-        <span style={{ fontSize: 68, color: cor.azul }}>e</span>
-      </Centro>
-      <T x={0} y={580} tam={64} c={cor.azul} centro>para todos os clientes</T>
-      <MoscaF />
-    </AbsoluteFill>
   );
 };
 
@@ -604,8 +475,7 @@ const F18: React.FC = () => (
 const F01: React.FC = () => (
   <AbsoluteFill>
     <Fundo c={cor.cinzaClaro} />
-    <Painel pts={ret(680, 260, 560, 560)} r={30} c={cor.azul} />
-    <Marca altura={200} cx={960} cy={540} neg />
+    <Marca altura={200} cx={960} cy={540} />
   </AbsoluteFill>
 );
 
@@ -627,8 +497,8 @@ const F03: React.FC = () => (
 
 const F19: React.FC = () => (
   <AbsoluteFill>
-    <Fundo c={cor.azul} />
-    <Marca altura={190} cx={960} cy={540} neg bank={1} />
+    <Fundo c={cor.cinzaClaro} />
+    <Marca altura={190} cx={960} cy={540} bank={1} />
   </AbsoluteFill>
 );
 
@@ -641,24 +511,23 @@ const F05: React.FC = () => (
 );
 
 export const QUADROS_F: { id: string; familia: string; titulo: string; C: React.FC }[] = [
-  { id: "F01", familia: "Logo", titulo: "abertura: agi no quadrado azul", C: F01 },
+  { id: "F01", familia: "Logo", titulo: "abertura: agi positivo no cinza claro", C: F01 },
   { id: "F02", familia: "Logo", titulo: "agi vira mosca; b-roll no quadrado", C: F02 },
   { id: "F03", familia: "Fala", titulo: "tela cheia + GC (nome e cargo)", C: F03 },
   { id: "F05", familia: "Fala", titulo: "retângulo → quadrado", C: F05 },
-  { id: "F06", familia: "Gráfico", titulo: "comparativo · versão A (3ª coluna)", C: F06 },
-  { id: "F07", familia: "Gráfico", titulo: "comparativo · versão B (ponte)", C: F07 },
+  { id: "F06", familia: "Gráfico", titulo: "comparativo (3ª coluna = crescimento)", C: F06 },
   { id: "F08", familia: "Gráfico", titulo: "ranking 3T25 × 3T26 (cena 09)", C: F08 },
   { id: "F09", familia: "Gráfico", titulo: "de → para (cena 30)", C: F09 },
   { id: "F10", familia: "Gráfico", titulo: "curva Agi+ (cena 15)", C: F10 },
   { id: "F11", familia: "Tabela", titulo: "Ratings (cena 32)", C: F11 },
-  { id: "F12", familia: "Lettering", titulo: "número-herói (cena 37)", C: F12 },
-  { id: "F13", familia: "Lettering", titulo: "wordmark de programa (cena 39)", C: F13 },
-  { id: "F14", familia: "Lettering", titulo: "programa com logo (cena 24)", C: F14 },
-  { id: "F15", familia: "Lettering", titulo: "pílulas (cena 16)", C: F15 },
+  { id: "F12", familia: "Lettering", titulo: "número-herói (cena 37)", C: L37 },
+  { id: "F13", familia: "Lettering", titulo: "wordmark de programa (cena 39)", C: L39 },
+  { id: "F14", familia: "Lettering", titulo: "programa com logo (cena 24)", C: L24 },
+  { id: "F15", familia: "Lettering", titulo: "pílulas (cena 16)", C: L16 },
   { id: "F16", familia: "Mídia", titulo: "lista + card de matéria (cena 46)", C: F16 },
   { id: "F17", familia: "Fala", titulo: "tela dividida (cena 50)", C: F17 },
   { id: "F18", familia: "Transição", titulo: "faixas + ícone (cena 19)", C: F18 },
-  { id: "F19", familia: "Logo", titulo: "assinatura Agibank (cena 51)", C: F19 },
+  { id: "F19", familia: "Logo", titulo: "assinatura Agibank positivo (cena 51)", C: F19 },
 ];
 
 export const RetrospectivaFamilias: React.FC = () => (

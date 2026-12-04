@@ -17,6 +17,7 @@ import { QUADRO, QUADROS, RetrospectivaStoryboard } from "./retrospectiva/Storyb
 import { QUADRO_H, QUADROS_H, RetrospectivaHibrida } from "./retrospectiva/Hibrida";
 import { RetTransicaoQuadrado, TRANSICAO_FRAMES } from "./retrospectiva/Transicao";
 import { QUADRO_F, QUADROS_F, RetrospectivaFamilias } from "./retrospectiva/Familias";
+import { QUADRO_L, QUADROS_L, RetrospectivaLetterings } from "./retrospectiva/Letterings";
 import { ABERTURA_FRAMES, ASSINATURA_FRAMES, RetAberturaAgi, RetAssinaturaAgibank } from "./retrospectiva/LogoAnimado";
 
 const fps = tokens.video.fps;
@@ -166,6 +167,14 @@ export const RemotionRoot: React.FC = () => {
         fps={fps}
         width={tokens.video.resolution.width}
         height={tokens.video.resolution.height}
+      />
+      <Composition
+        id="RET-2026-Letterings"
+        component={RetrospectivaLetterings}
+        durationInFrames={QUADRO_L * QUADROS_L.length}
+        fps={fps}
+        width={1920}
+        height={1080}
       />
       <Composition
         id="RET-2026-Familias"

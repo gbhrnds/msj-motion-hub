@@ -1,9 +1,11 @@
 /*
  * Formato único de módulo da Retrospectiva 2026.
  *
- * Todo módulo é um quadrilátero de cantos arredondados (16px; 30px nos grandes) cujos lados
- * internos (os que encostam em outro módulo) são vãos diagonais com inclinação FIXA:
- *   - vão vertical: inclina INCL_V (o topo fica mais à esquerda), o mesmo ângulo da tela dividida;
+ * Regras (Brandbook, módulos):
+ *   - numa fileira, todos os módulos têm a MESMA ALTURA e se encaixam; só a largura varia;
+ *   - os lados internos (os que encostam em outro módulo) são vãos diagonais com o mesmo ângulo
+ *     (INCL_V), ALTERNANDO o sentido a cada vão, como na tela dividida: assim os módulos ficam
+ *     irregulares (trapézios), mas sempre encaixados;
  *   - vão horizontal: reto (INCL_H = 0). Testamos inclinado e as fileiras ficaram desalinhadas.
  * Lados externos (borda do grupo) são retos. Assim colunas, base de ano, células de tabela,
  * pílulas e linhas de mídia seguem exatamente o mesmo desenho.
@@ -58,4 +60,25 @@ export const caixa = (
     lados.dir ? vDiag(x + w, yRef) : vReta(x + w),
     lados.topo ? hDiag(x, y) : hReta(y),
     lados.base ? hDiag(x, y + h) : hReta(y + h),
+  );
+
+/** Vão vertical j de uma fileira: diagonal que alterna o sentido (j par: topo à esquerda). */
+export const linhaVao = (x: number, yMeio: number, j: number): LV => {
+  const k = (j % 2 === 0 ? 1 : -1) * INCL_V;
+  return { x0: x - k * yMeio, k };
+};
+
+/**
+ * Fileira de módulos de MESMA ALTURA encaixados: cada item {x, w} vira um quadrilátero cujos
+ * lados internos seguem os vãos alternados. `yMeio` ancora as diagonais (padrão: meio da fileira);
+ * use o mesmo yMeio em fileiras empilhadas para os vãos continuarem alinhados.
+ */
+export const fileira = (itens: { x: number; w: number }[], y: number, h: number, yMeio = y + h / 2): P[][] =>
+  itens.map((it, j) =>
+    modulo(
+      j > 0 ? linhaVao(it.x, yMeio, j - 1) : vReta(it.x),
+      j < itens.length - 1 ? linhaVao(it.x + it.w, yMeio, j) : vReta(it.x + it.w),
+      hReta(y),
+      hReta(y + h),
+    ),
   );
