@@ -16,8 +16,8 @@ import { Fundo, T, W, X } from "./Storyboard";
  *           com a faixa verde em cascata atrás; rótulo, número enorme e complemento alinhados
  *           à margem esquerda (X), como na proposta C (Faixas).
  *   MÓDULO  (número + frase, marca de programa: 16, 24, 37, 38, 39, 40) — grupo centralizado na tela;
- *           todo texto fora do módulo começa na margem esquerda do módulo e não passa da direita;
- *           dentro do módulo, o número fica centralizado.
+ *           o texto fora do módulo tem a MESMA LARGURA do módulo e fica centralizado nela;
+ *           módulo sozinho (sem outro módulo ao lado) = box retangular de cantos arredondados.
  */
 
 export const QUADRO_L = 30;
@@ -75,16 +75,16 @@ const L31: React.FC = () => <Faixa numero="10%" complemento="de market share" su
 /** Número-herói: frase de entrada · módulo com o número · complemento, alinhados às margens do módulo. */
 const NumeroHeroi: React.FC<{ antes: string; numero: string; depois: string; largura?: number }> = ({ antes, numero, depois, largura = 900 }) => {
   const gx = (W - largura) / 2;
-  const painel = caixa(gx, 330, largura, 400, { dir: true });
+  const painel = caixa(gx, 330, largura, 400);
   return (
     <AbsoluteFill>
       <Fundo c={cor.cinzaClaro} />
-      <T x={gx} y={236} tam={64} c={cor.azul}>{antes}</T>
+      <T x={gx} y={236} tam={64} c={cor.azul} w={largura} style={{ textAlign: "center" }}>{antes}</T>
       <Painel pts={painel} r={30} c={cor.azul} />
       <Centro pts={painel}>
         <span style={{ fontSize: 330, fontWeight: 800, lineHeight: 1, letterSpacing: "-0.03em", color: cor.branco }}>{numero}</span>
       </Centro>
-      <T x={gx} y={770} tam={64} peso={500} c={cor.azul} w={largura} lh={1.12}>{depois}</T>
+      <T x={gx} y={770} tam={64} peso={500} c={cor.azul} w={largura} lh={1.12} style={{ textAlign: "center" }}>{depois}</T>
       <MoscaF />
     </AbsoluteFill>
   );
@@ -93,61 +93,64 @@ const NumeroHeroi: React.FC<{ antes: string; numero: string; depois: string; lar
 const L37: React.FC = () => <NumeroHeroi antes="Hoje, mais de" numero="40%" depois="dos nossos atendimentos já são feitos por IA" />;
 const L38: React.FC = () => <NumeroHeroi antes="Dados" numero="100%" depois="centralizados e conversacionais no Databricks" largura={1000} />;
 
-/** Marca de programa sem logo: wordmark + resto da frase, alinhados à margem esquerda do grupo. */
+/** Marca de programa sem logo: wordmark e frase centralizados, a frase com a largura do grupo. */
 const L39: React.FC = () => {
-  const G = 1300;
+  const G = 1100;
   const gx = (W - G) / 2;
   return (
     <AbsoluteFill>
       <Fundo c={cor.cinzaClaro} />
-      <div style={{ position: "absolute", left: gx - 8, top: 300 }}>
+      <div style={{ position: "absolute", left: 0, top: 300, width: W, textAlign: "center" }}>
         <Wordmark inicio="Agi" fim="Flow" tam={230} />
       </div>
-      <T x={gx} y={600} tam={76} peso={500} c={cor.azul} w={G} lh={1.1}>pode acelerar o tempo de entregas de 90 para 15 dias</T>
+      <T x={gx} y={600} tam={76} peso={500} c={cor.azul} w={G} lh={1.1} style={{ textAlign: "center" }}>pode acelerar o tempo de entregas de 90 para 15 dias</T>
       <MoscaF />
     </AbsoluteFill>
   );
 };
 
-/** AgêncIA: wordmark; na linha de baixo, "com" · módulo 22 · "agentes atuando juntos". */
+/** AgêncIA: wordmark; embaixo, "com" · box 22 · "agentes atuando juntos", tudo centralizado. */
 const L40: React.FC = () => {
-  const G = 1300;
-  const gx = (W - G) / 2;
-  const mod = { x: gx + 170, y: 560, w: 300, h: 200 };
-  const painel = caixa(mod.x, mod.y, mod.w, mod.h, { dir: true });
+  const larguras = { com: 150, mod: 300, resto: 820, vao: 36 };
+  const total = larguras.com + larguras.mod + larguras.resto + 2 * larguras.vao;
+  const gx = (W - total) / 2;
+  const mod = { x: gx + larguras.com + larguras.vao, y: 560, w: larguras.mod, h: 200 };
+  const painel = caixa(mod.x, mod.y, mod.w, mod.h);
+  const linha = mod.y + mod.h / 2 - 42;
   return (
     <AbsoluteFill>
       <Fundo c={cor.cinzaClaro} />
-      <div style={{ position: "absolute", left: gx - 8, top: 280 }}>
+      <div style={{ position: "absolute", left: 0, top: 280, width: W, textAlign: "center" }}>
         <Wordmark inicio="Agênc" fim="IA" tam={230} />
       </div>
-      <T x={gx} y={mod.y + mod.h / 2 - 42} tam={76} peso={500} c={cor.azul}>com</T>
+      <T x={gx} y={linha} tam={76} peso={500} c={cor.azul} w={larguras.com} style={{ textAlign: "right" }}>com</T>
       <Painel pts={painel} c={cor.azul} />
       <Centro pts={painel}>
         <span style={{ fontSize: 160, fontWeight: 800, lineHeight: 1, letterSpacing: "-0.02em", color: cor.branco }}>22</span>
       </Centro>
-      <T x={mod.x + mod.w + 36} y={mod.y + mod.h / 2 - 42} tam={76} peso={500} c={cor.azul}>agentes atuando juntos</T>
+      <T x={mod.x + mod.w + larguras.vao} y={linha} tam={76} peso={500} c={cor.azul}>agentes atuando juntos</T>
       <MoscaF />
     </AbsoluteFill>
   );
 };
 
-/** Tô de Dono: logo oficial; módulo 421 e complemento alinhados à margem esquerda do logo. */
+/** Tô de Dono: logo oficial (positivo) no cinza; box 421 e complemento centralizados na largura do box. */
 const TDD_RATIO = 1847.5 / 331.5;
 const L24: React.FC = () => {
-  const G = 1000;
+  const G = 900;
   const gx = (W - G) / 2;
-  const painel = caixa(gx, 480, 520, 250, { dir: true });
+  const box = { w: 560, h: 250 };
+  const painel = caixa((W - box.w) / 2, 480, box.w, box.h);
   return (
     <AbsoluteFill>
-      <Fundo c={cor.azulEscuro} />
-      <Img src={staticFile("brand/logos/to-de-dono-negative.svg")} style={{ position: "absolute", left: gx, top: 240, width: G, height: G / TDD_RATIO }} />
+      <Fundo c={cor.cinzaClaro} />
+      <Img src={staticFile("brand/logos/to-de-dono-positive.svg")} style={{ position: "absolute", left: gx, top: 250, width: G, height: G / TDD_RATIO }} />
       <Painel pts={painel} r={30} c={cor.azul} />
       <Centro pts={painel}>
         <span style={{ fontSize: 200, fontWeight: 800, lineHeight: 1, letterSpacing: "-0.02em", color: cor.branco }}>421</span>
       </Centro>
-      <T x={gx} y={770} tam={64} peso={500} c={cor.branco}>contemplados em 2026</T>
-      <MoscaF neg />
+      <T x={(W - box.w) / 2} y={770} tam={56} peso={500} c={cor.azul} w={box.w} style={{ textAlign: "center" }}>contemplados em 2026</T>
+      <MoscaF />
     </AbsoluteFill>
   );
 };
@@ -178,7 +181,7 @@ const L16: React.FC = () => {
         </React.Fragment>
       ))}
       <div style={{ position: "absolute", left: xs[1] + itens[1].w, top: y, width: vaoE, height: h, display: "flex", alignItems: "center", justifyContent: "center", fontFamily, fontSize: 68, color: cor.azul }}>e</div>
-      <T x={x0} y={y + h + 50} tam={64} c={cor.azul}>para todos os clientes</T>
+      <T x={x0} y={y + h + 50} tam={64} c={cor.azul} w={total} style={{ textAlign: "center" }}>para todos os clientes</T>
       <MoscaF />
     </AbsoluteFill>
   );

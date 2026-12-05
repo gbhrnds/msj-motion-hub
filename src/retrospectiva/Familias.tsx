@@ -5,6 +5,7 @@ import { cor } from "../brand/theme";
 import { fontFamily } from "../fonts";
 import { BROLL, GRAZI, JULIANO, MARINA, Painel, ret } from "./Hibrida";
 import { quebraBoa } from "../brand/quebraDeLinha";
+import { TesteColunas25, TesteColunas26 } from "./ColunasTeste";
 import { L16, L24, L37, L39 } from "./Letterings";
 import { Marca } from "./Marca";
 import { caixa, fileira, hDiag, hReta, linhaVao, modulo, VAO, vReta } from "./Modulo";
@@ -235,7 +236,7 @@ export const AgiMaisGrafico: React.FC<{ p?: number }> = ({ p = 1 }) => {
       <T x={1280} y={945} tam={26} c={cor.azul}>11 de Novembro</T>
       {/* crescimento: mesmo módulo verde da família, conteúdo centralizado */}
       {(() => {
-        const pts = caixa(760, 420, 380, 220, { dir: true });
+        const pts = caixa(760, 420, 380, 220);
         return (
           <>
             <Painel pts={pts} c={cor.verde} />
@@ -516,6 +517,8 @@ export const QUADROS_F: { id: string; familia: string; titulo: string; C: React.
   { id: "F03", familia: "Fala", titulo: "tela cheia + GC (nome e cargo)", C: F03 },
   { id: "F05", familia: "Fala", titulo: "retângulo → quadrado", C: F05 },
   { id: "F06", familia: "Gráfico", titulo: "comparativo (3ª coluna = crescimento)", C: F06 },
+  { id: "F06T", familia: "Gráfico (teste)", titulo: "colunas proporcionais irregulares · cena 25", C: TesteColunas25 },
+  { id: "F06U", familia: "Gráfico (teste)", titulo: "colunas proporcionais irregulares · cena 26", C: TesteColunas26 },
   { id: "F08", familia: "Gráfico", titulo: "ranking 3T25 × 3T26 (cena 09)", C: F08 },
   { id: "F09", familia: "Gráfico", titulo: "de → para (cena 30)", C: F09 },
   { id: "F10", familia: "Gráfico", titulo: "curva Agi+ (cena 15)", C: F10 },

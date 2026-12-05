@@ -1,4 +1,4 @@
-// PDF das famílias padronizadas (v3.2) da Retrospectiva 2026.
+// PDF das famílias padronizadas (v3.3) da Retrospectiva 2026.
 // Lê projects/retrospectiva-2026/proposta-familias.md e os PNGs de storyboard/familias
 // (COMP=RET-2026-Familias node scripts/storyboard-retrospectiva.mjs ... + quadros-chave dos animatics).
 // Uso: node scripts/proposta-familias-pdf.mjs
@@ -103,7 +103,7 @@ const kf = (dir, lista, legendas) =>
   `<div class="g" style="grid-template-columns:repeat(4,1fr)">${lista.map((t, i) => `<div><img src="file://${path.join(Q, dir, `t${t}.png`)}"><b>${legendas[i]}</b></div>`).join("")}</div>`;
 
 let h = "";
-h += pag("az", `<div class="k">Retrospectiva 2026 · v3.2</div>
+h += pag("az", `<div class="k">Retrospectiva 2026 · v3.3</div>
 <h1>Famílias</h1>
 <p style="font-size:44px;font-weight:700;margin:30px 0 40px">Gráficos, tabelas, letterings, mídia e logo com uma regra só cada.</p>
 <p style="font-size:28px">Colunas verticais com o crescimento em destaque, GC só texto, card padrão de matéria,<br>gráfico do Agi+ recriado, marcas de programa e as animações de abertura (agi) e assinatura (Agibank).</p>
@@ -129,7 +129,7 @@ h += pag("", `<div class="k">Fala · costura retângulo ↔ quadrado com a famí
 h += pag("", `<div class="k">Fala e gráfico (1/2)</div>` + grade(3, [
   ["F03", "GC só texto", "Nome em Bold e cargo em Regular, sem barra; mosca negativa sobre o vídeo."],
   ["F06", "comparativo", "Módulos de mesma altura: valor (número centralizado) + base com o ano; crescimento na 3ª coluna, verde."],
-  ["F01", "abertura", "agi positivo no cinza claro."],
+  ["F06T", "teste · cena 25", "Esboço do cliente: colunas proporcionais e irregulares, base em corte diagonal, crescimento em texto ao lado."],
   ["F08", "ranking · cena 09", "Só 3T25 e 3T26; o índice (↓ 19 posições) no módulo verde."],
   ["F09", "de → para · cena 30", "Base com o período do rodapé (3T25 · 3T26); número centralizado."],
   ["F10", "curva Agi+ · cena 15", "Recriado do relatório; logo Agi+ oficial no título; ~3x no módulo verde."],
@@ -137,11 +137,11 @@ h += pag("", `<div class="k">Fala e gráfico (1/2)</div>` + grade(3, [
 
 h += pag("", `<div class="k">Tabela e lettering</div>` + grade(3, [
   ["F11", "tabela · Ratings (cena 32)", "Fileiras de mesma altura, vãos alternados alinhados entre as linhas; texto centralizado."],
-  ["F12", "número-herói · cena 37", "Grupo centralizado; textos nas margens do módulo; número centralizado nele."],
+  ["F12", "número-herói · cena 37", "Box simples (módulo sozinho); textos com a largura do box, centralizados."],
   ["F13", "wordmark · AgiFlow (cena 39)", "Início Light azul, final Bold verde, pingo do i verde. Mesma regra para AgêncIA."],
-  ["F14", "programa com logo · cena 24", "Logo oficial; módulo 421 e complemento na margem esquerda do logo."],
-  ["F15", "pílulas · cena 16", "Fileira de módulos de mesma altura; a frase segue a margem da fileira."],
-  ["F05", "retângulo → quadrado", "A fala fecha no quadrado antes do dado."],
+  ["F14", "programa com logo · cena 24", "Fundo cinza, logo positivo; box 421 e complemento centralizados."],
+  ["F15", "pílulas · cena 16", "Fileira de módulos de mesma altura; a frase centralizada na largura da fileira."],
+  ["F06U", "teste · cena 26", "Mesmo teste sem ano: o número vai para a base."],
 ]));
 
 h += pag("", `<div class="k">Mídia, tela dividida, transição e assinatura</div><div style="width:1400px;margin:0 auto">` + grade(2, [

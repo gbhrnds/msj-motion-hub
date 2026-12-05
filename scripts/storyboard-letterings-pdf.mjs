@@ -97,13 +97,13 @@ const chave = (obj, ini) => obj[Object.keys(obj).find((k) => k.startsWith(ini))]
 const CENAS = [
   ["L07", "07", "Faixa", "Reclame AQUI · 90% dos problemas resolvidos · *Novembro/25 a outubro/26", "[ OFF Grazi ] Tá no cafezinho, no bolo", "As faixas verde e azul sobem em cascata; o rótulo entra, o 90% conta de 0 e o complemento sobe colado nele; o rodapé entra por último."],
   ["L12", "12", "Faixa", "77% a mais de originação bruta · *3T25 vs. 3T26", "[ OFF Marina ] e marcos históricos,", "Mesma faixa da 07; o 77% conta de 0."],
-  ["L16", "16", "Pílulas", "Open finance, CDB e carteiras digitais para todos os clientes", "[ OFF Juliano ] acolher e atender cada um.", "Uma pílula por batida da fala, da esquerda para a direita; a frase de baixo entra na margem da fileira."],
+  ["L16", "16", "Pílulas", "Open finance, CDB e carteiras digitais para todos os clientes", "[ OFF Juliano ] acolher e atender cada um.", "Uma pílula por batida da fala, da esquerda para a direita; a frase de baixo entra centralizada na largura da fileira."],
   ["L18", "18", "Faixa", "FIDC Agibank III · R$ 2,1 bilhões", "[ OFF Juliano ] justifica novos investimentos para crescermos juntos.", "Mesma faixa; o R$ 2,1 conta e o \"bilhões\" entra depois."],
-  ["L24", "24", "Programa com logo", "Tô de Dono · 421 contemplados em 2026", "[ OFF Marina ] ao lado dos nossos clientes, sempre alinhando os seus objetivos aos da empresa.", "O logo oficial sobe de uma máscara; o módulo 421 sobe e o número conta; o complemento entra na margem do logo."],
+  ["L24", "24", "Programa com logo", "Tô de Dono · 421 contemplados em 2026", "[ OFF Marina ] ao lado dos nossos clientes, sempre alinhando os seus objetivos aos da empresa.", "O logo oficial sobe de uma máscara; o módulo 421 sobe e o número conta; o complemento entra centralizado na largura do box. Fundo cinza claro, logo positivo."],
   ["L31", "31", "Faixa", "10% de market share · Crédito consignado INSS", "[ Só trilha ]", "Mesma faixa; a segunda linha entra por último."],
-  ["L37", "37", "Número-herói", "Hoje, mais de 40% dos nossos atendimentos já são feitos por IA", "[ Off Grazi ] de agilizar jornadas,", "A frase de entrada, o módulo (o 40% conta) e o complemento, nessa ordem, sempre na margem do módulo."],
+  ["L37", "37", "Número-herói", "Hoje, mais de 40% dos nossos atendimentos já são feitos por IA", "[ Off Grazi ] de agilizar jornadas,", "A frase de entrada, o módulo (o 40% conta) e o complemento, nessa ordem, com a largura do módulo, centralizados."],
   ["L38", "38", "Número-herói", "Dados 100% centralizados e conversacionais no Databricks", "[ Off Grazi ] de melhorar experiências", "Mesmo template da 37. Databricks em texto (marca de terceiro)."],
-  ["L39", "39", "Wordmark", "AgiFlow pode acelerar o tempo de entregas de 90 para 15 dias", "[ Off Grazi ] e de ganhar tempo para focar no que realmente importa:", "O wordmark escreve da esquerda para a direita (Light azul, depois Bold verde); o pingo do i nasce por último; a frase sobe na margem do wordmark."],
+  ["L39", "39", "Wordmark", "AgiFlow pode acelerar o tempo de entregas de 90 para 15 dias", "[ Off Grazi ] e de ganhar tempo para focar no que realmente importa:", "O wordmark escreve da esquerda para a direita (Light azul, depois Bold verde); o pingo do i nasce por último; a frase sobe centralizada."],
   ["L40", "40", "Wordmark + número", "AgêncIA com 22 agentes atuando juntos", "[ Só trilha ]", "Wordmark como na 39; na linha de baixo, \"com\", o módulo 22 (conta) e o resto da frase, em sequência."],
 ];
 
@@ -118,10 +118,10 @@ const css2 = `
 const pag = (cls, html) => `<section class="p ${cls}">${html}</section>`;
 
 let h = "";
-h += pag("az", `<div class="k">Retrospectiva 2026 · v3.2</div>
+h += pag("az", `<div class="k">Retrospectiva 2026 · v3.3</div>
 <h1>Storyboard · lettering</h1>
 <p style="font-size:44px;font-weight:700;margin:30px 0 40px">As 10 cenas com lettering do roteiro técnico final, em dois templates.</p>
-<p style="font-size:28px"><b>Faixa</b> para as cenas só de número (07, 12, 18, 31), vinda da proposta C.<br><b>Módulo</b> para número + frase e marcas de programa (16, 24, 37, 38, 39, 40): grupo centralizado,<br>texto sempre na margem do módulo, número centralizado dentro dele.</p>
+<p style="font-size:28px"><b>Faixa</b> para as cenas só de número (07, 12, 18, 31), vinda da proposta C.<br><b>Módulo</b> para número + frase e marcas de programa (16, 24, 37, 38, 39, 40): grupo centralizado,<br>texto com a mesma largura do módulo e centralizado nela; módulo sozinho = box de cantos arredondados.</p>
 <p style="position:absolute;bottom:80px;font-size:21px;max-width:1650px">Quadros estáticos (layout). Texto: só o copy do roteiro. A cena 27 (manchete simulada) também tem lettering, mas o texto ainda não chegou.</p>`);
 h += pag("", `<div class="k">Visão geral</div><div class="g" style="grid-template-columns:repeat(4,1fr)">${CENAS.map(([id, n, t]) => `<div><img src="${jpg(id)}"><b>Cena ${n} · ${t}</b></div>`).join("")}</div>`);
 for (const [id, n, t, copy, off, mov] of CENAS) {

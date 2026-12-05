@@ -1,4 +1,4 @@
-# Retrospectiva 2026 · famílias padronizadas (v3.2)
+# Retrospectiva 2026 · famílias padronizadas (v3.3)
 
 **Base:** proposta híbrida v2 + retorno de 2026-12-04. Quadros em `storyboard/familias/`
 (composição `RET-2026-Familias`); animatics `RET-2026-Abertura-Agi`, `RET-2026-Assinatura-Agibank`
@@ -6,12 +6,16 @@ e `RET-2026-Transicao-Quadrado`. PDF em `proposta-familias.pdf`.
 
 ## 1. O que mudou na v3
 
+- **v3.3 · texto com a largura do módulo:** o texto fora do módulo tem a mesma largura dele e fica
+  centralizado nela (substitui o "texto na margem" da v3.2).
+- **v3.3 · módulo sozinho = box de cantos arredondados** (40%, 100%, 421, 22, ~3x do Agi+).
+- **v3.3 · Tô de Dono no cinza claro**, com o logo positivo (derivado; confirmar o oficial).
+- **v3.3 · teste de colunas** (F06T, F06U), do esboço: altura proporcional, formas irregulares, base em
+  corte diagonal alternado e crescimento em texto ao lado, com o título embaixo.
 - **v3.2 · módulos de mesma altura:** numa fileira, todos os módulos têm a mesma altura e se encaixam; só a
   largura varia. Os vãos entre módulos alternam o sentido da diagonal (como a tela dividida), deixando
   as formas irregulares, mas encaixadas. O valor fica só no número. Com isso a versão B (ponte) perdeu o
   sentido e saiu: o crescimento é sempre a terceira coluna verde.
-- **v3.2 · texto acompanha a margem do módulo:** fora do módulo, o texto começa na margem esquerda dele
-  e não passa da direita.
 - **v3.2 · faixa para as cenas só de número** (07, 12, 18, 31), vinda da proposta C. Storyboard de todas as
   cenas de lettering em `storyboard-letterings.pdf`.
 - **v3.2 · logo positivo no cinza claro**, com quadrado ↔ retângulo na abertura e na assinatura.
