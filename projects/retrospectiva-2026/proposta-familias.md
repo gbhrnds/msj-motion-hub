@@ -10,8 +10,8 @@ e `RET-2026-Transicao-Quadrado`. PDF em `proposta-familias.pdf`.
   centralizado nela (substitui o "texto na margem" da v3.2).
 - **v3.3 · módulo sozinho = box de cantos arredondados** (40%, 100%, 421, 22, ~3x do Agi+).
 - **v3.3 · Tô de Dono no cinza claro**, com o logo positivo (derivado; confirmar o oficial).
-- **v3.3 · teste de colunas** (F06T, F06U), do esboço: altura proporcional, formas irregulares, base em
-  corte diagonal alternado e crescimento em texto ao lado, com o título embaixo.
+- **v3.3 · teste de colunas** (F06T, F06U), do esboço: colunas retas com altura proporcional; só a base tem formato de
+  módulo (corte diagonal alternado); número e ano com respiro; crescimento em texto ao lado, com o título embaixo.
 - **v3.2 · módulos de mesma altura:** numa fileira, todos os módulos têm a mesma altura e se encaixam; só a
   largura varia. Os vãos entre módulos alternam o sentido da diagonal (como a tela dividida), deixando
   as formas irregulares, mas encaixadas. O valor fica só no número. Com isso a versão B (ponte) perdeu o

@@ -129,7 +129,7 @@ h += pag("", `<div class="k">Fala · costura retângulo ↔ quadrado com a famí
 h += pag("", `<div class="k">Fala e gráfico (1/2)</div>` + grade(3, [
   ["F03", "GC só texto", "Nome em Bold e cargo em Regular, sem barra; mosca negativa sobre o vídeo."],
   ["F06", "comparativo", "Módulos de mesma altura: valor (número centralizado) + base com o ano; crescimento na 3ª coluna, verde."],
-  ["F06T", "teste · cena 25", "Esboço do cliente: colunas proporcionais e irregulares, base em corte diagonal, crescimento em texto ao lado."],
+  ["F06T", "teste · cena 25", "Colunas retas e proporcionais; só a base tem formato de módulo (corte diagonal); texto com respiro; crescimento ao lado."],
   ["F08", "ranking · cena 09", "Só 3T25 e 3T26; o índice (↓ 19 posições) no módulo verde."],
   ["F09", "de → para · cena 30", "Base com o período do rodapé (3T25 · 3T26); número centralizado."],
   ["F10", "curva Agi+ · cena 15", "Recriado do relatório; logo Agi+ oficial no título; ~3x no módulo verde."],

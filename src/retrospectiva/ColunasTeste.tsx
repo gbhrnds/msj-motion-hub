@@ -5,12 +5,13 @@ import { cor } from "../brand/theme";
 import { fontFamily } from "../fonts";
 import { Centro, MoscaF } from "./Familias";
 import { Painel } from "./Hibrida";
-import { LH, LV, modulo, vReta } from "./Modulo";
+import { LH, modulo, vReta } from "./Modulo";
 import { Fundo, SETA_CIMA, W } from "./Storyboard";
 
 /*
- * TESTE (esboço do cliente, 2026-12-05): colunas com altura proporcional ao valor e formas
- * irregulares; cada coluna tem uma base separada por um corte diagonal que alterna o sentido;
+ * TESTE (esboço do cliente, 2026-12-05; refinado): colunas RETAS (laterais e topo retos) com altura
+ * proporcional ao valor; só a base tem formato de módulo, separada por um corte diagonal que alterna
+ * o sentido; número e ano ficam na área livre do módulo, com respiro;
  * o crescimento vem em texto, ao lado das colunas, com o título embaixo.
  * Cenas de exemplo: 25 (Pessoas reconhecidas, com ano) e 26 (Promoções, sem ano).
  */
@@ -21,13 +22,12 @@ const BASE_Y = 900;
 const LARG = 300;
 const VAO_X = 40;
 const ALT_MAX = 560; // da linha de corte ao topo da coluna mais alta
-const CORTE = 0.3; // inclinação do corte coluna/base
-const TOPO = 0.07; // inclinação do topo
-const GAP = 18;
-const BASE_H = 120; // altura média da base
+const CORTE = 0.2; // inclinação do corte coluna/base
+const GAP = 20;
+const BASE_H = 160; // altura média da base
+const RESPIRO = 28;
 
 const lh = (x: number, y: number, s: number): LH => ({ y0: y - s * x, s });
-const lv = (x: number, y: number, k: number): LV => ({ x0: x - k * y, k });
 
 const Colunas: React.FC<{ cols: Col[]; x0: number }> = ({ cols, x0 }) => {
   const max = Math.max(...cols.map((c) => c.valor));
@@ -41,11 +41,14 @@ const Colunas: React.FC<{ cols: Col[]; x0: number }> = ({ cols, x0 }) => {
         const corteBase = lh(xm, yCorte, sentido * CORTE);
         const corteCol = lh(xm, yCorte - GAP, sentido * CORTE);
         const h = (ALT_MAX * c.valor) / max;
-        const topo = lh(xm, yCorte - GAP - h, -sentido * TOPO);
-        // lados: o vão entre as colunas inclina; as bordas externas são retas
-        const k = 0.05;
-        const esq = i > 0 ? lv(x, BASE_Y, -k) : vReta(x);
-        const dir = i < cols.length - 1 ? lv(x + LARG, BASE_Y, -k) : vReta(x + LARG);
+        const yTopo = yCorte - GAP - h;
+        const topo = lh(xm, yTopo, 0);
+        const esq = vReta(x);
+        const dir = vReta(x + LARG);
+        // áreas livres (retângulos dentro do módulo, longe do corte) para o texto respirar
+        const meia = (LARG / 2) * CORTE;
+        const livreCol: [number, number][] = [[x + RESPIRO, yTopo + RESPIRO], [x + LARG - RESPIRO, yCorte - GAP - meia - RESPIRO]];
+        const livreBase: [number, number][] = [[x + RESPIRO, yCorte + meia + RESPIRO / 2], [x + LARG - RESPIRO, BASE_Y - RESPIRO]];
         const col = modulo(esq, dir, topo, corteCol);
         const base = modulo(esq, dir, corteBase, { y0: BASE_Y, s: 0 });
         const fundo = c.destaque ? cor.azul : cor.branco;
@@ -55,12 +58,12 @@ const Colunas: React.FC<{ cols: Col[]; x0: number }> = ({ cols, x0 }) => {
           <React.Fragment key={i}>
             <Painel pts={col} r={16} c={fundo} />
             {!noBase ? (
-              <Centro pts={col}>
+              <Centro pts={livreCol}>
                 <span style={{ fontSize: 84, fontWeight: 800, letterSpacing: "-0.02em", color: tinta, whiteSpace: "nowrap" }}>{c.texto}</span>
               </Centro>
             ) : null}
             <Painel pts={base} r={16} c={fundo} />
-            <Centro pts={base}>
+            <Centro pts={livreBase}>
               <span style={{ fontSize: noBase ? 64 : 40, fontWeight: noBase ? 800 : 600, color: tinta, whiteSpace: "nowrap" }}>{noBase ? c.texto : c.base}</span>
             </Centro>
           </React.Fragment>
