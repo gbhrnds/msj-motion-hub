@@ -1,6 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Easing, interpolate } from "remotion";
 import { cor } from "../brand/theme";
+import { BrandShape } from "../brand/BrandShape";
 import { fontFamily } from "../fonts";
 import { quebraBoa } from "../brand/quebraDeLinha";
 import { LAYOUTS_FIGMA } from "./figma";
@@ -372,6 +373,7 @@ const Texto: React.FC<{ e: Extract<ElementoFigma, { tipo: "texto" }>; s?: string
 
 type CardLista = { h: number; conteudo: React.ReactNode };
 const LST = { x: 960, w: 820, fechado: 84, vao: 20 };
+const MARCADOR = { w: 36, h: (36 * 100.41) / 104.25 };
 
 const ListaNoticias: React.FC<{ cards: CardLista[]; em: number; dur: number }> = ({ cards, em, dur }) => {
   const t = useT();
@@ -388,9 +390,10 @@ const ListaNoticias: React.FC<{ cards: CardLista[]; em: number; dur: number }> =
     acc += h + LST.vao;
     return v;
   });
-  const soma = pesos.reduce((a, b) => a + b, 0);
-  const my = soma > 0.01 ? pesos.reduce((a, p, k) => a + p * ys[k], 0) / soma : 0;
-  const mh = soma > 0.01 ? pesos.reduce((a, p, k) => a + p * hs[k], 0) / soma : 0;
+  // marcador: média ponderada pela abertura (passa de um card ao outro junto com a troca)
+  const soma = Math.max(pesos.reduce((a, b) => a + b, 0), 0.001);
+  const my = soma > 0.01 ? pesos.reduce((a, p, k) => a + p * ys[k], 0) / soma : ys[0];
+  const mh = soma > 0.01 ? pesos.reduce((a, p, k) => a + p * hs[k], 0) / soma : hs[0];
   return (
     <AbsoluteFill>
       {cards.map((c, k) => {
@@ -417,9 +420,20 @@ const ListaNoticias: React.FC<{ cards: CardLista[]; em: number; dur: number }> =
           </div>
         );
       })}
-      {/* marcador: desce pela lista e acompanha a altura do card aberto */}
-      {soma > 0.01 ? (
-        <div style={{ position: "absolute", left: LST.x - 30, top: my + 20, width: 10, height: Math.max(0, mh - 40) * Math.min(1, soma), borderRadius: 5, backgroundColor: cor.azul }} />
+      {/* marcador: forma oficial triangle-05 espelhada (aponta para o card); desce pela lista até o card aberto */}
+      {t >= S ? (
+        <div
+          style={{
+            position: "absolute",
+            left: LST.x - 30 - MARCADOR.w,
+            top: my + mh / 2 - MARCADOR.h / 2,
+            width: MARCADOR.w,
+            height: MARCADOR.h,
+            transform: `scale(${tw(t, S, 14, mola)})`,
+          }}
+        >
+          <BrandShape nome="triangle-05" largura={MARCADOR.w} cor={cor.azul} espelhar />
+        </div>
       ) : null}
     </AbsoluteFill>
   );
