@@ -94,15 +94,35 @@ O `RET-2026_<cena>.png` ao lado de cada SVG é a referência de como a tela est�
 - **Princípios de animação em tudo:** antecipação curta, overshoot leve nos módulos, follow-through no texto
   (cada linha assenta depois da anterior), arcos nas entradas diagonais.
 - **Motion blur** em todos os movimentos rápidos (janela, faixas, cards). No Remotion: `<CameraMotionBlur>`
-  (pacote `@remotion/motion-blur`, que **não está instalado**: peço autorização antes de instalar).
+  (pacote `@remotion/motion-blur`, já instalado).
 - **Faixas e transições sem fade** (só deslocamento), como já combinado nas vinhetas.
 - **34:** frase palavra por palavra, cards de recorte entram como os das reportagens.
 
 ## 6. Em aberto
 
-- **Recorte 01 (cena 34):** precisamos da manchete/print. O site da Revista Fator Brasil não abriu daqui.
+- **Logos dos recortes (34):** Revista Fator Brasil e Finsiders Brasil estão em texto; os sites bloqueiam o
+  download daqui. Mandem os arquivos (jpg/svg/png) que eu troco.
+- **Manchete do recorte 02:** usei o título da matéria do Finsiders ("Ranking global de fintechs tem cinco
+  brasileiros e apenas sete mulheres"). Confirmar.
 - **Falas do Juliano** redistribuídas: a indicação de OFF por cena nos documentos ainda está com os nomes antigos
   em alguns pontos; pela montagem, quem fala em cada trecho é: 0:19–0:27 Marina · 0:28–0:47 Grazi ·
   0:52–0:57 Marina · 0:58–1:03 Grazi · 1:04–1:13 Marina · 1:14–1:21 Grazi · 1:32–1:56 Grazi ·
   2:04–2:09 Marina · 2:10–2:35 Grazi · 2:40–2:55 Marina · 2:56–3:19 Grazi · 3:20–3:27 Marina · 3:32 as duas.
 - Cenas sem lugar na VS02: 13, 19, 30, 31, 32 (seguem exportadas para decidir).
+
+## 7. Ajustes do Figma aplicados (TUDO.zip, 2026-12-05)
+
+As 24 telas ajustadas à mão (07, 08, 11, 12, 15, 16, 17, 18, 21, 22, 23, 24, 25, 26, 31, 32, 34, 35, 37, 38, 39,
+40, 46, 47) voltaram para o código com a posição e o tamanho do Figma (`src/retrospectiva/TelaFigma.tsx`,
+composições `RET-2026-F-*`, layouts em `src/retrospectiva/figma/*.json`).
+
+- O Figma exporta o texto em curvas; `scripts/figma/importa-svg.cjs` reconhece cada linha (cor + proporção da
+  tinta) e devolve o texto em Agibank Sans no mesmo tamanho e posição. O que não é texto fica como o vetor do Figma.
+  Correções manuais em `projects/retrospectiva-2026/figma/ajustes-2026-12-05.json`.
+- Ficaram em curva, como o Figma mandou: letras soltas, "tô de dono." e o logo "O jeito agi" (24), o
+  complemento da 37 e "de market share" (31).
+- **34:** a coluna da direita agora tem os dois recortes só com logo e manchete (recorte 01 = Revista Fator Brasil,
+  manchete enviada pelo time; recorte 02 = Finsiders Brasil).
+- **34 e 47:** o espaço entre "Se conquista," e "Além da" estava apertado no Figma (a maiúscula ficou mais larga
+  sem reajustar a linha); abri 14 px.
+- Comparação lado a lado com o Figma: diferenças só de antisserrilhado.
