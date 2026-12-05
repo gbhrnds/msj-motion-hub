@@ -12,8 +12,7 @@
 | Falas em tela cheia + GC | 02–04, 06, 10, 20, 29, 33, 36, 41, 43–45, 48, 49 | regra definida (F03); falta o vídeo |
 | Costura retângulo ↔ quadrado | entre fala e dado | animatic (`RET-2026-Transicao-Quadrado`) |
 | Lettering | 07, 12, 16, 18, 24, 31, 37, 38, 39, 40 | **quadro de todas** (`storyboard-letterings.pdf`) |
-| Gráficos de colunas | 08, 09, 30 | quadro |
-| Gráficos de colunas | 11, 13, 17, 21, 22, 23, 25, 26 | **nada** (mesma família, só trocar os dados) |
+| Gráficos de colunas | 08, 09, 11, 13, 17, 21, 22, 23, 25, 26, 30 | **quadro de todas** (padrão aprovado, `storyboard/graficos/`) |
 | Curva Agi+ | 15 | quadro |
 | Tabela Ratings | 32 | quadro |
 | Mídia | 46 | quadro |
@@ -25,13 +24,11 @@
 ## 2. O que falta construir (código e arte)
 
 1. **Quadros das cenas que ainda não têm** (rápido, mesma família):
-   - comparativos 11, 13, 17, 21, 22, 23, 25 e 26;
    - mídia 34 e 47;
    - tela dividida 14 (campanhas) e 27 (feiras + manchete);
    - transições 05, 28, 35 e 42.
-2. **Base das colunas sem ano.** Nas cenas 13, 21, 23 e 26 o roteiro dá só "de → para", sem ano. Na 13 dá para
-   usar o período do rodapé (3T25 · 3T26), como na 30. Nas 21, 23 e 26 não há período: a base fica vazia ou
-   sai (decisão abaixo).
+2. ~~Base das colunas sem ano~~: resolvido em 2026-12-05 (ano na base em todos os comparativos).
+   Falta só atualizar o animatic da costura (`RET-2026-Transicao-Quadrado`) para o padrão novo.
 3. **Ilustrações das transições:**
    - 05: lojas enfileiradas que viram uma loja;
    - 19: bonequinhos no mapa do Brasil;
@@ -70,7 +67,6 @@
 | Direito de uso das capturas e marcas de veículos | 34, 46, 47 | jurídico/comunicação |
 | Tô de Dono positivo oficial | 24 (se for usado em fundo claro) | hoje derivado |
 | Contraste do wordmark (verde sobre cinza) | 39, 40 | manter, ou passar para azul-escuro |
-| Base das colunas sem período | 21, 23, 26 | base vazia ou sem base |
 
 ## 4. Ordem sugerida
 

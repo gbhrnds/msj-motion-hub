@@ -5,11 +5,11 @@ import { cor } from "../brand/theme";
 import { fontFamily } from "../fonts";
 import { BROLL, GRAZI, JULIANO, MARINA, Painel, ret } from "./Hibrida";
 import { quebraBoa } from "../brand/quebraDeLinha";
-import { TesteColunas25, TesteColunas26 } from "./ColunasTeste";
+import { GRAFICOS, GraficoComparativo } from "./Graficos";
 import { L16, L24, L37, L39 } from "./Letterings";
 import { Marca } from "./Marca";
 import { caixa, fileira, hDiag, hReta, linhaVao, modulo, VAO, vReta } from "./Modulo";
-import { AReceber, Fundo, SETA_BAIXO, SETA_CIMA, SETA_DIR, T, X } from "./Storyboard";
+import { AReceber, Fundo, SETA_DIR, T, X } from "./Storyboard";
 
 /*
  * Retrospectiva 2026 · famílias padronizadas (v3).
@@ -158,44 +158,6 @@ export const NPS_COL: Coluna[] = [
   { rotulo: "2025", valor: 72, texto: "72" },
   { rotulo: "2026", valor: 77, texto: "77", destaque: true },
 ];
-
-const F06: React.FC = () => (
-  <AbsoluteFill>
-    <Fundo c={cor.cinzaClaro} />
-    <Cabecalho>Total NPS</Cabecalho>
-    <ColunaDado i={0} c={NPS_COL[0]} max={77} />
-    <ColunaDado i={1} c={NPS_COL[1]} max={77} />
-    <ColunaCrescimento texto="7%" seta={SETA_CIMA} h={COL.alt} />
-    <RodapeF>*Janeiro/25 a novembro/26</RodapeF>
-    <MoscaF />
-  </AbsoluteFill>
-);
-
-/** Cena 09: só 3T25 e 3T26 + o índice. */
-const F08: React.FC = () => (
-  <AbsoluteFill>
-    <Fundo c={cor.cinzaClaro} />
-    <Cabecalho>Ranking de reclamações BCB</Cabecalho>
-    <ColunaDado i={0} c={{ rotulo: "3T25", valor: 8, texto: "8ª", sufixo: "posição" }} max={27} />
-    <ColunaDado i={1} c={{ rotulo: "3T26", valor: 27, texto: "27ª", sufixo: "posição", destaque: true }} max={27} />
-    <ColunaCrescimento texto="19" sufixo="posições" seta={SETA_BAIXO} h={COL.alt} />
-    <RodapeF>*3T25 vs. 3T26</RodapeF>
-    <MoscaF />
-  </AbsoluteFill>
-);
-
-/** De → para (cena 30): base com o período do rodapé (3T25 vs. 3T26). */
-const F09: React.FC = () => (
-  <AbsoluteFill>
-    <Fundo c={cor.cinzaClaro} />
-    <Cabecalho>Lucro líquido</Cabecalho>
-    <ColunaDado i={0} c={{ rotulo: "3T25", valor: 210, texto: "R$ 210 mi." }} max={276} />
-    <ColunaDado i={1} c={{ rotulo: "3T26", valor: 276, texto: "R$ 276 mi.", destaque: true }} max={276} />
-    <ColunaCrescimento texto="31%" seta={SETA_CIMA} h={COL.alt} />
-    <RodapeF>*3T25 vs. 3T26</RodapeF>
-    <MoscaF />
-  </AbsoluteFill>
-);
 
 /* ------------------------------------------------- curva Agi+ (cena 15) */
 
@@ -516,11 +478,9 @@ export const QUADROS_F: { id: string; familia: string; titulo: string; C: React.
   { id: "F02", familia: "Logo", titulo: "agi vira mosca; b-roll no quadrado", C: F02 },
   { id: "F03", familia: "Fala", titulo: "tela cheia + GC (nome e cargo)", C: F03 },
   { id: "F05", familia: "Fala", titulo: "retângulo → quadrado", C: F05 },
-  { id: "F06", familia: "Gráfico", titulo: "comparativo (3ª coluna = crescimento)", C: F06 },
-  { id: "F06T", familia: "Gráfico (teste)", titulo: "colunas proporcionais irregulares · cena 25", C: TesteColunas25 },
-  { id: "F06U", familia: "Gráfico (teste)", titulo: "colunas proporcionais irregulares · cena 26", C: TesteColunas26 },
-  { id: "F08", familia: "Gráfico", titulo: "ranking 3T25 × 3T26 (cena 09)", C: F08 },
-  { id: "F09", familia: "Gráfico", titulo: "de → para (cena 30)", C: F09 },
+  { id: "F06", familia: "Gráfico", titulo: "comparativo (cena 08)", C: () => <GraficoComparativo g={GRAFICOS[0]} /> },
+  { id: "F08", familia: "Gráfico", titulo: "ranking (cena 09)", C: () => <GraficoComparativo g={GRAFICOS[1]} /> },
+  { id: "F09", familia: "Gráfico", titulo: "lucro líquido (cena 30)", C: () => <GraficoComparativo g={GRAFICOS[10]} /> },
   { id: "F10", familia: "Gráfico", titulo: "curva Agi+ (cena 15)", C: F10 },
   { id: "F11", familia: "Tabela", titulo: "Ratings (cena 32)", C: F11 },
   { id: "F12", familia: "Lettering", titulo: "número-herói (cena 37)", C: L37 },

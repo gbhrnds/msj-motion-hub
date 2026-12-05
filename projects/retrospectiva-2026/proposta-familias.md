@@ -1,4 +1,4 @@
-# Retrospectiva 2026 · famílias padronizadas (v3.3)
+# Retrospectiva 2026 · famílias padronizadas (v3.4)
 
 **Base:** proposta híbrida v2 + retorno de 2026-12-04. Quadros em `storyboard/familias/`
 (composição `RET-2026-Familias`); animatics `RET-2026-Abertura-Agi`, `RET-2026-Assinatura-Agibank`
@@ -6,6 +6,11 @@ e `RET-2026-Transicao-Quadrado`. PDF em `proposta-familias.pdf`.
 
 ## 1. O que mudou na v3
 
+- **v3.4 · padrão de gráfico aprovado** (era o teste da v3.3): duas colunas retas com altura proporcional;
+  só a base tem formato de módulo (corte diagonal alternado). **Ano na base (2025 · 2026), número na
+  coluna**, em todos os comparativos, porque todos comparam 2025 com 2026. Crescimento em texto ao lado
+  (seta verde + número), título embaixo. Período (*3T25 vs. 3T26, *Janeiro/25 a novembro/26) no rodapé da
+  tela. Quadros das 11 cenas em `storyboard/graficos/` (composição `RET-2026-Graficos`).
 - **v3.3 · texto com a largura do módulo:** o texto fora do módulo tem a mesma largura dele e fica
   centralizado nela (substitui o "texto na margem" da v3.2).
 - **v3.3 · módulo sozinho = box de cantos arredondados** (40%, 100%, 421, 22, ~3x do Agi+).
