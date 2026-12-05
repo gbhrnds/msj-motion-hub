@@ -8,7 +8,7 @@ import { GRAFICOS, Grafico } from "./Graficos";
 import { GRAZI, MARINA, Painel, ret } from "./Hibrida";
 import { fileira, VAO } from "./Modulo";
 import { Ilustra05, Ilustra28, Ilustra35, RECORTE_02 } from "./Motion";
-import { contar, Entra, est, prog, Surge, useT } from "./Movimento";
+import { contar, Desliza, Entra, est, prog, Surge, useT } from "./Movimento";
 import { AReceber, Fundo, SETA_CIMA, SETA_DIR, W, X } from "./Storyboard";
 
 /*
@@ -262,23 +262,24 @@ const R34: React.FC = () => {
  *  e a mosca negativa fica no azul do topo. */
 export const TransicaoCheia: React.FC<{ children?: React.ReactNode; sobe?: number }> = ({ children, sobe = 130 }) => (
   <AbsoluteFill>
-    <Entra em={0} dist={1080}>
+    {/* sem fade: só deslocamento, como as faixas das vinhetas */}
+    <Desliza em={0} dy={1080} dur={18}>
       <Painel pts={ret(0, 0, W, 1080)} r={0} c={cor.azul} />
-    </Entra>
-    <Entra em={4} dist={1080}>
+    </Desliza>
+    <Desliza em={4} dy={1080} dur={18}>
       <Painel pts={[[0, 196], [W, 150], [W, 1080], [0, 1080]]} r={0} c={cor.verde} />
-    </Entra>
-    <Entra em={7} dist={1080}>
+    </Desliza>
+    <Desliza em={7} dy={1080} dur={18}>
       <Painel pts={[[0, 260], [W, 214], [W, 1080], [0, 1080]]} r={0} c={cor.branco} />
-    </Entra>
+    </Desliza>
     {/* as ilustrações foram desenhadas para a área branca da transição antiga; sobem para o centro da nova */}
     <AbsoluteFill style={{ translate: `0 ${-sobe}px` }}>{children}</AbsoluteFill>
     <MoscaF neg />
   </AbsoluteFill>
 );
-const R05: React.FC = () => <TransicaoCheia><Ilustra05 /></TransicaoCheia>;
-const R19: React.FC = () => <TransicaoCheia><Ilustra19 /></TransicaoCheia>;
-const R28: React.FC = () => <TransicaoCheia><Ilustra28 /></TransicaoCheia>;
+export const R05: React.FC = () => <TransicaoCheia><Ilustra05 /></TransicaoCheia>;
+export const R19: React.FC = () => <TransicaoCheia><Ilustra19 /></TransicaoCheia>;
+export const R28: React.FC = () => <TransicaoCheia><Ilustra28 /></TransicaoCheia>;
 const R35: React.FC = () => <TransicaoCheia><Ilustra35 /></TransicaoCheia>;
 
 /* ------------------------------------------------------------------ lista */

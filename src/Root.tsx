@@ -31,6 +31,7 @@ const SVG_TELAS = [
   ...CENAS_M.filter((c) => c.C && !TELAS_R.some((t) => t.id === c.id) && !TELAS_F.some((t) => t.id === c.id) && !["F", "C", "14", "27", "50", "13", "30", "09"].includes(c.id)).map((c) => ({ id: c.id, C: c.C!, dur: c.dur })),
 ];
 import { RetSincVS02, SINC_FRAMES } from "./retrospectiva/Sinc";
+import { MONTAGEM3, MotionVS03, SincVS03 } from "./retrospectiva/Sinc03";
 import { ABERTURA_FRAMES, ASSINATURA_FRAMES, RetAberturaAgi, RetAssinaturaAgibank } from "./retrospectiva/LogoAnimado";
 
 const fps = tokens.video.fps;
@@ -286,6 +287,9 @@ export const RemotionRoot: React.FC = () => {
           defaultProps={{ modo: "alpha" as "alpha" | number }}
         />
       ))}
+      {/* VS03: prévia (montagem + motion) e a camada de motion sozinha (vira o .mov com alfa) */}
+      <Composition id="RET-2026-Sinc-VS03" component={SincVS03} durationInFrames={MONTAGEM3.frames} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
+      <Composition id="RET-2026-Motion-VS03" component={MotionVS03} durationInFrames={MONTAGEM3.frames} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
       {/* Sinc do motion com a montagem do Premiere (prévia com áudio) */}
       <Composition
         id="RET-2026-Sinc-VS02"

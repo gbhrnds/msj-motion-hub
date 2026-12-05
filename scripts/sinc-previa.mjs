@@ -6,7 +6,7 @@ import path from "node:path";
 const saida = process.argv[2];
 const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts"), publicDir: path.resolve("."), rspack: true, ignoreRegisterRootWarning: true, onProgress: () => {} });
 const opts = { serveUrl, browserExecutable: "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome", chromeMode: "chrome-for-testing", logLevel: "error" };
-const composition = await selectComposition({ ...opts, id: "RET-2026-Sinc-VS02" });
+const composition = await selectComposition({ ...opts, id: process.argv[3] ?? "RET-2026-Sinc-VS02" });
 let ult = 0;
 await renderMedia({ ...opts, composition, codec: "h264", crf: 23, scale: 2 / 3, outputLocation: saida, onProgress: ({ progress }) => { if (progress - ult > 0.05) { ult = progress; console.log(Math.round(progress * 100) + "%"); } } });
 console.log("ok", saida);
