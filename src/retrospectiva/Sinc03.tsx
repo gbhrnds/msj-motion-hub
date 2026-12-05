@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, Easing, Freeze, interpolate, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { roundedPolygon } from "../brand/roundedPolygon";
 import { cor } from "../brand/theme";
-import { GCF, GCS } from "./Familias";
+import { GCF, GCS, SemMosca } from "./Familias";
 import { ret } from "./Hibrida";
 import { LogoLetras } from "./LogoLetras";
 import { CENAS_M } from "./Motion";
@@ -129,13 +129,13 @@ const ASSINATURA_DE = 269.14;
 const CHEIAS: Record<string, React.FC> = { "05": R05, "19": R19, "28": R28 };
 const ehCheia = (id: string) => id in CHEIAS;
 
-const ConteudoTela: React.FC<{ id: string }> = ({ id }) => {
-  if (id === "34") return <F34Animada />;
+const ConteudoTela: React.FC<{ id: string; dur: number }> = ({ id, dur }) => {
+  if (id === "34") return <F34Animada dur={dur} />;
   if (CHEIAS[id]) {
     const C = CHEIAS[id];
     return <C />;
   }
-  if (LAYOUTS_FIGMA[id]) return <TelaFigmaAnimada id={id} inicio={4} />;
+  if (LAYOUTS_FIGMA[id]) return <TelaFigmaAnimada id={id} inicio={4} dur={dur} />;
   const C = CENAS_M.find((c) => c.id === id)?.C;
   return C ? <C /> : null;
 };
@@ -222,7 +222,7 @@ const CamadaTela: React.FC<{ t: Tela; entra: "empurra" | "fixa"; sai: "empurra" 
   const v = y - (yEm(f - 1) + ySai(f - 1));
   return (
     <BlurY v={v} id={`bt-${t.id}`} style={{ transform: `translateY(${y}px)` }}>
-      <ConteudoTela id={t.id} />
+      <ConteudoTela id={t.id} dur={dur} />
     </BlurY>
   );
 };
@@ -320,6 +320,7 @@ export const MotionVS03: React.FC = () => {
   const preAss = ENCOLHE + SEGURA + EMPURRA;
   const durAss = MONTAGEM3.frames - (q(ASSINATURA_DE) - preAss);
   return (
+    <SemMosca.Provider value>
     <AbsoluteFill>
       <Sequence from={0} durationInFrames={q(ABERTURA_FIM) + 6 + CRESCE + 1} name="Abertura agi">
         <AberturaVS03 />
@@ -336,6 +337,7 @@ export const MotionVS03: React.FC = () => {
         <AssinaturaVS03 dur={durAss} />
       </Sequence>
     </AbsoluteFill>
+    </SemMosca.Provider>
   );
 };
 

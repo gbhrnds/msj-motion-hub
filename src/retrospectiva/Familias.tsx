@@ -35,9 +35,10 @@ const DIR = 1780;
 /** Mosca: agi no canto superior direito (mesma geometria da assinatura). */
 export const MOSCA_F = { altura: 56, cy: 92 };
 export const moscaCx = () => DIR - (499.28 * MOSCA_F.altura) / 349.73 / 2;
-export const MoscaF: React.FC<{ neg?: boolean }> = ({ neg }) => (
-  <Marca altura={MOSCA_F.altura} cx={moscaCx()} cy={MOSCA_F.cy} neg={neg} />
-);
+/** No sinc (gramática do Nubank) as telas gráficas não repetem a marca no canto: o logo fica na abertura e na assinatura. */
+export const SemMosca = React.createContext(false);
+export const MoscaF: React.FC<{ neg?: boolean }> = ({ neg }) =>
+  React.useContext(SemMosca) ? null : <Marca altura={MOSCA_F.altura} cx={moscaCx()} cy={MOSCA_F.cy} neg={neg} />;
 
 /** Cabeçalho único das famílias de dado. */
 export const CAB = { y: 150, tam: 56 };
