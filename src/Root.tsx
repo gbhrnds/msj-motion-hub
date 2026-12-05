@@ -19,6 +19,7 @@ import { RetTransicaoQuadrado, TRANSICAO_FRAMES } from "./retrospectiva/Transica
 import { QUADRO_F, QUADROS_F, RetrospectivaFamilias } from "./retrospectiva/Familias";
 import { QUADRO_G, QUADROS_G, RetrospectivaGraficos } from "./retrospectiva/Graficos";
 import { QUADRO_L, QUADROS_L, RetrospectivaLetterings } from "./retrospectiva/Letterings";
+import { CENAS_M, INDICE_M, IndiceM } from "./retrospectiva/Motion";
 import { ABERTURA_FRAMES, ASSINATURA_FRAMES, RetAberturaAgi, RetAssinaturaAgibank } from "./retrospectiva/LogoAnimado";
 
 const fps = tokens.video.fps;
@@ -208,6 +209,27 @@ export const RemotionRoot: React.FC = () => {
         fps={fps}
         width={tokens.video.resolution.width}
         height={tokens.video.resolution.height}
+      />
+      {/* Retrospectiva 2026 · storyboard de motion: uma composição curta por cena animada */}
+      {CENAS_M.filter((c) => c.C).map((c) => (
+        <Composition
+          key={c.id}
+          id={`RET-2026-M-${c.id}`}
+          component={c.C!}
+          durationInFrames={c.dur}
+          fps={fps}
+          width={tokens.video.resolution.width}
+          height={tokens.video.resolution.height}
+        />
+      ))}
+      <Composition
+        id="RET-2026-M-Indice"
+        component={IndiceM}
+        durationInFrames={1}
+        fps={fps}
+        width={tokens.video.resolution.width}
+        height={tokens.video.resolution.height}
+        defaultProps={{ cenas: INDICE_M }}
       />
       {/* Só para exportar telas ao Figma (npm run figma:exporta) */}
       <Composition

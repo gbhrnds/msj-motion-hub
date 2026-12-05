@@ -1,0 +1,342 @@
+import React from "react";
+import { AbsoluteFill } from "remotion";
+import { Icone } from "../brand/Icone";
+import { cor } from "../brand/theme";
+import { F03, F10, F11, F17, ListaMidia, LISTA, MATERIAS, Materia, MoscaF, TelaDividida, TransicaoAto, Ilustra19 } from "./Familias";
+import { GRAFICOS, GraficoComparativo } from "./Graficos";
+import { L07, L12, L16, L18, L24, L31, L37, L38, L39, L40 } from "./Letterings";
+import { JULIANO, MARINA, Painel, ret } from "./Hibrida";
+import { EM_TELA, Entra, prog, Surge, useT } from "./Movimento";
+import { AReceber, Fundo, T, X } from "./Storyboard";
+
+/*
+ * Retrospectiva 2026 · STORYBOARD DE MOTION.
+ * Cada cena animada do roteiro técnico final vira uma composição curta (RET-2026-M-<cena>) com a
+ * entrada real; o storyboard tira 4 quadros-chave de cada uma (scripts/storyboard-motion.mjs).
+ * O estado assentado é o layout aprovado. Tempos provisórios: o corte das falas define o tempo final.
+ * Copy: só o roteiro. Material não recebido aparece como etiqueta "a receber".
+ */
+
+/* ---------------------------------------------------------------- transições */
+
+const Ilustra05: React.FC = () => {
+  const t = useT();
+  const junta = prog(t, 44, 20, EM_TELA);
+  const some = 1 - prog(t, 58, 8);
+  return (
+    <>
+      {[0, 1, 2, 3, 4].map((i) => {
+        const x = 960 + (i - 2) * 220 - 70;
+        return (
+          <Surge key={i} em={16 + [0, 3, 5, 7, 8][i]} cx={x + 70} cy={760} dur={16}>
+            <div style={{ position: "absolute", left: x, top: 690, translate: `${(960 - 70 - x) * junta}px 0`, opacity: some }}>
+              <Icone arquivo="brand/icons/novos/store.svg" cor={i % 2 ? cor.verde : cor.azul} tamanho={140} />
+            </div>
+          </Surge>
+        );
+      })}
+      <Surge em={60} cx={960} cy={760}>
+        <div style={{ position: "absolute", left: 960 - 170, top: 590 }}>
+          <Icone arquivo="brand/icons/novos/store-alt.svg" cor={cor.azul} tamanho={340} />
+        </div>
+      </Surge>
+    </>
+  );
+};
+
+const MAPA = { x: 640, y: 440, s: 640 };
+const PAISES: [number, number][] = [
+  [0.2, 0.3], [0.32, 0.68], [0.5, 0.24], [0.53, 0.58], [0.66, 0.42], [0.77, 0.32], [0.86, 0.78], [0.27, 0.4],
+];
+const Ilustra28: React.FC = () => {
+  const t = useT();
+  const yMapa = MAPA.y + (MAPA.s - MAPA.s / (48 / 32.36)) / 2;
+  const hMapa = MAPA.s / (48 / 32.36);
+  return (
+    <>
+      <Surge em={18} cx={960} cy={MAPA.y + MAPA.s / 2}>
+        <div style={{ position: "absolute", left: MAPA.x, top: MAPA.y }}>
+          <Icone arquivo="brand/icons/novos/world-map.svg" cor={cor.azul} tamanho={MAPA.s} />
+        </div>
+      </Surge>
+      {/* países acendendo: o mesmo mapa em verde, revelado por círculos que crescem (máscara, sem forma nova) */}
+      {PAISES.map(([u, v], i) => {
+        const r = 60 * prog(t, 34 + Math.round(6 * Math.sqrt(i) * 2), 14);
+        const cx = MAPA.x + u * MAPA.s;
+        const cy = yMapa + v * hMapa;
+        return (
+          <div key={i} style={{ position: "absolute", left: MAPA.x, top: MAPA.y, clipPath: `circle(${r}px at ${cx - MAPA.x}px ${cy - MAPA.y}px)` }}>
+            <Icone arquivo="brand/icons/novos/world-map.svg" cor={cor.verde} tamanho={MAPA.s} />
+          </div>
+        );
+      })}
+    </>
+  );
+};
+
+const Ilustra35: React.FC = () => {
+  const t = useT();
+  const S = 400;
+  const aceno = 7 * Math.sin(((t - 34) / 24) * 2 * Math.PI) * prog(t, 34, 10);
+  return (
+    <Surge em={18} cx={960} cy={760}>
+      <div style={{ position: "absolute", left: 960 - S / 2, top: 500, rotate: `${aceno}deg`, transformOrigin: "50% 100%" }}>
+        <Icone arquivo="brand/icons/novos/robot.svg" cor={cor.azul} tamanho={S} />
+      </div>
+    </Surge>
+  );
+};
+
+const M05: React.FC = () => <TransicaoAto fundo={MARINA}><Ilustra05 /></TransicaoAto>;
+const M19: React.FC = () => <TransicaoAto><Ilustra19 /></TransicaoAto>;
+const M28: React.FC = () => <TransicaoAto><Ilustra28 /></TransicaoAto>;
+const M35: React.FC = () => <TransicaoAto><Ilustra35 /></TransicaoAto>;
+
+/* ------------------------------------------------------- tela dividida / mídia */
+
+const PLACE = cor.azulMedio;
+const M14: React.FC = () => (
+  <TelaDividida
+    paineis={[
+      { c: PLACE, rotulo: "campanha Simone · a receber" },
+      { c: PLACE, rotulo: "SJ da Thay · a receber" },
+      { c: PLACE, rotulo: "Santos · a receber" },
+    ]}
+  />
+);
+
+const M27: React.FC = () => {
+  const card = ret(460, 360, 1000, 360);
+  return (
+    <AbsoluteFill>
+      <TelaDividida paineis={[{ c: PLACE, rotulo: "feira · a receber" }, { c: PLACE, rotulo: "feira · a receber" }, { c: PLACE, rotulo: "feira · a receber" }]} />
+      <Surge em={30} cx={960} cy={540}>
+        <Painel pts={card} r={16} c={cor.branco}>
+          <div style={{ position: "absolute", left: 460, top: 360, width: 1000, height: 360 }}>
+            <AReceber texto="manchete simulada · texto a receber" c={cor.azul} />
+          </div>
+        </Painel>
+      </Surge>
+    </AbsoluteFill>
+  );
+};
+
+const M34: React.FC = () => {
+  const c1 = ret(LISTA.x, 160, LISTA.w, 300);
+  const c2 = ret(LISTA.x, 480, LISTA.w, 440);
+  return (
+    <AbsoluteFill>
+      <Fundo c={cor.cinzaClaro} />
+      <Entra em={0}>
+        <T x={X} y={420} tam={76} peso={700} c={cor.azul} w={720} lh={1.05}>se conquista, evolui e fica marcado ao redor do mundo.</T>
+      </Entra>
+      <Surge em={8} cx={LISTA.x + LISTA.w / 2} cy={310}>
+        <Painel pts={c1} c={cor.branco}>
+          <div style={{ position: "absolute", left: LISTA.x, top: 160, width: LISTA.w, height: 300 }}>
+            <AReceber texto="recorte 01 · manchete · link a receber" c={cor.azul} />
+          </div>
+        </Painel>
+      </Surge>
+      <Surge em={16} cx={LISTA.x + LISTA.w / 2} cy={700}>
+        <Painel pts={c2} c={cor.branco}>
+          <div style={{ position: "absolute", left: LISTA.x, top: 480, width: LISTA.w, height: 440 }}>
+            <AReceber texto="recorte 02 · dois primeiros parágrafos · link a receber" c={cor.azul} />
+          </div>
+        </Painel>
+      </Surge>
+      <MoscaF />
+    </AbsoluteFill>
+  );
+};
+
+/** Lista de mídia animada: linhas em cascata; depois cada matéria abre no card, uma de cada vez. */
+const PASSO_MIDIA = 36;
+const MidiaAnimada: React.FC<{ frase: string; itens: Materia[] }> = ({ frase, itens }) => {
+  const t = useT();
+  const ab = itens.map((_, i) => {
+    const abre = prog(t, 18 + i * PASSO_MIDIA, 14, EM_TELA);
+    const fecha = i < itens.length - 1 ? prog(t, 18 + (i + 1) * PASSO_MIDIA, 14, EM_TELA) : 0;
+    return abre - fecha;
+  });
+  return (
+    <AbsoluteFill>
+      <Fundo c={cor.cinzaClaro} />
+      <Entra em={0}>
+        <T x={X} y={420} tam={76} peso={700} c={cor.azul} w={720} lh={1.05}>{frase}</T>
+      </Entra>
+      <ListaMidia itens={itens} ativo={-1} aberturas={ab} />
+      <MoscaF />
+    </AbsoluteFill>
+  );
+};
+const M46: React.FC = () => (
+  <MidiaAnimada frase="pelos principais investidores do mundo," itens={[MATERIAS.g1, MATERIAS.bloombergNyse, MATERIAS.finsiders, MATERIAS.forbes, MATERIAS.infomoney]} />
+);
+const M47: React.FC = () => (
+  <MidiaAnimada frase="além da comprovação da solidez da nossa governança." itens={[MATERIAS.bloombergConsignado, MATERIAS.brazilJournal, MATERIAS.neofeed]} />
+);
+
+const M02: React.FC = () => <F03 />;
+void JULIANO;
+
+/* ------------------------------------------------------------------- roteiro */
+
+export type CenaM = {
+  id: string;
+  cena: string;
+  nome: string;
+  familia: string;
+  /** composição já existente (logo, costura); senão, RET-2026-M-<id> com o componente C */
+  comp?: string;
+  C?: React.FC;
+  dur: number;
+  chaves: number[];
+  tela: string;
+  audio: string;
+  passos: [number, string][];
+  elenco: string;
+  obs?: string;
+};
+
+const g = (c: string) => GRAFICOS.find((x) => x.cena === c)!;
+const Graf = (c: string): React.FC => {
+  const G: React.FC = () => <GraficoComparativo g={g(c)} />;
+  return G;
+};
+
+const P_GRAF: [number, string][] = [
+  [0, "Bases entram (2025, depois 2026), fade + sobe."],
+  [6, "Colunas sobem de trás do corte diagonal; os números contam junto, no mesmo ritmo."],
+  [34, "Seta verde e crescimento entram; o percentual conta."],
+  [40, "Título entra embaixo do crescimento."],
+  [46, "Rodapé com o período, quando houver."],
+];
+const E_GRAF = "Lead: colunas + números. Support: crescimento e título. Static: fundo cinza claro e mosca.";
+const C_GRAF = [6, 20, 40, 95];
+
+const P_FAIXA = (rotulo: boolean, sub: boolean, rodape: boolean): [number, string][] => [
+  [0, "Faixa verde varre da esquerda para a direita; a azul vem logo atrás (cascata)."],
+  ...(rotulo ? ([[10, "Rótulo sobe."]] as [number, string][]) : []),
+  [rotulo ? 14 : 10, "Número sobe e conta de 0."],
+  [rotulo ? 22 : 18, "Complemento sobe colado no número."],
+  ...(sub ? ([[24, "Segunda linha sobe."]] as [number, string][]) : []),
+  ...(rodape ? ([[rotulo ? 34 : 30, "Rodapé entra por último."]] as [number, string][]) : []),
+];
+const E_FAIXA = "Lead: número. Support: rótulo, complemento, rodapé. Decoration: faixas (só varrem uma vez). Static: fundo e mosca.";
+const C_FAIXA = [8, 18, 32, 83];
+
+const P_HEROI: [number, string][] = [
+  [0, "Frase de entrada sobe."],
+  [6, "Box surge (fade + escala 0.95→1); o número conta de 0."],
+  [22, "Complemento sobe, centralizado na largura do box."],
+];
+const E_HEROI = "Lead: número no box. Support: frases de cima e de baixo. Static: fundo e mosca.";
+
+export const CENAS_M: CenaM[] = [
+  {
+    id: "00", cena: "00–01", nome: "Abertura · agi → quadrado → tela cheia", familia: "Logo", comp: "RET-2026-Abertura-Agi", dur: 104, chaves: [12, 46, 70, 100],
+    tela: "agi positivo no cinza claro; b-roll das cenas de 0:00 a 0:23", audio: "[ V.O Marciano com IA ] Muitas pessoas não se sentem vistas…",
+    passos: [[0, "agi sobe de uma máscara no centro."], [16, "Pingo do i entra."], [36, "agi voa para a mosca."], [40, "Quadrado com o b-roll sobe."], [66, "Quadrado vira retângulo de tela cheia."]],
+    elenco: "Lead: logo, depois o quadrado. Static: fundo cinza claro.", obs: "Animação de logo pede aprovação.",
+  },
+  {
+    id: "F", cena: "02…49", nome: "Falas em tela cheia + GC", familia: "Fala", C: M02, dur: 48, chaves: [0, 14, 20, 47],
+    tela: "nome e cargo (GC) na primeira aparição de cada pessoa", audio: "[ Juliano ] Por isso, o nosso propósito é claro…",
+    passos: [[0, "Corte seco para a fala em tela cheia; mosca negativa."], [12, "Nome sobe."], [16, "Cargo sobe."]],
+    elenco: "Lead: pessoa (vídeo). Support: GC. Static: mosca.", obs: "Vale para 02, 03, 04, 06, 10, 20, 29, 33, 36, 41, 43–45, 48 e 49. Cargos a receber.",
+  },
+  {
+    id: "C", cena: "fala ↔ dado", nome: "Costura retângulo ↔ quadrado", familia: "Transição", comp: "RET-2026-Transicao-Quadrado", dur: 210, chaves: [22, 58, 142, 190],
+    tela: "—", audio: "a fala continua em OFF por baixo do dado",
+    passos: [[0, "A fala em tela cheia encolhe para o quadrado."], [40, "O quadrado sai e o dado entra."], [142, "O dado sai; o quadrado volta e cresce para a tela cheia."]],
+    elenco: "Lead: quadrado com a fala. Static: fundo e mosca.", obs: "O animatic ainda mostra as colunas antigas; troca pelo gráfico novo no motion final.",
+  },
+  {
+    id: "05", cena: "05", nome: "Transição · lojas viram uma loja", familia: "Transição", C: M05, dur: 96, chaves: [10, 30, 54, 92],
+    tela: "Várias Lojas ficam lado a lado, enfileiradas. Depois, com uma animação elas se juntam e formam o desenho de uma Loja.", audio: "[ Só trilha ]",
+    passos: [[0, "Faixas azul, verde e branca sobem em cascata sobre o fim da fala."], [16, "Lojas entram enfileiradas, da esquerda para a direita."], [44, "As lojas deslizam e se juntam no centro."], [60, "Surge o desenho de uma loja."]],
+    elenco: "Lead: ilustração. Decoration: faixas. Static: mosca.", obs: "Ícones oficiais store / store-alt. Fundo = último quadro da cena 04.",
+  },
+  { id: "07", cena: "07", nome: "Reclame AQUI · 90%", familia: "Lettering · faixa", C: L07, dur: 84, chaves: C_FAIXA, tela: "Reclame AQUI · 90% dos problemas resolvidos · *Novembro/25 a outubro/26", audio: "[ OFF Grazi ] Tá no cafezinho, no bolo", passos: P_FAIXA(true, false, true), elenco: E_FAIXA },
+  { id: "08", cena: "08", nome: "Total NPS", familia: "Gráfico", C: Graf("08"), dur: 96, chaves: C_GRAF, tela: "Total NPS · 2025 72 · 2026 77 · ⭡ 7% · *Janeiro/25 a novembro/26", audio: "[ OFF Grazi ] e nas pessoas que conversam e conhecem o cliente pelo nome.", passos: P_GRAF, elenco: E_GRAF },
+  { id: "09", cena: "09", nome: "Ranking de reclamações BCB", familia: "Gráfico", C: Graf("09"), dur: 96, chaves: C_GRAF, tela: "Ranking de reclamações BCB · 8ª posição → 27ª posição · ↓ 19 posições · *3T25 vs. 3T26", audio: "[ OFF Grazi ] e conhecem o cliente pelo nome.", passos: P_GRAF, elenco: E_GRAF, obs: "Seta para baixo: cair no ranking de reclamações é bom." },
+  { id: "11", cena: "11", nome: "Clientes ativos", familia: "Gráfico", C: Graf("11"), dur: 96, chaves: C_GRAF, tela: "Clientes ativos · 6,3 mi. → 8,3 mi. · ⭡ 29% · *3T25 vs. 3T26", audio: "[ OFF Marina ] alcançando resultados", passos: P_GRAF, elenco: E_GRAF },
+  { id: "12", cena: "12", nome: "77% de originação bruta", familia: "Lettering · faixa", C: L12, dur: 84, chaves: C_FAIXA, tela: "77% a mais de originação bruta · *3T25 vs. 3T26", audio: "[ OFF Marina ] e marcos históricos,", passos: P_FAIXA(false, false, true), elenco: E_FAIXA },
+  { id: "13", cena: "13", nome: "Carteira de crédito", familia: "Gráfico", C: Graf("13"), dur: 96, chaves: C_GRAF, tela: "Carteira de crédito · R$ 34,4 bilhões → R$ 38,8 bilhões · ⭡ 12% · *3T25 vs. 3T26", audio: "[ Só trilha ]", passos: P_GRAF, elenco: E_GRAF },
+  {
+    id: "14", cena: "14", nome: "Tela dividida · campanhas", familia: "Tela dividida", C: M14, dur: 72, chaves: [6, 14, 30, 71],
+    tela: "cortes das campanhas da Simone, SJ da Thay e Santos (takes e mídia)", audio: "[ OFF Grazi ] chegando a milhares de casas por todo o país",
+    passos: [[0, "Painéis entram pela borda, alternando cima/baixo (o do meio vem de baixo)."], [26, "Cortes rápidos dentro de cada painel, fora de sincronia entre si."]],
+    elenco: "Lead: vídeos. Static: mosca.", obs: "Brutos das campanhas a receber.",
+  },
+  { id: "15", cena: "15", nome: "Curva Agi+", familia: "Gráfico · curva", C: F10, dur: 108, chaves: [6, 30, 52, 107], tela: "Agi+ (mesmo gráfico do relatório de resultados)", audio: "[ OFF Juliano ] e fortalecendo a nossa forma de agilizar,", passos: [[0, "Título e \"(em milhares)\" sobem."], [8, "250K+ e o rótulo do 2T26 entram."], [10, "A curva desenha da esquerda para a direita."], [50, "700K+ e o rótulo do 3T26 entram quando a curva chega."], [58, "Box verde ~3x surge."]], elenco: "Lead: curva. Support: valores e rótulos. Static: eixo, fundo e mosca." },
+  { id: "16", cena: "16", nome: "Open finance, CDB e carteiras digitais", familia: "Lettering · pílulas", C: L16, dur: 72, chaves: [4, 14, 26, 71], tela: "Open finance, CDB e carteiras digitais para todos os clientes", audio: "[ OFF Juliano ] acolher e atender cada um.", passos: [[0, "Pílula 1 surge."], [10, "Pílula 2 surge."], [16, "\"e\" entra."], [20, "Pílula 3 surge."], [34, "Frase de baixo sobe."]], elenco: "Lead: pílulas, uma por batida. Support: frase. Static: fundo e mosca.", obs: "As batidas (0 · 10 · 20) acompanham o áudio editado." },
+  { id: "17", cena: "17", nome: "Funding", familia: "Gráfico", C: Graf("17"), dur: 96, chaves: C_GRAF, tela: "Funding · R$ 35,3 bi. → R$ 40,8 bi. · ⭡ 15% · *3T25 vs. 3T26", audio: "[ OFF Juliano ] Afinal, o cliente é o nosso principal ativo…", passos: P_GRAF, elenco: E_GRAF },
+  { id: "18", cena: "18", nome: "FIDC Agibank III", familia: "Lettering · faixa", C: L18, dur: 84, chaves: C_FAIXA, tela: "FIDC Agibank III · R$ 2,1 bilhões", audio: "[ OFF Juliano ] justifica novos investimentos para crescermos juntos.", passos: P_FAIXA(true, false, false), elenco: E_FAIXA },
+  {
+    id: "19", cena: "19", nome: "Transição · bonequinhos no mapa do Brasil", familia: "Transição", C: M19, dur: 96, chaves: [10, 30, 52, 95],
+    tela: "Milhares de bonequinhos de pessoas acendendo ao redor do mapa do Brasil.", audio: "[ Só trilha ]",
+    passos: [[0, "Faixas sobem em cascata."], [18, "Mapa do Brasil surge."], [28, "Bonequinhos acendem ao redor, cada vez mais rápido."]],
+    elenco: "Lead: mapa e bonequinhos. Decoration: faixas. Static: mosca.",
+  },
+  { id: "21", cena: "21", nome: "eNPS", familia: "Gráfico", C: Graf("21"), dur: 96, chaves: C_GRAF, tela: "eNPS · 54 → 68 · ⭡ 26%", audio: "[ OFF Marina ] Pessoas que sabem a importância da nossa luta", passos: P_GRAF, elenco: E_GRAF },
+  { id: "22", cena: "22", nome: "Inscritos no Programa de Estágio", familia: "Gráfico", C: Graf("22"), dur: 96, chaves: C_GRAF, tela: "Inscritos no Programa de Estágio · 4.437 → 5.540 · ⭡ 25%", audio: "[ OFF Marina ] e que se permitem superar desafios", passos: P_GRAF, elenco: E_GRAF },
+  { id: "23", cena: "23", nome: "Treinamentos", familia: "Gráfico", C: Graf("23"), dur: 96, chaves: C_GRAF, tela: "Treinamentos · 176 → 442 · ⭡ 150%", audio: "[ OFF Marina ] para crescer na jornada", passos: P_GRAF, elenco: E_GRAF },
+  { id: "24", cena: "24", nome: "Tô de Dono · 421", familia: "Lettering · programa", C: L24, dur: 84, chaves: [8, 18, 32, 83], tela: "Tô de Dono · 421 contemplados em 2026", audio: "[ OFF Marina ] ao lado dos nossos clientes…", passos: [[0, "Logo Tô de Dono sobe de uma máscara (sem distorcer)."], [14, "Box surge; o 421 conta."], [28, "Complemento sobe."]], elenco: "Lead: número. Support: logo do programa e complemento. Static: fundo e mosca.", obs: "Logo positivo derivado; aguarda o oficial." },
+  { id: "25", cena: "25", nome: "Pessoas reconhecidas", familia: "Gráfico", C: Graf("25"), dur: 96, chaves: C_GRAF, tela: "Pessoas reconhecidas · 1.726 → 2.133 · ⭡ 23,6%", audio: "[ OFF Juliano ] Porque, aqui, a fórmula é simples:", passos: P_GRAF, elenco: E_GRAF },
+  { id: "26", cena: "26", nome: "Promoções", familia: "Gráfico", C: Graf("26"), dur: 96, chaves: C_GRAF, tela: "Promoções · 377 → 557 · ⭡ 47%", audio: "[ OFF Juliano ] você cresce, o Agibank cresce com você.", passos: P_GRAF, elenco: E_GRAF },
+  {
+    id: "27", cena: "27", nome: "Feiras + manchete simulada", familia: "Tela dividida", C: M27, dur: 96, chaves: [6, 24, 40, 95],
+    tela: "notícia simulada: manchete sobre o ranking de empresas mais desejadas (texto a receber)", audio: "[ Só trilha ]",
+    passos: [[0, "Painéis das feiras entram alternando cima/baixo; cortes rápidos."], [30, "Card da manchete surge por cima, no centro."]],
+    elenco: "Lead: manchete. Support: vídeos das feiras. Static: mosca.", obs: "Texto exato da manchete e qual ranking: a receber.",
+  },
+  {
+    id: "28", cena: "28", nome: "Transição · mapa-múndi", familia: "Transição", C: M28, dur: 96, chaves: [10, 30, 50, 95],
+    tela: "Animar um mapa mundi, com vários países acendendo.", audio: "[ Só trilha ]",
+    passos: [[0, "Faixas sobem em cascata."], [18, "Mapa-múndi surge em azul."], [34, "Países acendem em verde, um a um (máscara circular sobre o próprio mapa)."]],
+    elenco: "Lead: mapa. Decoration: faixas. Static: mosca.",
+  },
+  { id: "30", cena: "30", nome: "Lucro líquido", familia: "Gráfico", C: Graf("30"), dur: 96, chaves: C_GRAF, tela: "Lucro líquido · R$ 210 mi. → R$ 276 mi. · ⭡ 31% · *3T25 vs. 3T26", audio: "[ Só trilha ]", passos: P_GRAF, elenco: E_GRAF },
+  { id: "31", cena: "31", nome: "10% de market share", familia: "Lettering · faixa", C: L31, dur: 84, chaves: C_FAIXA, tela: "10% de market share · Crédito consignado INSS", audio: "[ Só trilha ]", passos: P_FAIXA(false, true, false), elenco: E_FAIXA },
+  { id: "32", cena: "32", nome: "Ratings", familia: "Tabela", C: F11, dur: 72, chaves: [8, 16, 28, 71], tela: "Ratings · AA- → AA · Fitch Ratings, Moody's Local e S&P Global", audio: "[ Só trilha ]", passos: [[0, "Título sobe."], [6, "Linhas entram em cascata (agência + AA-)."], [24, "A evolução (→ AA) surge linha a linha."]], elenco: "Lead: AA. Support: agências e AA-. Static: fundo e mosca.", obs: "Confirmar se AA- → AA vale para as três agências." },
+  {
+    id: "34", cena: "34", nome: "Recortes da mídia", familia: "Mídia", C: M34, dur: 84, chaves: [4, 12, 22, 83],
+    tela: "Recorte 01 (manchete) · Recorte 02 (dois primeiros parágrafos)", audio: "[ Off Juliano ] se conquista, evolui e fica marcado ao redor do mundo.",
+    passos: [[0, "Frase sobe."], [8, "Recorte 01 surge."], [16, "Recorte 02 surge."]],
+    elenco: "Lead: recortes. Support: frase. Static: fundo e mosca.", obs: "Links dos recortes a receber. O \"<<\" do roteiro foi lido como \"mesma animação de mídia\".",
+  },
+  {
+    id: "35", cena: "35", nome: "Transição · robozinho acenando", familia: "Transição", C: M35, dur: 108, chaves: [10, 26, 40, 46],
+    tela: "Animar um robozinho acenando para as pessoas que estão assistindo ao vídeo.", audio: "[ Só trilha ]",
+    passos: [[0, "Faixas sobem em cascata."], [18, "Robô surge."], [34, "Robô acena: balança ±7° em torno da base, em loop suave."]],
+    elenco: "Lead: robô. Decoration: faixas. Static: mosca.",
+  },
+  { id: "37", cena: "37", nome: "40% dos atendimentos por IA", familia: "Lettering · número-herói", C: L37, dur: 84, chaves: [4, 14, 28, 83], tela: "Hoje, mais de 40% dos nossos atendimentos já são feitos por IA", audio: "[ Off Grazi ] de agilizar jornadas,", passos: P_HEROI, elenco: E_HEROI },
+  { id: "38", cena: "38", nome: "Dados 100% no Databricks", familia: "Lettering · número-herói", C: L38, dur: 84, chaves: [4, 14, 28, 83], tela: "Dados 100% centralizados e conversacionais no Databricks", audio: "[ Off Grazi ] de melhorar experiências", passos: P_HEROI, elenco: E_HEROI },
+  { id: "39", cena: "39", nome: "AgiFlow", familia: "Lettering · wordmark", C: L39, dur: 72, chaves: [3, 12, 26, 71], tela: "AgiFlow pode acelerar o tempo de entregas de 90 para 15 dias", audio: "[ Off Grazi ] e de ganhar tempo para focar no que realmente importa:", passos: [[0, "Wordmark se escreve da esquerda para a direita (varredura)."], [22, "Frase sobe, centralizada."]], elenco: "Lead: wordmark. Support: frase. Static: fundo e mosca." },
+  { id: "40", cena: "40", nome: "AgêncIA · 22 agentes", familia: "Lettering · wordmark", C: L40, dur: 84, chaves: [3, 22, 30, 83], tela: "AgêncIA com 22 agentes atuando juntos", audio: "[ Só trilha ]", passos: [[0, "Wordmark se escreve (varredura)."], [20, "\"com\" sobe."], [24, "Box surge; o 22 conta."], [32, "\"agentes atuando juntos\" sobe."]], elenco: "Lead: wordmark, depois o 22. Support: frase. Static: fundo e mosca." },
+  {
+    id: "46", cena: "46", nome: "Mídia · IPO na NYSE", familia: "Mídia", C: M46, dur: 200, chaves: [10, 28, 66, 199],
+    tela: "Matéria G1 · Bloomberg Línea · Finsiders Brasil · Forbes Brasil · Infomoney (miniatura + headline)", audio: "[ Off Grazi ] pelos principais investidores do mundo,",
+    passos: [[0, "Frase sobe."], [4, "Linhas da lista entram em cascata, com o logo de cada veículo."], [18, "A 1ª matéria abre no card (logo · headline · veículo)."], [54, "Ela fecha enquanto a próxima abre; e assim até a última."]],
+    elenco: "Lead: card aberto. Support: lista e frase. Static: fundo e mosca.", obs: "Tempo por matéria (1,5 s) depende do áudio editado. Logo Finsiders em texto.",
+  },
+  {
+    id: "47", cena: "47", nome: "Mídia · governança", familia: "Mídia", C: M47, dur: 130, chaves: [10, 28, 66, 129],
+    tela: "Bloomberg Línea · Brazil Journal · Neofeed", audio: "[ Off Ju ] além da comprovação da solidez da nossa governança. Tudo isso confirmou que estamos no caminho certo.",
+    passos: [[0, "Frase sobe."], [4, "Linhas entram em cascata."], [18, "As matérias abrem uma de cada vez, como na 46."]],
+    elenco: "Lead: card aberto. Support: lista e frase. Static: fundo e mosca.", obs: "Logo Brazil Journal em texto. Frase em tela: primeira frase do áudio.",
+  },
+  { id: "50", cena: "50", nome: "Tela dividida · os três juntos", familia: "Tela dividida", C: F17, dur: 60, chaves: [4, 12, 22, 59], tela: "—", audio: "[ Os três juntos ] Pode vir, 2027! Estamos prontos!", passos: [[0, "Painéis de Marina, Juliano e Grazi entram pela borda, alternando cima/baixo."]], elenco: "Lead: pessoas. Static: mosca." },
+  {
+    id: "51", cena: "51", nome: "Assinatura · Agibank", familia: "Logo", comp: "RET-2026-Assinatura-Agibank", dur: 128, chaves: [12, 40, 70, 120],
+    tela: "Assinatura logo Agibank", audio: "Fim da trilha",
+    passos: [[4, "Painéis laterais da tela dividida saem (cima e baixo)."], [6, "O painel do meio vira quadrado."], [44, "O quadrado sai para cima; a mosca voa para o centro."], [76, "\"bank\" se revela."], [100, "Pulso final."]],
+    elenco: "Lead: logo. Static: fundo cinza claro.", obs: "Animação de logo pede aprovação.",
+  },
+];
+
+/** Índice serializável (sem os componentes), lido pelo script do storyboard. */
+export const IndiceM: React.FC<{ cenas: Omit<CenaM, "C">[] }> = () => null;
+export const INDICE_M = CENAS_M.map(({ C, ...resto }) => ({ ...resto, comp: resto.comp ?? `RET-2026-M-${resto.id}`, temC: Boolean(C) }));

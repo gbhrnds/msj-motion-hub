@@ -8,6 +8,7 @@ import { Centro, MoscaF, RodapeF } from "./Familias";
 import { Painel } from "./Hibrida";
 import { LH, modulo, vReta } from "./Modulo";
 import { Fundo, SETA_BAIXO, SETA_CIMA, W } from "./Storyboard";
+import { Assentado, Entra, est, prog, Sobe, contar, useT } from "./Movimento";
 
 /*
  * Retrospectiva 2026 · família GRÁFICO (padrão aprovado em 2026-12-05).
@@ -46,7 +47,8 @@ const TEXTO_W = 680;
 const lh = (x: number, y: number, s: number): LH => ({ y0: y - s * x, s });
 const tamPara = (t: string, max: number) => Math.min(max, (LARG - 2 * RESPIRO) / (t.length * 0.58));
 
-const Coluna: React.FC<{ i: number; x: number; c: ColG; ano: string; max: number; destaque?: boolean }> = ({ i, x, c, ano, max, destaque }) => {
+const Coluna: React.FC<{ i: number; x: number; c: ColG; ano: string; max: number; destaque?: boolean; em: number }> = ({ i, x, c, ano, max, destaque, em }) => {
+  const t = useT();
   const xm = x + LARG / 2;
   const sentido = i % 2 === 0 ? -1 : 1; // col 0: corte sobe para a direita; col 1: desce
   const yCorte = BASE_Y - BASE_H;
@@ -59,17 +61,23 @@ const Coluna: React.FC<{ i: number; x: number; c: ColG; ano: string; max: number
   const livreBase: [number, number][] = [[x + RESPIRO, yCorte + meia + RESPIRO / 2], [x + LARG - RESPIRO, BASE_Y - RESPIRO]];
   const fundo = destaque ? cor.azul : cor.branco;
   const tinta = destaque ? cor.branco : cor.azul;
+  // a base entra primeiro (fade + sobe); a coluna sobe de trás do corte, com o número contando
+  const subida = prog(t, em + 6, 30);
   return (
     <>
-      <Painel pts={col} r={16} c={fundo} />
-      <Centro pts={livreCol} col gap={4}>
-        <span style={{ fontSize: tamPara(c.texto, 96), fontWeight: 800, letterSpacing: "-0.02em", lineHeight: 1, color: tinta, whiteSpace: "nowrap" }}>{c.texto}</span>
-        {c.unidade ? <span style={{ fontSize: 40, fontWeight: 500, color: tinta }}>{c.unidade}</span> : null}
-      </Centro>
-      <Painel pts={base} r={16} c={fundo} />
-      <Centro pts={livreBase}>
-        <span style={{ fontSize: 44, fontWeight: destaque ? 700 : 500, color: tinta }}>{ano}</span>
-      </Centro>
+      <Sobe em={em + 6} dur={30} mascara={[[x - 4, 0], [x + LARG + 4, 0], [col[2][0] + 4, col[2][1] + 6], [col[3][0] - 4, col[3][1] + 6]]} dist={h + meia * 2 + 40}>
+        <Painel pts={col} r={16} c={fundo} />
+        <Centro pts={livreCol} col gap={4}>
+          <span style={{ fontSize: tamPara(c.texto, 96), fontWeight: 800, letterSpacing: "-0.02em", lineHeight: 1, color: tinta, whiteSpace: "nowrap" }}>{contar(c.texto, subida)}</span>
+          {c.unidade ? <span style={{ fontSize: 40, fontWeight: 500, color: tinta }}>{c.unidade}</span> : null}
+        </Centro>
+      </Sobe>
+      <Entra em={em} dist={24}>
+        <Painel pts={base} r={16} c={fundo} />
+        <Centro pts={livreBase}>
+          <span style={{ fontSize: 44, fontWeight: destaque ? 700 : 500, color: tinta }}>{ano}</span>
+        </Centro>
+      </Entra>
     </>
   );
 };
@@ -79,20 +87,21 @@ export const GraficoComparativo: React.FC<{ g: Grafico }> = ({ g }) => {
   const x0 = (W - (colunas + 120 + TEXTO_W)) / 2;
   const xTexto = x0 + colunas + 120;
   const max = Math.max(g.de.valor, g.para.valor);
+  const t = useT();
   return (
     <AbsoluteFill>
       <Fundo c={cor.cinzaClaro} />
-      <Coluna i={0} x={x0} c={g.de} ano="2025" max={max} />
-      <Coluna i={1} x={x0 + LARG + VAO_X} c={g.para} ano="2026" max={max} destaque />
+      <Coluna i={0} x={x0} c={g.de} ano="2025" max={max} em={0} />
+      <Coluna i={1} x={x0 + LARG + VAO_X} c={g.para} ano="2026" max={max} destaque em={4} />
       <div style={{ position: "absolute", left: xTexto, top: 340, width: TEXTO_W, height: 460, display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", fontFamily, color: cor.azul, textAlign: "center" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 18, ...est(t, 34, 40) }}>
           <Icone arquivo={g.desce ? SETA_BAIXO : SETA_CIMA} cor={cor.verde} tamanho={120} />
-          <span style={{ fontSize: g.cresc.length > 4 ? 180 : 200, fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1 }}>{g.cresc}</span>
+          <span style={{ fontSize: g.cresc.length > 4 ? 180 : 200, fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1 }}>{contar(g.cresc, prog(t, 34, 26))}</span>
         </div>
-        {g.sufixo ? <div style={{ fontSize: 56, fontWeight: 700, marginTop: 6 }}>{g.sufixo}</div> : null}
-        <div style={{ fontSize: 56, fontWeight: 500, marginTop: 18, lineHeight: 1.1 }}>{quebraBoa(g.titulo)}</div>
+        {g.sufixo ? <div style={{ fontSize: 56, fontWeight: 700, marginTop: 6, ...est(t, 38) }}>{g.sufixo}</div> : null}
+        <div style={{ fontSize: 56, fontWeight: 500, marginTop: 18, lineHeight: 1.1, ...est(t, 40) }}>{quebraBoa(g.titulo)}</div>
       </div>
-      {g.rodape ? <RodapeF>{g.rodape}</RodapeF> : null}
+      {g.rodape ? <Entra em={46} dist={12}><RodapeF>{g.rodape}</RodapeF></Entra> : null}
       <MoscaF />
     </AbsoluteFill>
   );
@@ -117,6 +126,7 @@ export const QUADRO_G = 30;
 export const QUADROS_G = GRAFICOS.map((g) => ({ id: `G${g.cena}`, g, C: () => <GraficoComparativo g={g} /> }));
 
 export const RetrospectivaGraficos: React.FC = () => (
+  <Assentado>
   <AbsoluteFill style={{ backgroundColor: cor.branco }}>
     {QUADROS_G.map(({ id, C }, i) => (
       <Sequence key={id} from={i * QUADRO_G} durationInFrames={QUADRO_G} name={id}>
@@ -124,4 +134,5 @@ export const RetrospectivaGraficos: React.FC = () => (
       </Sequence>
     ))}
   </AbsoluteFill>
+  </Assentado>
 );

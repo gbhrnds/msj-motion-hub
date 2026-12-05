@@ -111,7 +111,7 @@ export const RetTransicaoQuadrado: React.FC = () => {
       ) : null}
       {f >= 186 ? (
         <div style={{ position: "absolute", inset: 0, clipPath: "inset(0 0 40px 0)" }}>
-          <GCF nome="Marina" dy={(1 - gc) * 160} />
+          <GCF nome="Marina" dy={(1 - gc) * 160} em={-100} />
         </div>
       ) : null}
 

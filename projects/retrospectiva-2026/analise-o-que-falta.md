@@ -16,17 +16,18 @@
 | Curva Agi+ | 15 | quadro |
 | Tabela Ratings | 32 | quadro |
 | Mídia | 46 | quadro |
-| Mídia | 34, 47 | **nada** (mesma família; 34 sem link) |
-| Tela dividida | 50 | quadro; 14 e 27 **nada** |
-| Transições de ato | 19 | quadro; 05, 28, 35, 42 **nada** |
+| Mídia | 34, 47 | quadro no storyboard de motion (34 com recortes a receber) |
+| Tela dividida | 14, 27, 50 | quadro (14 e 27 com vídeos/manchete a receber) |
+| Transições de ato | 05, 19, 28, 35 | quadro + motion (42 é vídeo puro) |
 | Assinatura (tela dividida → quadrado → Agibank) | 51 | animatic (aguarda aprovação) |
+
+**Storyboard de motion (2026-12-05):** `storyboard-motion.pdf` cobre todas as telas animadas (37 páginas de
+cena, 4 quadros-chave tirados da animação real, composições `RET-2026-M-*`). As entradas de cada família já
+estão em código (`src/retrospectiva/Movimento.tsx`); os tempos são provisórios até o corte do vídeo.
 
 ## 2. O que falta construir (código e arte)
 
-1. **Quadros das cenas que ainda não têm** (rápido, mesma família):
-   - mídia 34 e 47;
-   - tela dividida 14 (campanhas) e 27 (feiras + manchete);
-   - transições 05, 28, 35 e 42.
+1. ~~Quadros das cenas que ainda não têm~~: feitos no storyboard de motion (05, 14, 27, 28, 34, 35, 47).
 2. ~~Base das colunas sem ano~~: resolvido em 2026-12-05 (ano na base em todos os comparativos).
    Falta só atualizar o animatic da costura (`RET-2026-Transicao-Quadrado`) para o padrão novo.
 3. **Ilustrações das transições:**
@@ -46,7 +47,7 @@
    - lista de mídia abrindo o card;
    - curva do Agi+ desenhando.
 
-   Hoje só a costura e o logo estão animados.
+   As entradas já existem (storyboard de motion); falta o refino final de cada família, sincronizado com o áudio editado.
 5. **Composição completa no tempo do roteiro:** um único `RET-2026-Completa` com todas as 51 cenas, a mosca
    o vídeo inteiro e as costuras entre fala e dado. O `roteiro.md` do projeto ainda está na versão antiga
    (34 cenas) e precisa ser regerado a partir do roteiro técnico final (etapa 01).

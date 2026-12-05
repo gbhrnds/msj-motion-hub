@@ -10,6 +10,7 @@ import { L16, L24, L37, L39 } from "./Letterings";
 import { Marca } from "./Marca";
 import { caixa, fileira, hDiag, hReta, linhaVao, modulo, VAO, vReta } from "./Modulo";
 import { AReceber, Fundo, SETA_DIR, T, X } from "./Storyboard";
+import { Assentado, Desliza, EM_TELA, Entra, est, prog, Surge, useT } from "./Movimento";
 
 /*
  * Retrospectiva 2026 · famílias padronizadas (v3).
@@ -50,12 +51,15 @@ export const RodapeF: React.FC<{ children: string; dy?: number }> = ({ children,
 );
 
 /** GC: só texto (nome Bold + cargo Regular), sem barra. */
-export const GCF: React.FC<{ nome: string; cargo?: string; dy?: number }> = ({ nome, cargo, dy = 0 }) => (
-  <div style={{ position: "absolute", left: X, top: 890 + dy, fontFamily, color: cor.branco, textShadow: "0 1px 16px rgba(0,15,68,.5)" }}>
-    <div style={{ fontSize: 46, fontWeight: 700, lineHeight: 1.1 }}>{nome}</div>
-    <div style={{ fontSize: 32, fontWeight: 400, lineHeight: 1.3, opacity: cargo ? 1 : 0.75 }}>{cargo ?? "[cargo a receber]"}</div>
-  </div>
-);
+export const GCF: React.FC<{ nome: string; cargo?: string; dy?: number; em?: number }> = ({ nome, cargo, dy = 0, em = 12 }) => {
+  const t = useT();
+  return (
+    <div style={{ position: "absolute", left: X, top: 890 + dy, fontFamily, color: cor.branco, textShadow: "0 1px 16px rgba(0,15,68,.5)" }}>
+      <div style={{ fontSize: 46, fontWeight: 700, lineHeight: 1.1, ...est(t, em, 24) }}>{nome}</div>
+      <div style={{ fontSize: 32, fontWeight: 400, lineHeight: 1.3, ...est(t, em + 4, 16), opacity: (cargo ? 1 : 0.75) * prog(t, em + 4) }}>{cargo ?? "[cargo a receber]"}</div>
+    </div>
+  );
+};
 
 /* ============================================================ família GRÁFICO */
 
@@ -171,7 +175,10 @@ const pontoCurva = (t: number) => {
   const y = CURVA.y0 - (CURVA.y0 - CURVA.y1) * ((Math.exp(2.4 * t) - 1) / (Math.exp(2.4) - 1));
   return [x, y] as const;
 };
-export const AgiMaisGrafico: React.FC<{ p?: number }> = ({ p = 1 }) => {
+export const AgiMaisGrafico: React.FC<{ p?: number }> = ({ p: pFixo }) => {
+  const t = useT();
+  // a curva desenha da esquerda para a direita (ease-in-out); os rótulos acompanham
+  const p = pFixo ?? prog(t, 10, 44, EM_TELA);
   const n = 60;
   const pts = Array.from({ length: Math.max(2, Math.round(n * p)) }, (_, i) => pontoCurva((i / (n - 1)) * Math.min(1, p) * ((n - 1) / n) * (n / (n - 1))));
   const [xf, yf] = pts[pts.length - 1];
@@ -180,33 +187,37 @@ export const AgiMaisGrafico: React.FC<{ p?: number }> = ({ p = 1 }) => {
   const seta = (s: number) => `M${xf - 34 * Math.cos(ang - s)} ${yf - 34 * Math.sin(ang - s)} L${xf} ${yf} L${xf - 34 * Math.cos(ang + s)} ${yf - 34 * Math.sin(ang + s)}`;
   return (
     <>
-      <div style={{ position: "absolute", left: X, top: CAB.y - 6, display: "flex", alignItems: "center", gap: 16, fontFamily, fontSize: CAB.tam, fontWeight: 500, color: cor.azul }}>
+      <div style={{ position: "absolute", left: X, top: CAB.y - 6, display: "flex", alignItems: "center", gap: 16, fontFamily, fontSize: CAB.tam, fontWeight: 500, color: cor.azul, ...est(t, 0) }}>
         Assinantes do
         <Img src={staticFile(AGIMAIS)} style={{ height: 60, width: 60 * AGIMAIS_RATIO }} />
       </div>
-      <T x={X} y={CAB.y + 72} tam={32} c={cor.azul}>(em milhares)</T>
+      <Entra em={4}><T x={X} y={CAB.y + 72} tam={32} c={cor.azul}>(em milhares)</T></Entra>
       <svg style={{ position: "absolute", left: 0, top: 0 }} width={1920} height={1080}>
         <path d={`M${X} 330 V880 H1600`} stroke={cor.azul} strokeOpacity={0.25} strokeWidth={4} fill="none" strokeLinecap="round" />
         <path d={`M${pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(" L")}`} stroke={cor.azulEscuro} strokeWidth={14} fill="none" strokeLinecap="round" strokeLinejoin="round" />
         {p > 0.96 ? <path d={seta(0.55)} stroke={cor.azulEscuro} strokeWidth={14} fill="none" strokeLinecap="round" strokeLinejoin="round" /> : null}
       </svg>
-      <T x={X + 30} y={640} tam={120} peso={800} c={cor.azul}>250K+</T>
-      {p > 0.9 ? <T x={1250} y={230} tam={120} peso={800} c={cor.azul}>700K+</T> : null}
-      <T x={X} y={905} tam={30} peso={700} c={cor.azul}>Call de Resultados 2T26</T>
-      <T x={X} y={945} tam={26} c={cor.azul}>5 de Agosto</T>
-      <T x={1280} y={905} tam={30} peso={700} c={cor.azul}>Call de Resultados 3T26</T>
-      <T x={1280} y={945} tam={26} c={cor.azul}>11 de Novembro</T>
+      <Entra em={8} dist={40}><T x={X + 30} y={640} tam={120} peso={800} c={cor.azul}>250K+</T></Entra>
+      <Entra em={8}>
+        <T x={X} y={905} tam={30} peso={700} c={cor.azul}>Call de Resultados 2T26</T>
+        <T x={X} y={945} tam={26} c={cor.azul}>5 de Agosto</T>
+      </Entra>
+      {p > 0.9 ? <Entra em={pFixo === undefined ? 50 : -100} dist={40}><T x={1250} y={230} tam={120} peso={800} c={cor.azul}>700K+</T></Entra> : null}
+      <Entra em={pFixo === undefined ? 50 : -100}>
+        <T x={1280} y={905} tam={30} peso={700} c={cor.azul}>Call de Resultados 3T26</T>
+        <T x={1280} y={945} tam={26} c={cor.azul}>11 de Novembro</T>
+      </Entra>
       {/* crescimento: mesmo módulo verde da família, conteúdo centralizado */}
       {(() => {
         const pts = caixa(760, 420, 380, 220);
         return (
-          <>
+          <Surge em={pFixo === undefined ? 58 : -100} cx={950} cy={530}>
             <Painel pts={pts} c={cor.verde} />
             <Centro pts={pts} col gap={6}>
               <span style={{ fontSize: 110, fontWeight: 800, lineHeight: 1, letterSpacing: "-0.02em", color: cor.azulEscuro }}>~3x</span>
               <span style={{ fontSize: 32, fontWeight: 500, color: cor.azulEscuro }}>Em apenas 3 meses</span>
             </Centro>
-          </>
+          </Surge>
         );
       })()}
     </>
@@ -236,12 +247,14 @@ const F11: React.FC = () => {
   return (
     <AbsoluteFill>
       <Fundo c={cor.cinzaClaro} />
-      <Cabecalho>Ratings</Cabecalho>
+      <Entra em={0}><Cabecalho>Ratings</Cabecalho></Entra>
       {AGENCIAS.map((a, i) => {
+        const em = [6, 10, 13][i]; // linhas em cascata (stagger que diminui)
         const y = y0 + i * (h + VAO);
         const cel = (j: number) => fileira(cols, y, h, y0 + (3 * h + 2 * VAO) / 2)[j];
         return (
           <React.Fragment key={a}>
+            <Entra em={em} dist={36}>
             <Painel pts={cel(0)} c={cor.branco} />
             <Centro pts={cel(0)}>
               <span style={{ fontSize: 46, fontWeight: 500, color: cor.azul }}>{a}</span>
@@ -250,11 +263,15 @@ const F11: React.FC = () => {
             <Centro pts={cel(1)}>
               <span style={{ fontSize: 96, fontWeight: 300, color: cor.azul, lineHeight: 1 }}>AA-</span>
             </Centro>
+            </Entra>
+            {/* a evolução (→ AA) chega depois, linha a linha */}
+            <Surge em={em + 18} cx={(cols[2].x + cols[2].x + cols[2].w) / 2} cy={y + h / 2}>
             <Painel pts={cel(2)} c={cor.azul} />
             <Centro pts={cel(2)} gap={24}>
               <Icone arquivo={SETA_DIR} cor={cor.branco} tamanho={56} />
               <span style={{ fontSize: 104, fontWeight: 800, color: cor.branco, lineHeight: 1 }}>AA</span>
             </Centro>
+            </Surge>
           </React.Fragment>
         );
       })}
@@ -349,18 +366,28 @@ const LogoVeiculo: React.FC<{ m: Materia; claro?: boolean; max?: number }> = ({ 
  * a linha ativa se abre no card padrão: logo · headline · nome do veículo.
  */
 export const LISTA = { x: 1000, w: 780, fechada: 84, aberta: 420 };
-export const ListaMidia: React.FC<{ itens: Materia[]; ativo: number; y0?: number }> = ({ itens, ativo, y0 = 160 }) => {
+export const ListaMidia: React.FC<{ itens: Materia[]; ativo: number; y0?: number; aberturas?: number[]; emLinhas?: number }> = ({
+  itens,
+  ativo,
+  y0 = 160,
+  aberturas,
+  emLinhas = 4,
+}) => {
   let y = y0;
+  const STAGGER = [0, 4, 7, 9, 11, 12];
   return (
     <>
       {itens.map((m, i) => {
-        const h = i === ativo ? LISTA.aberta : LISTA.fechada;
+        const a = aberturas ? aberturas[i] : i === ativo ? 1 : 0; // 0 = linha fechada, 1 = card aberto
+        const h = LISTA.fechada + (LISTA.aberta - LISTA.fechada) * a;
         const pts = modulo(vReta(LISTA.x), vReta(LISTA.x + LISTA.w), i > 0 ? hDiag(LISTA.x, y) : hReta(y), i < itens.length - 1 ? hDiag(LISTA.x, y + h) : hReta(y + h));
         const yi = y;
         y += h + VAO;
-        const aberto = i === ativo;
+        const aberto = a > 0.5;
+        const oCard = Math.max(0, Math.min(1, (a - 0.6) / 0.4));
+        const oLogo = Math.max(0, 1 - a / 0.3);
         return (
-          <React.Fragment key={i}>
+          <Entra key={i} em={emLinhas + STAGGER[Math.min(i, STAGGER.length - 1)]} dist={30}>
             {aberto ? (
               <div style={{ position: "absolute", left: LISTA.x - 56, top: yi + h / 2 - 15 }}>
                 <Icone arquivo="brand/icons/triangle-up.svg" cor={cor.verde} tamanho={30} style={{ rotate: "90deg" }} />
@@ -368,7 +395,7 @@ export const ListaMidia: React.FC<{ itens: Materia[]; ativo: number; y0?: number
             ) : null}
             <Painel pts={pts} c={aberto ? cor.branco : cor.azul} />
             {aberto ? (
-              <>
+              <div style={{ opacity: oCard }}>
                 <div style={{ position: "absolute", left: LISTA.x + 48, top: yi + 44, height: 60, display: "flex", alignItems: "center" }}>
                   <LogoVeiculo m={m} max={52} />
                 </div>
@@ -376,13 +403,13 @@ export const ListaMidia: React.FC<{ itens: Materia[]; ativo: number; y0?: number
                   {quebraBoa(m.headline)}
                 </div>
                 <div style={{ position: "absolute", left: LISTA.x + 48, top: yi + h - 70, fontFamily, fontSize: 26, fontWeight: 500, color: cor.azul }}>{m.veiculo}</div>
-              </>
+              </div>
             ) : (
-              <div style={{ position: "absolute", left: LISTA.x + 40, top: yi + 4, height: h - 4, display: "flex", alignItems: "center" }}>
+              <div style={{ position: "absolute", left: LISTA.x + 40, top: yi + 4, height: LISTA.fechada - 4, display: "flex", alignItems: "center", opacity: oLogo }}>
                 <LogoVeiculo m={m} claro max={40} />
               </div>
             )}
-          </React.Fragment>
+          </Entra>
         );
       })}
     </>
@@ -403,34 +430,94 @@ const F16: React.FC = () => {
 
 /* ===================================================== tela dividida e transição */
 
-const F17: React.FC = () => (
+/** Tela dividida em três (vãos diagonais alternados). Os painéis entram pela borda, alternando cima/baixo. */
+export const TERCOS: P2[][] = [
+  [[0, 0], [620, 0], [700, 1080], [0, 1080]],
+  [[664, 0], [1290, 0], [1210, 1080], [744, 1080]],
+  [[1334, 0], [1920, 0], [1920, 1080], [1254, 1080]],
+];
+type P2 = [number, number];
+export const TelaDividida: React.FC<{ paineis: { src?: string; foco?: [number, number]; c?: string; rotulo?: string }[]; em?: number }> = ({ paineis, em = 0 }) => (
   <AbsoluteFill>
     <Fundo c={cor.cinzaClaro} />
-    <Painel pts={[[0, 0], [620, 0], [700, 1080], [0, 1080]]} r={0} src={MARINA} foco={[0.62, 0.3]} />
-    <Painel pts={[[664, 0], [1290, 0], [1210, 1080], [744, 1080]]} src={JULIANO} foco={[0.35, 0.3]} />
-    <Painel pts={[[1334, 0], [1920, 0], [1920, 1080], [1254, 1080]]} r={0} src={GRAZI} foco={[0.4, 0.3]} />
+    {paineis.map((pn, i) => (
+      <Desliza key={i} em={em + [0, 4, 7][i]} dy={i === 1 ? 1080 : -1080} dur={26}>
+        <Painel pts={TERCOS[i]} r={i === 1 ? 16 : 0} src={pn.src} foco={pn.foco} c={pn.c}>
+          {pn.rotulo ? (
+            <div style={{ position: "absolute", left: Math.min(...TERCOS[i].map((q) => q[0])), width: Math.max(...TERCOS[i].map((q) => q[0])) - Math.min(...TERCOS[i].map((q) => q[0])), top: 0, height: 1080 }}>
+              <AReceber texto={pn.rotulo} c={cor.branco} />
+            </div>
+          ) : null}
+        </Painel>
+      </Desliza>
+    ))}
     <MoscaF neg />
   </AbsoluteFill>
 );
 
-const F18: React.FC = () => (
+const F17: React.FC = () => (
+  <TelaDividida
+    paineis={[
+      { src: MARINA, foco: [0.62, 0.3] },
+      { src: JULIANO, foco: [0.35, 0.3] },
+      { src: GRAZI, foco: [0.4, 0.3] },
+    ]}
+  />
+);
+
+/**
+ * Transição de ato: as faixas (azul, verde, branca) sobem em cascata por cima do último quadro da
+ * cena anterior; a ilustração entra no módulo branco. `fundo` = foto provisória da cena anterior.
+ */
+export const TransicaoAto: React.FC<{ fundo?: string; children?: React.ReactNode }> = ({ fundo = GRAZI, children }) => (
   <AbsoluteFill>
-    <Painel pts={ret(0, 0, 1920, 1080)} r={0} src={GRAZI} />
-    <Painel pts={[[0, 300], [1920, 250], [1920, 1080], [0, 1080]]} r={0} c={cor.azul} />
-    <Painel pts={[[90, 384], [1830, 364], [1830, 1080], [90, 1080]]} c={cor.verde} />
-    <Painel pts={[[90, 470], [1830, 440], [1830, 1080], [90, 1080]]} c={cor.branco} />
-    <div style={{ position: "absolute", left: 760, top: 520 }}>
-      <Icone arquivo="brand/icons/novos/brazil-map.svg" cor={cor.azul} tamanho={440} />
-    </div>
-    {[
-      [600, 600], [640, 820], [1250, 560], [1290, 780], [700, 980], [1180, 960],
-    ].map(([x, y], i) => (
-      <div key={i} style={{ position: "absolute", left: x, top: y - 40 }}>
-        <Icone arquivo="brand/icons/user.svg" cor={i % 2 ? cor.azul : cor.verde} tamanho={64} />
-      </div>
-    ))}
+    <Painel pts={ret(0, 0, 1920, 1080)} r={0} src={fundo} />
+    <Desliza em={0} dy={900} dur={22}>
+      <Painel pts={[[0, 300], [1920, 250], [1920, 1080], [0, 1080]]} r={0} c={cor.azul} />
+    </Desliza>
+    <Desliza em={4} dy={800} dur={22}>
+      <Painel pts={[[90, 384], [1830, 364], [1830, 1080], [90, 1080]]} c={cor.verde} />
+    </Desliza>
+    <Desliza em={7} dy={720} dur={22}>
+      <Painel pts={[[90, 470], [1830, 440], [1830, 1080], [90, 1080]]} c={cor.branco} />
+    </Desliza>
+    {children}
     <MoscaF neg />
   </AbsoluteFill>
+);
+
+/** Cena 19: bonequinhos acendendo ao redor do mapa do Brasil. */
+const BONECOS: [number, number][] = [
+  [600, 600], [1250, 560], [640, 820], [1290, 780], [700, 980], [1180, 960],
+  [520, 720], [1360, 680], [560, 930], [1320, 900], [780, 560], [1110, 520],
+];
+export const Ilustra19: React.FC = () => {
+  return (
+    <>
+      <Surge em={18} cx={980} cy={740}>
+        <div style={{ position: "absolute", left: 760, top: 520 }}>
+          <Icone arquivo="brand/icons/novos/brazil-map.svg" cor={cor.azul} tamanho={440} />
+        </div>
+      </Surge>
+      {BONECOS.map(([x, y], i) => {
+        // acendem um a um, cada vez mais rápido (stagger que diminui)
+        const em = 28 + Math.round(10 * Math.sqrt(i) * 1.6);
+        return (
+          <Surge key={i} em={em} cx={x + 32} cy={y - 8} dur={14}>
+            <div style={{ position: "absolute", left: x, top: y - 40 }}>
+              <Icone arquivo="brand/icons/user.svg" cor={i % 2 ? cor.azul : cor.verde} tamanho={64} />
+            </div>
+          </Surge>
+        );
+      })}
+    </>
+  );
+};
+
+const F18: React.FC = () => (
+  <TransicaoAto>
+    <Ilustra19 />
+  </TransicaoAto>
 );
 
 /* ===================================================================== LOGO */
@@ -494,6 +581,7 @@ export const QUADROS_F: { id: string; familia: string; titulo: string; C: React.
 ];
 
 export const RetrospectivaFamilias: React.FC = () => (
+  <Assentado>
   <AbsoluteFill style={{ backgroundColor: cor.branco }}>
     {QUADROS_F.map(({ id, C }, i) => (
       <Sequence key={id} from={i * QUADRO_F} durationInFrames={QUADRO_F} name={id}>
@@ -501,6 +589,7 @@ export const RetrospectivaFamilias: React.FC = () => (
       </Sequence>
     ))}
   </AbsoluteFill>
+  </Assentado>
 );
 
-void AReceber;
+export { F03, F10, F11, F16, F17, F18 };
