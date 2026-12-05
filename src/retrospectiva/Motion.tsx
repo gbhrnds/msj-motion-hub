@@ -1,5 +1,7 @@
 import React from "react";
-import { AbsoluteFill } from "remotion";
+import { AbsoluteFill, Img, staticFile } from "remotion";
+import { quebraBoa } from "../brand/quebraDeLinha";
+import { fontFamily } from "../fonts";
 import { Icone } from "../brand/Icone";
 import { cor } from "../brand/theme";
 import { F03, F10, F11, F17, ListaMidia, LISTA, MATERIAS, Materia, MoscaF, TelaDividida, TransicaoAto, Ilustra19 } from "./Familias";
@@ -19,6 +21,7 @@ import { AReceber, Fundo, T, X } from "./Storyboard";
 
 /* ---------------------------------------------------------------- transições */
 
+const LOJA = { src: "projects/retrospectiva-2026/midia/ilustracoes/loja-agi.png", w: 560, h: (560 * 1002) / 1400 };
 const Ilustra05: React.FC = () => {
   const t = useT();
   const junta = prog(t, 44, 20, EM_TELA);
@@ -35,40 +38,41 @@ const Ilustra05: React.FC = () => {
           </Surge>
         );
       })}
-      <Surge em={60} cx={960} cy={760}>
-        <div style={{ position: "absolute", left: 960 - 170, top: 590 }}>
-          <Icone arquivo="brand/icons/novos/store-alt.svg" cor={cor.azul} tamanho={340} />
-        </div>
+      {/* as lojas se juntam e viram a ilustração oficial da loja Agibank */}
+      <Surge em={60} cx={960} cy={560 + LOJA.h / 2}>
+        <Img src={staticFile(LOJA.src)} style={{ position: "absolute", left: 960 - LOJA.w / 2, top: 560, width: LOJA.w, height: LOJA.h }} />
       </Surge>
     </>
   );
 };
 
-const MAPA = { x: 640, y: 440, s: 640 };
+/** Mapa-múndi (vecteezy, rasterizado em máscara); países acendem em verde, recortados pela própria terra. */
+const MUNDO = { src: "projects/retrospectiva-2026/midia/ilustracoes/mapa-mundi-mascara.png", x: 540, y: 490, w: 840, h: 543 };
 const PAISES: [number, number][] = [
-  [0.2, 0.3], [0.32, 0.68], [0.5, 0.24], [0.53, 0.58], [0.66, 0.42], [0.77, 0.32], [0.86, 0.78], [0.27, 0.4],
-];
+  [550, 860], [360, 580], [830, 600], [980, 960], [1230, 700], [1360, 560], [1500, 960], [500, 1010],
+]; // coordenadas no PNG 1800×1164 (Brasil, EUA, Espanha, África do Sul, Índia, China, Austrália, Argentina)
+const Terra: React.FC<{ c: string; clip?: string }> = ({ c, clip }) => {
+  const url = `url(${staticFile(MUNDO.src)})`;
+  return (
+    <div
+      style={{
+        position: "absolute", left: MUNDO.x, top: MUNDO.y, width: MUNDO.w, height: MUNDO.h, backgroundColor: c,
+        maskImage: url, WebkitMaskImage: url, maskSize: "100% 100%", WebkitMaskSize: "100% 100%", clipPath: clip,
+      }}
+    />
+  );
+};
 const Ilustra28: React.FC = () => {
   const t = useT();
-  const yMapa = MAPA.y + (MAPA.s - MAPA.s / (48 / 32.36)) / 2;
-  const hMapa = MAPA.s / (48 / 32.36);
+  const k = MUNDO.w / 1800;
   return (
     <>
-      <Surge em={18} cx={960} cy={MAPA.y + MAPA.s / 2}>
-        <div style={{ position: "absolute", left: MAPA.x, top: MAPA.y }}>
-          <Icone arquivo="brand/icons/novos/world-map.svg" cor={cor.azul} tamanho={MAPA.s} />
-        </div>
+      <Surge em={18} cx={MUNDO.x + MUNDO.w / 2} cy={MUNDO.y + MUNDO.h / 2}>
+        <Terra c={cor.azul} />
       </Surge>
-      {/* países acendendo: o mesmo mapa em verde, revelado por círculos que crescem (máscara, sem forma nova) */}
       {PAISES.map(([u, v], i) => {
-        const r = 60 * prog(t, 34 + Math.round(6 * Math.sqrt(i) * 2), 14);
-        const cx = MAPA.x + u * MAPA.s;
-        const cy = yMapa + v * hMapa;
-        return (
-          <div key={i} style={{ position: "absolute", left: MAPA.x, top: MAPA.y, clipPath: `circle(${r}px at ${cx - MAPA.x}px ${cy - MAPA.y}px)` }}>
-            <Icone arquivo="brand/icons/novos/world-map.svg" cor={cor.verde} tamanho={MAPA.s} />
-          </div>
-        );
+        const r = 46 * prog(t, 34 + Math.round(6 * Math.sqrt(i) * 2), 14);
+        return <Terra key={i} c={cor.verde} clip={`circle(${r}px at ${u * k}px ${v * k}px)`} />;
       })}
     </>
   );
@@ -105,15 +109,20 @@ const M14: React.FC = () => (
   />
 );
 
+/** Cena 27: feiras na tela dividida + manchete simulada no mesmo card das matérias (cenas 46/47). */
+const MANCHETE = "Agibank é a empresa mais desejada para se trabalhar entre os estudantes da FACAMP.";
 const M27: React.FC = () => {
-  const card = ret(460, 360, 1000, 360);
+  const c = { x: 460, y: 330, w: 1000, h: 420 };
   return (
     <AbsoluteFill>
       <TelaDividida paineis={[{ c: PLACE, rotulo: "feira · a receber" }, { c: PLACE, rotulo: "feira · a receber" }, { c: PLACE, rotulo: "feira · a receber" }]} />
-      <Surge em={30} cx={960} cy={540}>
-        <Painel pts={card} r={16} c={cor.branco}>
-          <div style={{ position: "absolute", left: 460, top: 360, width: 1000, height: 360 }}>
-            <AReceber texto="manchete simulada · texto a receber" c={cor.azul} />
+      <Surge em={30} cx={960} cy={c.y + c.h / 2}>
+        <Painel pts={ret(c.x, c.y, c.w, c.h)} r={16} c={cor.branco}>
+          <div style={{ position: "absolute", left: c.x + 60, top: c.y + 56, height: 60, width: 300 }}>
+            <AReceber texto="veículo · a definir" c={cor.azul} />
+          </div>
+          <div style={{ position: "absolute", left: c.x + 60, top: c.y + 150, width: c.w - 120, fontFamily, fontSize: 54, fontWeight: 700, lineHeight: 1.12, color: cor.azulEscuro }}>
+            {quebraBoa(MANCHETE)}
           </div>
         </Painel>
       </Surge>
@@ -254,8 +263,8 @@ export const CENAS_M: CenaM[] = [
   {
     id: "05", cena: "05", nome: "Transição · lojas viram uma loja", familia: "Transição", C: M05, dur: 96, chaves: [10, 30, 54, 92],
     tela: "Várias Lojas ficam lado a lado, enfileiradas. Depois, com uma animação elas se juntam e formam o desenho de uma Loja.", audio: "[ Só trilha ]",
-    passos: [[0, "Faixas azul, verde e branca sobem em cascata sobre o fim da fala."], [16, "Lojas entram enfileiradas, da esquerda para a direita."], [44, "As lojas deslizam e se juntam no centro."], [60, "Surge o desenho de uma loja."]],
-    elenco: "Lead: ilustração. Decoration: faixas. Static: mosca.", obs: "Ícones oficiais store / store-alt. Fundo = último quadro da cena 04.",
+    passos: [[0, "Faixas azul, verde e branca sobem em cascata sobre o fim da fala."], [16, "Lojas entram enfileiradas, da esquerda para a direita."], [44, "As lojas deslizam e se juntam no centro."], [60, "Viram a ilustração oficial da loja Agibank."]],
+    elenco: "Lead: ilustração. Decoration: faixas. Static: mosca.", obs: "Ícones oficiais store; ilustração 06_Loja_Agi_externa_final. Fundo = último quadro da cena 04.",
   },
   { id: "07", cena: "07", nome: "Reclame AQUI · 90%", familia: "Lettering · faixa", C: L07, dur: 84, chaves: C_FAIXA, tela: "Reclame AQUI · 90% dos problemas resolvidos · *Novembro/25 a outubro/26", audio: "[ OFF Grazi ] Tá no cafezinho, no bolo", passos: P_FAIXA(true, false, true), elenco: E_FAIXA },
   { id: "08", cena: "08", nome: "Total NPS", familia: "Gráfico", C: Graf("08"), dur: 96, chaves: C_GRAF, tela: "Total NPS · 2025 72 · 2026 77 · ⭡ 7% · *Janeiro/25 a novembro/26", audio: "[ OFF Grazi ] e nas pessoas que conversam e conhecem o cliente pelo nome.", passos: P_GRAF, elenco: E_GRAF },
@@ -276,7 +285,7 @@ export const CENAS_M: CenaM[] = [
   {
     id: "19", cena: "19", nome: "Transição · bonequinhos no mapa do Brasil", familia: "Transição", C: M19, dur: 96, chaves: [10, 30, 52, 95],
     tela: "Milhares de bonequinhos de pessoas acendendo ao redor do mapa do Brasil.", audio: "[ Só trilha ]",
-    passos: [[0, "Faixas sobem em cascata."], [18, "Mapa do Brasil surge."], [28, "Bonequinhos acendem ao redor, cada vez mais rápido."]],
+    passos: [[0, "Faixas sobem em cascata."], [18, "Mapa do Brasil surge."], [28, "Bonequinhos acendem dentro do mapa, do centro para fora, cada vez mais rápido."]],
     elenco: "Lead: mapa e bonequinhos. Decoration: faixas. Static: mosca.",
   },
   { id: "21", cena: "21", nome: "eNPS", familia: "Gráfico", C: Graf("21"), dur: 96, chaves: C_GRAF, tela: "eNPS · 54 → 68 · ⭡ 26%", audio: "[ OFF Marina ] Pessoas que sabem a importância da nossa luta", passos: P_GRAF, elenco: E_GRAF },
@@ -287,14 +296,14 @@ export const CENAS_M: CenaM[] = [
   { id: "26", cena: "26", nome: "Promoções", familia: "Gráfico", C: Graf("26"), dur: 96, chaves: C_GRAF, tela: "Promoções · 377 → 557 · ⭡ 47%", audio: "[ OFF Juliano ] você cresce, o Agibank cresce com você.", passos: P_GRAF, elenco: E_GRAF },
   {
     id: "27", cena: "27", nome: "Feiras + manchete simulada", familia: "Tela dividida", C: M27, dur: 96, chaves: [6, 24, 40, 95],
-    tela: "notícia simulada: manchete sobre o ranking de empresas mais desejadas (texto a receber)", audio: "[ Só trilha ]",
-    passos: [[0, "Painéis das feiras entram alternando cima/baixo; cortes rápidos."], [30, "Card da manchete surge por cima, no centro."]],
-    elenco: "Lead: manchete. Support: vídeos das feiras. Static: mosca.", obs: "Texto exato da manchete e qual ranking: a receber.",
+    tela: "Agibank é a empresa mais desejada para se trabalhar entre os estudantes da FACAMP. (manchete simulada)", audio: "[ Só trilha ]",
+    passos: [[0, "Painéis das feiras entram alternando cima/baixo; cortes rápidos."], [30, "Card da manchete (formato das matérias) surge por cima, no centro."]],
+    elenco: "Lead: manchete. Support: vídeos das feiras. Static: mosca.", obs: "Card no mesmo formato das matérias (46/47). Veículo da manchete simulada: a definir. Vídeos das feiras a receber.",
   },
   {
     id: "28", cena: "28", nome: "Transição · mapa-múndi", familia: "Transição", C: M28, dur: 96, chaves: [10, 30, 50, 95],
     tela: "Animar um mapa mundi, com vários países acendendo.", audio: "[ Só trilha ]",
-    passos: [[0, "Faixas sobem em cascata."], [18, "Mapa-múndi surge em azul."], [34, "Países acendem em verde, um a um (máscara circular sobre o próprio mapa)."]],
+    passos: [[0, "Faixas sobem em cascata."], [18, "Mapa-múndi (base vecteezy) surge em azul."], [34, "Pontos acendem em verde, um a um, recortados pela própria terra."]],
     elenco: "Lead: mapa. Decoration: faixas. Static: mosca.",
   },
   { id: "30", cena: "30", nome: "Lucro líquido", familia: "Gráfico", C: Graf("30"), dur: 96, chaves: C_GRAF, tela: "Lucro líquido · R$ 210 mi. → R$ 276 mi. · ⭡ 31% · *3T25 vs. 3T26", audio: "[ Só trilha ]", passos: P_GRAF, elenco: E_GRAF },

@@ -486,33 +486,35 @@ export const TransicaoAto: React.FC<{ fundo?: string; children?: React.ReactNode
   </AbsoluteFill>
 );
 
-/** Cena 19: bonequinhos acendendo ao redor do mapa do Brasil. */
+/** Cena 19: bonequinhos acendendo DENTRO do mapa do Brasil (pontos sorteados no interior do mapa, com margem). */
+const BR = { x: 710, y: 470, s: 500 };
 const BONECOS: [number, number][] = [
-  [600, 600], [1250, 560], [640, 820], [1290, 780], [700, 980], [1180, 960],
-  [520, 720], [1360, 680], [560, 930], [1320, 900], [780, 560], [1110, 520],
+  [198, 60], [102, 78], [258, 96], [156, 102], [336, 108], [390, 126], [192, 150], [282, 156], [438, 162], [54, 168],
+  [114, 174], [336, 180], [162, 204], [222, 204], [366, 228], [312, 246], [252, 252], [414, 270], [282, 300], [360, 300],
+  [228, 324], [336, 354], [270, 402], [252, 456],
 ];
-export const Ilustra19: React.FC = () => {
-  return (
-    <>
-      <Surge em={18} cx={980} cy={740}>
-        <div style={{ position: "absolute", left: 760, top: 520 }}>
-          <Icone arquivo="brand/icons/novos/brazil-map.svg" cor={cor.azul} tamanho={440} />
-        </div>
-      </Surge>
-      {BONECOS.map(([x, y], i) => {
-        // acendem um a um, cada vez mais rápido (stagger que diminui)
-        const em = 28 + Math.round(10 * Math.sqrt(i) * 1.6);
-        return (
-          <Surge key={i} em={em} cx={x + 32} cy={y - 8} dur={14}>
-            <div style={{ position: "absolute", left: x, top: y - 40 }}>
-              <Icone arquivo="brand/icons/user.svg" cor={i % 2 ? cor.azul : cor.verde} tamanho={64} />
-            </div>
-          </Surge>
-        );
-      })}
-    </>
-  );
-};
+// ordem de acender: do centro para fora
+const ORDEM = BONECOS.map((q, i) => ({ i, d: Math.hypot(q[0] - 260, q[1] - 230) })).sort((a, b) => a.d - b.d).map((o) => o.i);
+export const Ilustra19: React.FC = () => (
+  <>
+    <Surge em={18} cx={BR.x + BR.s / 2} cy={BR.y + BR.s / 2}>
+      <div style={{ position: "absolute", left: BR.x, top: BR.y }}>
+        <Icone arquivo="brand/icons/novos/brazil-map.svg" cor={cor.azul} tamanho={BR.s} />
+      </div>
+    </Surge>
+    {BONECOS.map(([x, y], i) => {
+      // acendem um a um, cada vez mais rápido (stagger que diminui)
+      const em = 28 + Math.round(9 * Math.sqrt(ORDEM.indexOf(i)) * 1.5);
+      return (
+        <Surge key={i} em={em} cx={BR.x + x} cy={BR.y + y} dur={12}>
+          <div style={{ position: "absolute", left: BR.x + x - 18, top: BR.y + y - 18 }}>
+            <Icone arquivo="brand/icons/user.svg" cor={i % 3 === 0 ? cor.branco : cor.verde} tamanho={36} />
+          </div>
+        </Surge>
+      );
+    })}
+  </>
+);
 
 const F18: React.FC = () => (
   <TransicaoAto>
