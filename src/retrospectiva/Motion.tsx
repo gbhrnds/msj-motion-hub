@@ -22,7 +22,7 @@ import { AReceber, Fundo, T, X } from "./Storyboard";
 /* ---------------------------------------------------------------- transições */
 
 const LOJA = { src: "projects/retrospectiva-2026/midia/ilustracoes/loja-agi.png", w: 560, h: (560 * 1002) / 1400 };
-const Ilustra05: React.FC = () => {
+export const Ilustra05: React.FC = () => {
   const t = useT();
   const junta = prog(t, 44, 20, EM_TELA);
   const some = 1 - prog(t, 58, 8);
@@ -62,7 +62,7 @@ const Terra: React.FC<{ c: string; clip?: string }> = ({ c, clip }) => {
     />
   );
 };
-const Ilustra28: React.FC = () => {
+export const Ilustra28: React.FC = () => {
   const t = useT();
   const k = MUNDO.w / 1800;
   return (
@@ -79,7 +79,7 @@ const Ilustra28: React.FC = () => {
   );
 };
 
-const Ilustra35: React.FC = () => {
+export const Ilustra35: React.FC = () => {
   const t = useT();
   const S = 400;
   const aceno = 7 * Math.sin(((t - 34) / 24) * 2 * Math.PI) * prog(t, 34, 10);
@@ -141,7 +141,7 @@ const M27: React.FC<{ modo?: ModoMascara }> = ({ modo }) => {
 };
 
 /** Recorte 02 (cena 34): Finsiders Brasil, os dois primeiros parágrafos da matéria, sem edição. */
-const RECORTE_02 = {
+export const RECORTE_02 = {
   veiculo: "Finsiders Brasil",
   paragrafos: [
     "A edição de 2026 da FinTech Magazine, publicada neste mês, colocou cinco empresários ligados ao Brasil entre os 100 maiores líderes globais de fintechs. A lista reúne executivos de empresas de pagamentos, bancos digitais, crédito, infraestrutura financeira, criptomoedas e tecnologia.",

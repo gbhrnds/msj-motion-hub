@@ -22,8 +22,8 @@ export type Entrada = { cena: string; de: number; ate: number; tipo: "cheia" | "
 
 export const TIMELINE: Entrada[] = [
   { cena: "00", de: 0, ate: 3.71, tipo: "cheia", fala: "(abertura agi, antes do b-roll)" },
-  { cena: "GC Grazi", de: 19.56, ate: 24.0, tipo: "gc", fala: "Por isso, o nosso propósito é claro." },
-  { cena: "GC Marina", de: 27.96, ate: 32.0, tipo: "gc", fala: "Em 2026, seguimos firmes nessa luta," },
+  { cena: "GC Marina", de: 19.56, ate: 24.0, tipo: "gc", fala: "Por isso, o nosso propósito é claro." },
+  { cena: "GC Grazi", de: 27.96, ate: 32.0, tipo: "gc", fala: "Em 2026, seguimos firmes nessa luta," },
   { cena: "05", de: 47.17, ate: 51.63, tipo: "cheia", fala: "(só trilha)" },
   { cena: "07", de: 58.06, ate: 60.04, tipo: "cheia", fala: "Está no cafezinho, está no bolo" },
   { cena: "08", de: 60.04, ate: 61.78, tipo: "cheia", fala: "e está nas pessoas que conhecem" },

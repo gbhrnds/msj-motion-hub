@@ -355,7 +355,7 @@ export const CardMateria: React.FC<{ m: Materia; x: number; y: number; w?: numbe
 );
 
 /** Logo do veículo: monocromático escuro no card aberto, branco na linha fechada (azul). */
-const LogoVeiculo: React.FC<{ m: Materia; claro?: boolean; max?: number }> = ({ m, claro, max = 44 }) =>
+export const LogoVeiculo: React.FC<{ m: Materia; claro?: boolean; max?: number }> = ({ m, claro, max = 44 }) =>
   m.logo ? (
     m.logoFundo ? (
       <div style={{ width: max + 12, height: max + 12, borderRadius: 12, backgroundColor: m.logoFundo, display: "flex", alignItems: "center", justifyContent: "center" }}>

@@ -24,9 +24,9 @@ export const W = 1920;
 export const H = 1080;
 export const X = 140; // coluna de texto
 
-export const FALA_PIU = "projects/retrospectiva-2026/storyboard/provisorio/fala-117.jpg";
-export const FALA_MARINA = "projects/retrospectiva-2026/storyboard/provisorio/fala-57.jpg";
-export const FALA_BROLL = "projects/retrospectiva-2026/storyboard/provisorio/fala-85.jpg";
+export const FALA_PIU = "projects/retrospectiva-2026/storyboard/montagem/grazi-b.jpg"; // quadro da montagem VS02
+export const FALA_MARINA = "projects/retrospectiva-2026/storyboard/montagem/marina.jpg"; // quadro da montagem VS02
+export const FALA_BROLL = "projects/retrospectiva-2026/storyboard/montagem/broll.jpg"; // quadro da montagem VS02
 const LOGO_POS = "brand/logos/agibank-positive-rgb.svg";
 const LOGO_NEG = "brand/logos/agibank-negative-rgb.svg";
 export const SETA_CIMA = "brand/icons/arrow-up.svg";

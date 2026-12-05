@@ -20,6 +20,14 @@ import { QUADRO_F, QUADROS_F, RetrospectivaFamilias } from "./retrospectiva/Fami
 import { QUADRO_G, QUADROS_G, RetrospectivaGraficos } from "./retrospectiva/Graficos";
 import { QUADRO_L, QUADROS_L, RetrospectivaLetterings } from "./retrospectiva/Letterings";
 import { CENAS_M, INDICE_M, IndiceM, MASCARAS } from "./retrospectiva/Motion";
+import { TELAS_R } from "./retrospectiva/Revisao";
+import { ExportaSvg } from "./retrospectiva/ExportaSvg";
+
+/** Telas exportadas para o Figma: as refeitas (R) + as de motion que não mudaram. */
+const SVG_TELAS = [
+  ...TELAS_R.map((t) => ({ id: t.id, C: t.C, dur: 96 })),
+  ...CENAS_M.filter((c) => c.C && !TELAS_R.some((t) => t.id === c.id) && !["F", "C", "14", "27", "50", "13", "30", "09"].includes(c.id)).map((c) => ({ id: c.id, C: c.C!, dur: c.dur })),
+];
 import { RetSincVS02, SINC_FRAMES } from "./retrospectiva/Sinc";
 import { ABERTURA_FRAMES, ASSINATURA_FRAMES, RetAberturaAgi, RetAssinaturaAgibank } from "./retrospectiva/LogoAnimado";
 
@@ -217,6 +225,34 @@ export const RemotionRoot: React.FC = () => {
           key={c.id}
           id={`RET-2026-M-${c.id}`}
           component={c.C!}
+          durationInFrames={c.dur}
+          fps={fps}
+          width={tokens.video.resolution.width}
+          height={tokens.video.resolution.height}
+        />
+      ))}
+      {/* Retrospectiva 2026 · revisão de layout pós-sinc (VS02): telas refeitas */}
+      {TELAS_R.map((c) => (
+        <Composition
+          key={c.id}
+          id={`RET-2026-R-${c.id}`}
+          component={c.C}
+          durationInFrames={96}
+          fps={fps}
+          width={tokens.video.resolution.width}
+          height={tokens.video.resolution.height}
+        />
+      ))}
+      {/* Exportação para o Figma: a tela parada no último quadro vira SVG editável (scripts/figma-svg.mjs) */}
+      {SVG_TELAS.map((c) => (
+        <Composition
+          key={c.id}
+          id={`RET-2026-SVG-${c.id}`}
+          component={() => (
+            <ExportaSvg>
+              <c.C />
+            </ExportaSvg>
+          )}
           durationInFrames={c.dur}
           fps={fps}
           width={tokens.video.resolution.width}

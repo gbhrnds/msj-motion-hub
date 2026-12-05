@@ -7,9 +7,6 @@ import { fontFamily } from "../fonts";
 import {
   AReceber,
   Formas,
-  FALA_BROLL,
-  FALA_MARINA,
-  FALA_PIU,
   Fundo,
   Pilula,
   SETA_BAIXO,
@@ -29,16 +26,16 @@ import {
  * Logo agi: grande e centralizado na abertura e na assinatura; mosca no canto superior
  * direito no resto do vídeo.
  *
- * Texto: só o copy do roteiro técnico final. Pessoas e b-roll: frames PROVISÓRIOS.
+ * Texto: só o copy do roteiro técnico final. Pessoas e b-roll: quadros da montagem VS02.
  */
 
 export const QUADRO_H = 30;
 
 export type P = [number, number];
-export const JULIANO = FALA_PIU; // provisório
-export const GRAZI = FALA_MARINA; // provisório
-export const MARINA = FALA_BROLL; // provisório
-export const BROLL = "projects/retrospectiva-2026/storyboard/provisorio/fala-113.jpg"; // provisório (cena 01)
+export const JULIANO = "projects/retrospectiva-2026/storyboard/montagem/grazi-b.jpg"; // Juliano saiu do vídeo; mantido só para o 51 antigo
+export const GRAZI = "projects/retrospectiva-2026/storyboard/montagem/grazi.jpg"; // quadro da montagem VS02
+export const MARINA = "projects/retrospectiva-2026/storyboard/montagem/marina.jpg"; // quadro da montagem VS02
+export const BROLL = "projects/retrospectiva-2026/storyboard/montagem/broll.jpg"; // quadro da montagem VS02
 const LOGO_AGI = "brand/logos/agi-positive.svg";
 const LOGO_AGI_NEG = "brand/logos/agi-negative.svg";
 const AGI_RATIO = 733.68 / 513.87;
