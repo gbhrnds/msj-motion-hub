@@ -1,10 +1,10 @@
 import React from "react";
-import { AbsoluteFill, Img, staticFile } from "remotion";
+import { AbsoluteFill, Img, interpolateColors, staticFile } from "remotion";
 import { quebraBoa } from "../brand/quebraDeLinha";
 import { fontFamily } from "../fonts";
 import { Icone } from "../brand/Icone";
 import { cor } from "../brand/theme";
-import { F03, F10, F11, F17, ListaMidia, LISTA, MATERIAS, Materia, MoscaF, TelaDividida, TransicaoAto, Ilustra19 } from "./Familias";
+import { F03, F10, F11, F17, ListaMidia, LISTA, MATERIAS, Materia, MoscaF, ModoMascara, TelaDividida, TransicaoAto, Ilustra19 } from "./Familias";
 import { GRAFICOS, GraficoComparativo } from "./Graficos";
 import { L07, L12, L16, L18, L24, L31, L37, L38, L39, L40 } from "./Letterings";
 import { JULIANO, MARINA, Painel, ret } from "./Hibrida";
@@ -68,7 +68,8 @@ const Ilustra28: React.FC = () => {
   return (
     <>
       <Surge em={18} cx={MUNDO.x + MUNDO.w / 2} cy={MUNDO.y + MUNDO.h / 2}>
-        <Terra c={cor.azul} />
+        {/* revisão 28: começa azul médio e vai virando azul Agibank enquanto os países acendem */}
+        <Terra c={interpolateColors(prog(t, 30, 40, EM_TELA), [0, 1], [cor.azulMedio, cor.azul])} />
       </Surge>
       {PAISES.map(([u, v], i) => {
         const r = 46 * prog(t, 34 + Math.round(6 * Math.sqrt(i) * 2), 14);
@@ -99,57 +100,80 @@ const M35: React.FC = () => <TransicaoAto><Ilustra35 /></TransicaoAto>;
 /* ------------------------------------------------------- tela dividida / mídia */
 
 const PLACE = cor.azulMedio;
-const M14: React.FC = () => (
+/** Cena 14: máscara; os cortes das campanhas entram no Premiere, por baixo do .mov com alfa. */
+const M14: React.FC<{ modo?: ModoMascara }> = ({ modo }) => (
   <TelaDividida
+    modo={modo}
     paineis={[
-      { c: PLACE, rotulo: "campanha Simone · a receber" },
-      { c: PLACE, rotulo: "SJ da Thay · a receber" },
-      { c: PLACE, rotulo: "Santos · a receber" },
+      { c: PLACE, rotulo: "campanha Simone · vídeo no Premiere" },
+      { c: PLACE, rotulo: "SJ da Thay · vídeo no Premiere" },
+      { c: PLACE, rotulo: "Santos · vídeo no Premiere" },
     ]}
   />
 );
 
 /** Cena 27: feiras na tela dividida + manchete simulada no mesmo card das matérias (cenas 46/47). */
 const MANCHETE = "Agibank é a empresa mais desejada para se trabalhar entre os estudantes da FACAMP.";
-const M27: React.FC = () => {
+const VEICULO_27 = "Ranking FACAMP 2026";
+const M27: React.FC<{ modo?: ModoMascara }> = ({ modo }) => {
   const c = { x: 460, y: 330, w: 1000, h: 420 };
+  const card = (
+    <Surge em={30} cx={960} cy={c.y + c.h / 2}>
+      <Painel pts={ret(c.x, c.y, c.w, c.h)} r={16} c={cor.branco}>
+        <div style={{ position: "absolute", left: c.x + 60, top: c.y + 56, height: 60, display: "flex", alignItems: "center", fontFamily, fontSize: 40, fontWeight: 800, color: cor.azul }}>
+          {VEICULO_27}
+        </div>
+        <div style={{ position: "absolute", left: c.x + 60, top: c.y + 150, width: c.w - 120, fontFamily, fontSize: 54, fontWeight: 700, lineHeight: 1.12, color: cor.azulEscuro }}>
+          {quebraBoa(MANCHETE)}
+        </div>
+      </Painel>
+    </Surge>
+  );
+  if (typeof modo === "number") return <TelaDividida modo={modo} paineis={[]} />;
   return (
-    <AbsoluteFill>
-      <TelaDividida paineis={[{ c: PLACE, rotulo: "feira · a receber" }, { c: PLACE, rotulo: "feira · a receber" }, { c: PLACE, rotulo: "feira · a receber" }]} />
-      <Surge em={30} cx={960} cy={c.y + c.h / 2}>
-        <Painel pts={ret(c.x, c.y, c.w, c.h)} r={16} c={cor.branco}>
-          <div style={{ position: "absolute", left: c.x + 60, top: c.y + 56, height: 60, width: 300 }}>
-            <AReceber texto="veículo · a definir" c={cor.azul} />
-          </div>
-          <div style={{ position: "absolute", left: c.x + 60, top: c.y + 150, width: c.w - 120, fontFamily, fontSize: 54, fontWeight: 700, lineHeight: 1.12, color: cor.azulEscuro }}>
-            {quebraBoa(MANCHETE)}
-          </div>
-        </Painel>
-      </Surge>
-    </AbsoluteFill>
+    <TelaDividida
+      modo={modo}
+      paineis={[{ c: PLACE, rotulo: "feira · vídeo no Premiere" }, { c: PLACE, rotulo: "feira · vídeo no Premiere" }, { c: PLACE, rotulo: "feira · vídeo no Premiere" }]}
+    >
+      {card}
+    </TelaDividida>
   );
 };
 
+/** Recorte 02 (cena 34): Finsiders Brasil, os dois primeiros parágrafos da matéria, sem edição. */
+const RECORTE_02 = {
+  veiculo: "Finsiders Brasil",
+  paragrafos: [
+    "A edição de 2026 da FinTech Magazine, publicada neste mês, colocou cinco empresários ligados ao Brasil entre os 100 maiores líderes globais de fintechs. A lista reúne executivos de empresas de pagamentos, bancos digitais, crédito, infraestrutura financeira, criptomoedas e tecnologia.",
+    "David Vélez, do Nubank, ficou em 5º lugar. Pedro Franceschi, da Brex, apareceu em 29º. Marcelo Kalim, do C6 Bank, ficou em 34º. Pedro Arnt, da dLocal, ocupou a 36ª posição. Marciano Testa, do Agibank, apareceu em 70º. No topo está Pony Ma, cofundador e presidente do conselho e CEO da Tencent, seguido por Patrick Collison, da Stripe, e Ryan McInerney, da Visa (veja a lista completa no fim deste texto).",
+  ],
+};
+
 const M34: React.FC = () => {
-  const c1 = ret(LISTA.x, 160, LISTA.w, 300);
-  const c2 = ret(LISTA.x, 480, LISTA.w, 440);
+  const R1 = { y: 160, h: 230 };
+  const R2 = { y: 410, h: 520 };
+  const c1 = ret(LISTA.x, R1.y, LISTA.w, R1.h);
+  const c2 = ret(LISTA.x, R2.y, LISTA.w, R2.h);
   return (
     <AbsoluteFill>
       <Fundo c={cor.cinzaClaro} />
       <Entra em={0}>
         <T x={X} y={420} tam={76} peso={700} c={cor.azul} w={720} lh={1.05}>se conquista, evolui e fica marcado ao redor do mundo.</T>
       </Entra>
-      <Surge em={8} cx={LISTA.x + LISTA.w / 2} cy={310}>
+      <Surge em={8} cx={LISTA.x + LISTA.w / 2} cy={R1.y + R1.h / 2}>
         <Painel pts={c1} c={cor.branco}>
-          <div style={{ position: "absolute", left: LISTA.x, top: 160, width: LISTA.w, height: 300 }}>
-            <AReceber texto="recorte 01 · manchete · link a receber" c={cor.azul} />
+          <div style={{ position: "absolute", left: LISTA.x, top: R1.y, width: LISTA.w, height: R1.h }}>
+            <AReceber texto="recorte 01 · manchete · a confirmar" c={cor.azul} />
           </div>
         </Painel>
       </Surge>
-      <Surge em={16} cx={LISTA.x + LISTA.w / 2} cy={700}>
+      <Surge em={16} cx={LISTA.x + LISTA.w / 2} cy={R2.y + R2.h / 2}>
         <Painel pts={c2} c={cor.branco}>
-          <div style={{ position: "absolute", left: LISTA.x, top: 480, width: LISTA.w, height: 440 }}>
-            <AReceber texto="recorte 02 · dois primeiros parágrafos · link a receber" c={cor.azul} />
+          <div style={{ position: "absolute", left: LISTA.x + 48, top: R2.y + 40, width: LISTA.w - 96, fontFamily, color: cor.azulEscuro }}>
+            <div style={{ fontSize: 30, fontWeight: 800, color: cor.azul, marginBottom: 18 }}>{RECORTE_02.veiculo}</div>
+            {RECORTE_02.paragrafos.map((p) => (
+              <p key={p.slice(0, 12)} style={{ margin: "0 0 14px", fontSize: 24, fontWeight: 400, lineHeight: 1.32 }}>{quebraBoa(p)}</p>
+            ))}
           </div>
         </Painel>
       </Surge>
@@ -251,8 +275,8 @@ export const CENAS_M: CenaM[] = [
   {
     id: "F", cena: "02…49", nome: "Falas em tela cheia + GC", familia: "Fala", C: M02, dur: 48, chaves: [0, 14, 20, 47],
     tela: "nome e cargo (GC) na primeira aparição de cada pessoa", audio: "[ Juliano ] Por isso, o nosso propósito é claro…",
-    passos: [[0, "Corte seco para a fala em tela cheia; mosca negativa."], [12, "Nome sobe."], [16, "Cargo sobe."]],
-    elenco: "Lead: pessoa (vídeo). Support: GC. Static: mosca.", obs: "Vale para 02, 03, 04, 06, 10, 20, 29, 33, 36, 41, 43–45, 48 e 49. Cargos a receber.",
+    passos: [[0, "Corte seco para a fala em tela cheia; mosca negativa."], [12, "Nome sobe (Graziella Rigotti)."], [16, "Cargo sobe."]],
+    elenco: "Lead: pessoa (vídeo). Support: GC. Static: mosca.", obs: "Vale para 02, 03, 04, 06, 10, 20, 29, 33, 36, 41, 43–45, 48 e 49. GCs: Marciano Testa (Founder e CEO do Agibank), Marina Zelante (Gerente Executiva Nacional de Vendas), Graziella Rigotti (Gerente de Cultura e Workplace). Juliano saiu do vídeo: as falas dele foram redistribuídas entre Marina e Grazi.",
   },
   {
     id: "C", cena: "fala ↔ dado", nome: "Costura retângulo ↔ quadrado", familia: "Transição", comp: "RET-2026-Transicao-Quadrado", dur: 210, chaves: [22, 58, 142, 190],
@@ -276,7 +300,7 @@ export const CENAS_M: CenaM[] = [
     id: "14", cena: "14", nome: "Tela dividida · campanhas", familia: "Tela dividida", C: M14, dur: 72, chaves: [6, 14, 30, 71],
     tela: "cortes das campanhas da Simone, SJ da Thay e Santos (takes e mídia)", audio: "[ OFF Grazi ] chegando a milhares de casas por todo o país",
     passos: [[0, "Painéis entram pela borda, alternando cima/baixo (o do meio vem de baixo)."], [26, "Cortes rápidos dentro de cada painel, fora de sincronia entre si."]],
-    elenco: "Lead: vídeos. Static: mosca.", obs: "Brutos das campanhas a receber.",
+    elenco: "Lead: vídeos. Static: mosca.", obs: "Máscara: os cortes das campanhas entram no Premiere, por baixo do .mov com alfa.",
   },
   { id: "15", cena: "15", nome: "Curva Agi+", familia: "Gráfico · curva", C: F10, dur: 108, chaves: [6, 30, 52, 107], tela: "Agi+ (mesmo gráfico do relatório de resultados)", audio: "[ OFF Juliano ] e fortalecendo a nossa forma de agilizar,", passos: [[0, "Título e \"(em milhares)\" sobem."], [8, "250K+ e o rótulo do 2T26 entram."], [10, "A curva desenha da esquerda para a direita."], [50, "700K+ e o rótulo do 3T26 entram quando a curva chega."], [58, "Box verde ~3x surge."]], elenco: "Lead: curva. Support: valores e rótulos. Static: eixo, fundo e mosca." },
   { id: "16", cena: "16", nome: "Open finance, CDB e carteiras digitais", familia: "Lettering · pílulas", C: L16, dur: 72, chaves: [4, 14, 26, 71], tela: "Open finance, CDB e carteiras digitais para todos os clientes", audio: "[ OFF Juliano ] acolher e atender cada um.", passos: [[0, "Pílula 1 surge."], [10, "Pílula 2 surge."], [16, "\"e\" entra."], [20, "Pílula 3 surge."], [34, "Frase de baixo sobe."]], elenco: "Lead: pílulas, uma por batida. Support: frase. Static: fundo e mosca.", obs: "As batidas (0 · 10 · 20) acompanham o áudio editado." },
@@ -298,12 +322,12 @@ export const CENAS_M: CenaM[] = [
     id: "27", cena: "27", nome: "Feiras + manchete simulada", familia: "Tela dividida", C: M27, dur: 96, chaves: [6, 24, 40, 95],
     tela: "Agibank é a empresa mais desejada para se trabalhar entre os estudantes da FACAMP. (manchete simulada)", audio: "[ Só trilha ]",
     passos: [[0, "Painéis das feiras entram alternando cima/baixo; cortes rápidos."], [30, "Card da manchete (formato das matérias) surge por cima, no centro."]],
-    elenco: "Lead: manchete. Support: vídeos das feiras. Static: mosca.", obs: "Card no mesmo formato das matérias (46/47). Veículo da manchete simulada: a definir. Vídeos das feiras a receber.",
+    elenco: "Lead: manchete. Support: vídeos das feiras. Static: mosca.", obs: "Card no mesmo formato das matérias (46/47); veículo: Ranking FACAMP 2026. Máscara: os vídeos das feiras entram no Premiere, por baixo do .mov com alfa.",
   },
   {
     id: "28", cena: "28", nome: "Transição · mapa-múndi", familia: "Transição", C: M28, dur: 96, chaves: [10, 30, 50, 95],
     tela: "Animar um mapa mundi, com vários países acendendo.", audio: "[ Só trilha ]",
-    passos: [[0, "Faixas sobem em cascata."], [18, "Mapa-múndi (base vecteezy) surge em azul."], [34, "Pontos acendem em verde, um a um, recortados pela própria terra."]],
+    passos: [[0, "Faixas sobem em cascata."], [18, "Mapa-múndi (base vecteezy) surge em azul médio e vai virando azul Agibank."], [34, "Pontos acendem em verde, um a um, recortados pela própria terra."]],
     elenco: "Lead: mapa. Decoration: faixas. Static: mosca.",
   },
   { id: "30", cena: "30", nome: "Lucro líquido", familia: "Gráfico", C: Graf("30"), dur: 96, chaves: C_GRAF, tela: "Lucro líquido · R$ 210 mi. → R$ 276 mi. · ⭡ 31% · *3T25 vs. 3T26", audio: "[ Só trilha ]", passos: P_GRAF, elenco: E_GRAF },
@@ -313,7 +337,7 @@ export const CENAS_M: CenaM[] = [
     id: "34", cena: "34", nome: "Recortes da mídia", familia: "Mídia", C: M34, dur: 84, chaves: [4, 12, 22, 83],
     tela: "Recorte 01 (manchete) · Recorte 02 (dois primeiros parágrafos)", audio: "[ Off Juliano ] se conquista, evolui e fica marcado ao redor do mundo.",
     passos: [[0, "Frase sobe."], [8, "Recorte 01 surge."], [16, "Recorte 02 surge."]],
-    elenco: "Lead: recortes. Support: frase. Static: fundo e mosca.", obs: "Links dos recortes a receber. O \"<<\" do roteiro foi lido como \"mesma animação de mídia\".",
+    elenco: "Lead: recortes. Support: frase. Static: fundo e mosca.", obs: "Recorte 02: Finsiders Brasil (dois primeiros parágrafos, sem edição). Recorte 01 (Revista Fator Brasil): manchete a confirmar, o site não abriu daqui.",
   },
   {
     id: "35", cena: "35", nome: "Transição · robozinho acenando", familia: "Transição", C: M35, dur: 108, chaves: [10, 26, 40, 46],
@@ -337,15 +361,22 @@ export const CENAS_M: CenaM[] = [
     passos: [[0, "Frase sobe."], [4, "Linhas entram em cascata."], [18, "As matérias abrem uma de cada vez, como na 46."]],
     elenco: "Lead: card aberto. Support: lista e frase. Static: fundo e mosca.", obs: "Logo Brazil Journal em texto. Frase em tela: primeira frase do áudio.",
   },
-  { id: "50", cena: "50", nome: "Tela dividida · os três juntos", familia: "Tela dividida", C: F17, dur: 60, chaves: [4, 12, 22, 59], tela: "—", audio: "[ Os três juntos ] Pode vir, 2027! Estamos prontos!", passos: [[0, "Painéis de Marina, Juliano e Grazi entram pela borda, alternando cima/baixo."]], elenco: "Lead: pessoas. Static: mosca." },
+  { id: "50", cena: "50", nome: "Tela dividida · os dois juntos", familia: "Tela dividida", C: F17, dur: 60, chaves: [4, 12, 22, 59], tela: "—", audio: "[ Os três juntos ] Pode vir, 2027! Estamos prontos!", passos: [[0, "Os dois painéis entram pela borda: o da esquerda de cima, o da direita de baixo."]], elenco: "Lead: pessoas. Static: mosca.", obs: "Revisão: agora só duas pessoas, tela dividida em dois. Máscara: as pessoas entram no Premiere, por baixo do .mov com alfa." },
   {
     id: "51", cena: "51", nome: "Assinatura · Agibank", familia: "Logo", comp: "RET-2026-Assinatura-Agibank", dur: 128, chaves: [12, 40, 70, 120],
     tela: "Assinatura logo Agibank", audio: "Fim da trilha",
     passos: [[4, "Painéis laterais da tela dividida saem (cima e baixo)."], [6, "O painel do meio vira quadrado."], [44, "O quadrado sai para cima; a mosca voa para o centro."], [76, "\"bank\" se revela."], [100, "Pulso final."]],
-    elenco: "Lead: logo. Static: fundo cinza claro.", obs: "Animação de logo pede aprovação.",
+    elenco: "Lead: logo. Static: fundo cinza claro.", obs: "Animação de logo pede aprovação. Ainda parte da tela dividida em três: acompanhar a cena 50 (agora em dois).",
   },
 ];
 
 /** Índice serializável (sem os componentes), lido pelo script do storyboard. */
 export const IndiceM: React.FC<{ cenas: Omit<CenaM, "C">[] }> = () => null;
+/** Cenas com máscara (.mov com alfa para o Premiere): número de painéis de cada uma. */
+export const MASCARAS: { id: string; C: React.FC<{ modo?: ModoMascara }>; paineis: number }[] = [
+  { id: "14", C: M14, paineis: 3 },
+  { id: "27", C: M27, paineis: 3 },
+  { id: "50", C: F17, paineis: 2 },
+];
+
 export const INDICE_M = CENAS_M.map(({ C, ...resto }) => ({ ...resto, comp: resto.comp ?? `RET-2026-M-${resto.id}`, temC: Boolean(C) }));

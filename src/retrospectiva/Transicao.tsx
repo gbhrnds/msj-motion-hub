@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from "remotion";
 import { cor } from "../brand/theme";
 import { GRAZI, MARINA, Painel, ret } from "./Hibrida";
-import { CAB, COL, ColunaCrescimento, ColunaDado, GCF, moscaCx, MOSCA_F, NPS_COL } from "./Familias";
+import { CAB, COL, ColunaCrescimento, ColunaDado, GCF, GCS, moscaCx, MOSCA_F, NPS_COL } from "./Familias";
 import { MarcaCruzando } from "./Marca";
 import { roundedPolygon } from "../brand/roundedPolygon";
 import { Fundo, SETA_CIMA, T, X } from "./Storyboard";
@@ -111,7 +111,7 @@ export const RetTransicaoQuadrado: React.FC = () => {
       ) : null}
       {f >= 186 ? (
         <div style={{ position: "absolute", inset: 0, clipPath: "inset(0 0 40px 0)" }}>
-          <GCF nome="Marina" dy={(1 - gc) * 160} em={-100} />
+          <GCF {...GCS.marina} dy={(1 - gc) * 160} em={-100} />
         </div>
       ) : null}
 

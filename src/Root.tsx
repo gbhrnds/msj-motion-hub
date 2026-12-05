@@ -19,7 +19,7 @@ import { RetTransicaoQuadrado, TRANSICAO_FRAMES } from "./retrospectiva/Transica
 import { QUADRO_F, QUADROS_F, RetrospectivaFamilias } from "./retrospectiva/Familias";
 import { QUADRO_G, QUADROS_G, RetrospectivaGraficos } from "./retrospectiva/Graficos";
 import { QUADRO_L, QUADROS_L, RetrospectivaLetterings } from "./retrospectiva/Letterings";
-import { CENAS_M, INDICE_M, IndiceM } from "./retrospectiva/Motion";
+import { CENAS_M, INDICE_M, IndiceM, MASCARAS } from "./retrospectiva/Motion";
 import { ABERTURA_FRAMES, ASSINATURA_FRAMES, RetAberturaAgi, RetAssinaturaAgibank } from "./retrospectiva/LogoAnimado";
 
 const fps = tokens.video.fps;
@@ -220,6 +220,19 @@ export const RemotionRoot: React.FC = () => {
           fps={fps}
           width={tokens.video.resolution.width}
           height={tokens.video.resolution.height}
+        />
+      ))}
+      {/* Máscaras para o Premiere (.mov QuickTime Animation com alfa): modo "alpha" ou matte do painel i */}
+      {MASCARAS.map((m) => (
+        <Composition
+          key={m.id}
+          id={`RET-2026-Mascara-${m.id}`}
+          component={m.C}
+          durationInFrames={240}
+          fps={fps}
+          width={tokens.video.resolution.width}
+          height={tokens.video.resolution.height}
+          defaultProps={{ modo: "alpha" as "alpha" | number }}
         />
       ))}
       <Composition

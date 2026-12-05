@@ -3,7 +3,7 @@ import { AbsoluteFill, Img, Sequence, staticFile } from "remotion";
 import { Icone } from "../brand/Icone";
 import { cor } from "../brand/theme";
 import { fontFamily } from "../fonts";
-import { BROLL, GRAZI, JULIANO, MARINA, Painel, ret } from "./Hibrida";
+import { BROLL, GRAZI, Painel, ret } from "./Hibrida";
 import { quebraBoa } from "../brand/quebraDeLinha";
 import { GRAFICOS, GraficoComparativo } from "./Graficos";
 import { L16, L24, L37, L39 } from "./Letterings";
@@ -11,6 +11,7 @@ import { Marca } from "./Marca";
 import { caixa, fileira, hDiag, hReta, linhaVao, modulo, VAO, vReta } from "./Modulo";
 import { AReceber, Fundo, SETA_DIR, T, X } from "./Storyboard";
 import { Assentado, Desliza, EM_TELA, Entra, est, prog, Surge, useT } from "./Movimento";
+import { roundedPolygon } from "../brand/roundedPolygon";
 
 /*
  * Retrospectiva 2026 · famílias padronizadas (v3).
@@ -49,6 +50,13 @@ export const Cabecalho: React.FC<{ children: React.ReactNode; dy?: number }> = (
 export const RodapeF: React.FC<{ children: string; dy?: number }> = ({ children, dy = 0 }) => (
   <T x={X} y={985 + dy} tam={24} c={cor.azul}>{children}</T>
 );
+
+/** GCs (nome e cargo enviados pelo time em 2026-12-05). Juliano não está mais no vídeo. */
+export const GCS = {
+  marciano: { nome: "Marciano Testa", cargo: "Founder e CEO do Agibank" },
+  marina: { nome: "Marina Zelante", cargo: "Gerente Executiva Nacional de Vendas" },
+  grazi: { nome: "Graziella Rigotti", cargo: "Gerente de Cultura e Workplace" },
+};
 
 /** GC: só texto (nome Bold + cargo Regular), sem barra. */
 export const GCF: React.FC<{ nome: string; cargo?: string; dy?: number; em?: number }> = ({ nome, cargo, dy = 0, em = 12 }) => {
@@ -436,31 +444,86 @@ export const TERCOS: P2[][] = [
   [[664, 0], [1290, 0], [1210, 1080], [744, 1080]],
   [[1334, 0], [1920, 0], [1920, 1080], [1254, 1080]],
 ];
+/** Tela dividida em dois (cena 50, revisão: agora só duas pessoas); mesmo vão e mesma diagonal dos terços. */
+export const METADES: P2[][] = [
+  [[0, 0], [1000, 0], [920, 1080], [0, 1080]],
+  [[1044, 0], [1920, 0], [1920, 1080], [964, 1080]],
+];
 type P2 = [number, number];
-export const TelaDividida: React.FC<{ paineis: { src?: string; foco?: [number, number]; c?: string; rotulo?: string }[]; em?: number }> = ({ paineis, em = 0 }) => (
-  <AbsoluteFill>
-    <Fundo c={cor.cinzaClaro} />
-    {paineis.map((pn, i) => (
-      <Desliza key={i} em={em + [0, 4, 7][i]} dy={i === 1 ? 1080 : -1080} dur={26}>
-        <Painel pts={TERCOS[i]} r={i === 1 ? 16 : 0} src={pn.src} foco={pn.foco} c={pn.c}>
-          {pn.rotulo ? (
-            <div style={{ position: "absolute", left: Math.min(...TERCOS[i].map((q) => q[0])), width: Math.max(...TERCOS[i].map((q) => q[0])) - Math.min(...TERCOS[i].map((q) => q[0])), top: 0, height: 1080 }}>
-              <AReceber texto={pn.rotulo} c={cor.branco} />
-            </div>
-          ) : null}
-        </Painel>
-      </Desliza>
-    ))}
-    <MoscaF neg />
-  </AbsoluteFill>
-);
+const ATRASO = [0, 4, 7];
+const raioPainel = (i: number, n: number) => (i > 0 && i < n - 1 ? 16 : 0);
+const sentido = (i: number) => (i % 2 ? 1080 : -1080); // ímpares vêm de baixo
 
-const F17: React.FC = () => (
+/**
+ * modo de saída:
+ *  - "quadro" (padrão): storyboard/KV, painéis preenchidos (foto ou etiqueta "vídeo · Premiere");
+ *  - "alpha": .mov com alfa para o Premiere: só o cinza com os painéis VAZADOS (e o que vai por cima);
+ *  - número i: matte do painel i (branco opaco no formato do painel, resto transparente) para o
+ *    Track Matte Key do Premiere, se quiser recortar cada vídeo no seu painel.
+ */
+export type ModoMascara = "quadro" | "alpha" | number;
+
+export const TelaDividida: React.FC<{
+  paineis: { src?: string; foco?: [number, number]; c?: string; rotulo?: string }[];
+  em?: number;
+  formas?: P2[][];
+  modo?: ModoMascara;
+  children?: React.ReactNode;
+}> = ({ paineis, em = 0, formas = TERCOS, modo = "quadro", children }) => {
+  const t = useT();
+  const n = formas.length;
+  if (typeof modo === "number") {
+    return (
+      <AbsoluteFill>
+        <Desliza em={em + ATRASO[modo]} dy={sentido(modo)} dur={26}>
+          <Painel pts={formas[modo]} r={raioPainel(modo, n)} c={cor.branco} />
+        </Desliza>
+      </AbsoluteFill>
+    );
+  }
+  if (modo === "alpha") {
+    const furos = formas.map((f, i) => {
+      const dy = (1 - prog(t, em + ATRASO[i], 26)) * sentido(i);
+      return roundedPolygon(f.map(([x, y]) => [x, y + dy] as P2), raioPainel(i, n));
+    });
+    return (
+      <AbsoluteFill>
+        <svg width={1920} height={1080} style={{ position: "absolute", inset: 0 }}>
+          <path fillRule="evenodd" fill={cor.cinzaClaro} d={`M0 0H1920V1080H0Z ${furos.join(" ")}`} />
+        </svg>
+        {children}
+        <MoscaF neg />
+      </AbsoluteFill>
+    );
+  }
+  return (
+    <AbsoluteFill>
+      <Fundo c={cor.cinzaClaro} />
+      {paineis.slice(0, n).map((pn, i) => (
+        <Desliza key={i} em={em + ATRASO[i]} dy={sentido(i)} dur={26}>
+          <Painel pts={formas[i]} r={raioPainel(i, n)} src={pn.src} foco={pn.foco} c={pn.c}>
+            {pn.rotulo ? (
+              <div style={{ position: "absolute", left: Math.min(...formas[i].map((q) => q[0])), width: Math.max(...formas[i].map((q) => q[0])) - Math.min(...formas[i].map((q) => q[0])), top: 0, height: 1080 }}>
+                <AReceber texto={pn.rotulo} c={cor.branco} />
+              </div>
+            ) : null}
+          </Painel>
+        </Desliza>
+      ))}
+      {children}
+      <MoscaF neg />
+    </AbsoluteFill>
+  );
+};
+
+/** Cena 50: os dois juntos (máscara: as pessoas entram no Premiere). */
+const F17: React.FC<{ modo?: ModoMascara }> = ({ modo }) => (
   <TelaDividida
+    formas={METADES}
+    modo={modo}
     paineis={[
-      { src: MARINA, foco: [0.62, 0.3] },
-      { src: JULIANO, foco: [0.35, 0.3] },
-      { src: GRAZI, foco: [0.4, 0.3] },
+      { c: cor.azulMedio, rotulo: "pessoa 1 · vídeo no Premiere" },
+      { c: cor.azulMedio, rotulo: "pessoa 2 · vídeo no Premiere" },
     ]}
   />
 );
@@ -541,9 +604,9 @@ const F02: React.FC = () => (
 
 const F03: React.FC = () => (
   <AbsoluteFill>
-    <Painel pts={ret(0, 0, 1920, 1080)} r={0} src={JULIANO} />
+    <Painel pts={ret(0, 0, 1920, 1080)} r={0} src={GRAZI} foco={[0.45, 0.3]} />
     <MoscaF neg />
-    <GCF nome="Juliano" />
+    <GCF {...GCS.grazi} />
   </AbsoluteFill>
 );
 

@@ -21,7 +21,7 @@ import { Assentado, Entra, est, prog, Sobe, contar, useT } from "./Movimento";
  * Copy das cenas: roteiro técnico final (número e unidade só quebrados em duas linhas).
  */
 
-export type ColG = { valor: number; texto: string; unidade?: string };
+export type ColG = { valor: number; texto: string; unidade?: string; junto?: boolean };
 export type Grafico = {
   cena: string;
   titulo: string;
@@ -67,10 +67,19 @@ const Coluna: React.FC<{ i: number; x: number; c: ColG; ano: string; max: number
     <>
       <Sobe em={em + 6} dur={30} mascara={[[x - 4, 0], [x + LARG + 4, 0], [col[2][0] + 4, col[2][1] + 6], [col[3][0] - 4, col[3][1] + 6]]} dist={h + meia * 2 + 40}>
         <Painel pts={col} r={16} c={fundo} />
-        <Centro pts={livreCol} col gap={4}>
-          <span style={{ fontSize: tamPara(c.texto, 96), fontWeight: 800, letterSpacing: "-0.02em", lineHeight: 1, color: tinta, whiteSpace: "nowrap" }}>{contar(c.texto, subida)}</span>
-          {c.unidade ? <span style={{ fontSize: 40, fontWeight: 500, color: tinta }}>{c.unidade}</span> : null}
-        </Centro>
+        {c.junto ? (
+          <Centro pts={livreCol}>
+            <span style={{ display: "flex", alignItems: "baseline", gap: 6, whiteSpace: "nowrap", color: tinta, lineHeight: 1 }}>
+              <span style={{ fontSize: tamPara(c.texto + " " + c.unidade, 96), fontWeight: 800, letterSpacing: "-0.02em" }}>{contar(c.texto, subida)}</span>
+              <span style={{ fontSize: 40, fontWeight: 500 }}>{c.unidade}</span>
+            </span>
+          </Centro>
+        ) : (
+          <Centro pts={livreCol} col gap={4}>
+            <span style={{ fontSize: tamPara(c.texto, 96), fontWeight: 800, letterSpacing: "-0.02em", lineHeight: 1, color: tinta, whiteSpace: "nowrap" }}>{contar(c.texto, subida)}</span>
+            {c.unidade ? <span style={{ fontSize: 40, fontWeight: 500, color: tinta }}>{c.unidade}</span> : null}
+          </Centro>
+        )}
       </Sobe>
       <Entra em={em} dist={24}>
         <Painel pts={base} r={16} c={fundo} />
@@ -93,13 +102,21 @@ export const GraficoComparativo: React.FC<{ g: Grafico }> = ({ g }) => {
       <Fundo c={cor.cinzaClaro} />
       <Coluna i={0} x={x0} c={g.de} ano="2025" max={max} em={0} />
       <Coluna i={1} x={x0 + LARG + VAO_X} c={g.para} ano="2026" max={max} destaque em={4} />
-      <div style={{ position: "absolute", left: xTexto, top: 340, width: TEXTO_W, height: 460, display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", fontFamily, color: cor.azul, textAlign: "center" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 18, ...est(t, 34, 40) }}>
-          <Icone arquivo={g.desce ? SETA_BAIXO : SETA_CIMA} cor={cor.verde} tamanho={120} />
-          <span style={{ fontSize: g.cresc.length > 4 ? 180 : 200, fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1 }}>{contar(g.cresc, prog(t, 34, 26))}</span>
+      {/* bloco de texto alinhado às bordas do crescimento: título e sufixo começam na borda esquerda
+          da seta e quebram dentro da largura seta + número (pedido da revisão de 2026-12-05) */}
+      <div style={{ position: "absolute", left: xTexto, top: 340, width: TEXTO_W, height: 460, display: "flex", alignItems: "center", justifyContent: "center", fontFamily, color: cor.azul }}>
+        <div style={{ display: "inline-grid", gridTemplateColumns: "max-content" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 18, ...est(t, 34, 40) }}>
+            <Icone arquivo={g.desce ? SETA_BAIXO : SETA_CIMA} cor={cor.verde} tamanho={120} />
+            <span style={{ fontSize: g.cresc.length > 4 ? 180 : 200, fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1 }}>{contar(g.cresc, prog(t, 34, 26))}</span>
+          </div>
+          {g.sufixo ? <div style={{ width: 0, minWidth: "100%", fontSize: 56, fontWeight: 700, marginTop: 6, ...est(t, 38) }}>{g.sufixo}</div> : null}
+          <div style={{ width: 0, minWidth: "100%", fontSize: 56, fontWeight: 500, marginTop: g.sufixo ? 4 : 18, lineHeight: 1.1, ...est(t, 40) }}>
+            {g.titulo.includes("|")
+              ? g.titulo.split("|").map((l) => <div key={l} style={{ whiteSpace: "nowrap" }}>{l.trim()}</div>)
+              : quebraBoa(g.titulo)}
+          </div>
         </div>
-        {g.sufixo ? <div style={{ fontSize: 56, fontWeight: 700, marginTop: 6, ...est(t, 38) }}>{g.sufixo}</div> : null}
-        <div style={{ fontSize: 56, fontWeight: 500, marginTop: 18, lineHeight: 1.1, ...est(t, 40) }}>{quebraBoa(g.titulo)}</div>
       </div>
       {g.rodape ? <Entra em={46} dist={12}><RodapeF>{g.rodape}</RodapeF></Entra> : null}
       <MoscaF />
@@ -110,12 +127,12 @@ export const GraficoComparativo: React.FC<{ g: Grafico }> = ({ g }) => {
 const P = "*3T25 vs. 3T26";
 export const GRAFICOS: Grafico[] = [
   { cena: "08", titulo: "Total NPS", de: { valor: 72, texto: "72" }, para: { valor: 77, texto: "77" }, cresc: "7%", rodape: "*Janeiro/25 a novembro/26" },
-  { cena: "09", titulo: "Ranking de reclamações BCB", de: { valor: 8, texto: "8ª", unidade: "posição" }, para: { valor: 27, texto: "27ª", unidade: "posição" }, cresc: "19", sufixo: "posições", desce: true, rodape: P },
+  { cena: "09", titulo: "Ranking de reclamações|BCB", de: { valor: 8, texto: "8ª", unidade: "posição" }, para: { valor: 27, texto: "27ª", unidade: "posição" }, cresc: "19", sufixo: "posições", desce: true, rodape: P },
   { cena: "11", titulo: "Clientes ativos", de: { valor: 6.3, texto: "6,3", unidade: "mi." }, para: { valor: 8.3, texto: "8,3", unidade: "mi." }, cresc: "29%", rodape: P },
   { cena: "13", titulo: "Carteira de crédito", de: { valor: 34.4, texto: "R$ 34,4", unidade: "bilhões" }, para: { valor: 38.8, texto: "R$ 38,8", unidade: "bilhões" }, cresc: "12%", rodape: P },
-  { cena: "17", titulo: "Funding", de: { valor: 35.3, texto: "R$ 35,3", unidade: "bi." }, para: { valor: 40.8, texto: "R$ 40,8", unidade: "bi." }, cresc: "15%", rodape: P },
+  { cena: "17", titulo: "Funding", de: { valor: 35.3, texto: "R$ 35,3", unidade: "bi.", junto: true }, para: { valor: 40.8, texto: "R$ 40,8", unidade: "bi.", junto: true }, cresc: "15%", rodape: P },
   { cena: "21", titulo: "eNPS", de: { valor: 54, texto: "54" }, para: { valor: 68, texto: "68" }, cresc: "26%" },
-  { cena: "22", titulo: "Inscritos no Programa de Estágio", de: { valor: 4437, texto: "4.437" }, para: { valor: 5540, texto: "5.540" }, cresc: "25%" },
+  { cena: "22", titulo: "Inscritos no|Programa de Estágio", de: { valor: 4437, texto: "4.437" }, para: { valor: 5540, texto: "5.540" }, cresc: "25%" },
   { cena: "23", titulo: "Treinamentos", de: { valor: 176, texto: "176" }, para: { valor: 442, texto: "442" }, cresc: "150%" },
   { cena: "25", titulo: "Pessoas reconhecidas", de: { valor: 1726, texto: "1.726" }, para: { valor: 2133, texto: "2.133" }, cresc: "23,6%" },
   { cena: "26", titulo: "Promoções", de: { valor: 377, texto: "377" }, para: { valor: 557, texto: "557" }, cresc: "47%" },

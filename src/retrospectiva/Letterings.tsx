@@ -7,6 +7,7 @@ import { Painel } from "./Hibrida";
 import { caixa, fileira, VAO } from "./Modulo";
 import { Fundo, T, W, X } from "./Storyboard";
 import { Assentado, contar, Entra, est, prog, Sobe, Surge, useT, Varre } from "./Movimento";
+import { larguraTexto, tamParaLargura, useFonteMedida } from "./Medida";
 
 /*
  * Retrospectiva 2026 · storyboard das cenas de LETTERING (07, 12, 16, 18, 24, 31, 37, 38, 39, 40).
@@ -27,16 +28,27 @@ export const QUADRO_L = 30;
 
 export const FAIXA = { topoE: 380, topoD: 330, baseE: 800, baseD: 770 };
 
+/** Corpo do complemento ao lado do número: duas linhas (quebra "|" do roteiro) somam a altura do número. */
+const COMPL = 84;
+
 export const Faixa: React.FC<{
   rotulo?: string;
+  /** rótulo como assinatura: escalado para a mesma largura do número (07 Reclame AQUI, 18 FIDC) */
+  rotuloNaLargura?: boolean;
   numero: string;
+  /** "|" marca a quebra pedida na revisão */
   complemento?: string;
   sub?: string;
   rodape?: string;
-}> = ({ rotulo, numero, complemento, sub, rodape }) => {
+}> = ({ rotulo, rotuloNaLargura, numero, complemento, sub, rodape }) => {
   const t = useT();
+  useFonteMedida();
   // cascata: a verde varre primeiro, a azul logo atrás; o texto entra quando a azul já cobriu a margem
   const n0 = rotulo ? 14 : 10;
+  const NUM = 250;
+  const larguraNum = larguraTexto(numero, NUM, 800, -0.03);
+  const tamRotulo = rotulo && rotuloNaLargura ? tamParaLargura([rotulo], larguraNum, 700) : 52;
+  const linhas = complemento ? complemento.split("|").map((l) => l.trim()) : [];
   return (
   <AbsoluteFill>
     <Fundo c={cor.cinzaClaro} />
@@ -56,15 +68,24 @@ export const Faixa: React.FC<{
         display: "flex",
         flexDirection: "column",
         justifyContent: "center",
-        gap: 6,
+        gap: rotuloNaLargura ? 0 : 6,
         fontFamily,
         color: cor.branco,
       }}
     >
-      {rotulo ? <div style={{ fontSize: 52, fontWeight: 500, lineHeight: 1.1, ...est(t, 10) }}>{rotulo}</div> : null}
-      <div style={{ display: "flex", alignItems: "baseline", gap: 32 }}>
-        <span style={{ fontSize: 250, fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1, whiteSpace: "nowrap", ...est(t, n0, 48) }}>{contar(numero, prog(t, n0, 30))}</span>
-        {complemento ? <span style={{ fontSize: 68, fontWeight: 500, lineHeight: 1.1, maxWidth: 820, ...est(t, n0 + 8) }}>{complemento}</span> : null}
+      {rotulo ? (
+        <div style={{ fontSize: tamRotulo, fontWeight: rotuloNaLargura ? 700 : 500, lineHeight: 1.05, whiteSpace: "nowrap", ...est(t, 10) }}>{rotulo}</div>
+      ) : null}
+      <div style={{ display: "flex", alignItems: "center", gap: 36 }}>
+        <span style={{ fontSize: NUM, fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1, whiteSpace: "nowrap", ...est(t, n0, 48) }}>{contar(numero, prog(t, n0, 30))}</span>
+        {linhas.length ? (
+          // centralizado na altura do número (as linhas somam a altura dos algarismos)
+          <span style={{ fontSize: COMPL, fontWeight: 500, lineHeight: 1.02, whiteSpace: "nowrap", marginTop: NUM * 0.06, ...est(t, n0 + 8) }}>
+            {linhas.map((l) => (
+              <div key={l}>{l}</div>
+            ))}
+          </span>
+        ) : null}
       </div>
       {sub ? <div style={{ fontSize: 56, fontWeight: 500, lineHeight: 1.1, ...est(t, n0 + 14) }}>{sub}</div> : null}
     </div>
@@ -74,10 +95,10 @@ export const Faixa: React.FC<{
   );
 };
 
-const L07: React.FC = () => <Faixa rotulo="Reclame AQUI" numero="90%" complemento="dos problemas resolvidos" rodape="*Novembro/25 a outubro/26" />;
-const L12: React.FC = () => <Faixa numero="77%" complemento="a mais de originação bruta" rodape="*3T25 vs. 3T26" />;
-const L18: React.FC = () => <Faixa rotulo="FIDC Agibank III" numero="R$ 2,1" complemento="bilhões" />;
-const L31: React.FC = () => <Faixa numero="10%" complemento="de market share" sub="Crédito consignado INSS" />;
+const L07: React.FC = () => <Faixa rotulo="Reclame AQUI" rotuloNaLargura numero="90%" complemento="dos problemas|resolvidos" rodape="*Novembro/25 a outubro/26" />;
+const L12: React.FC = () => <Faixa numero="77%" complemento="a mais de originação|bruta" rodape="*3T25 vs. 3T26" />;
+const L18: React.FC = () => <Faixa rotulo="FIDC Agibank III" rotuloNaLargura numero="R$ 2,1" complemento="bilhões" />;
+const L31: React.FC = () => <Faixa rotulo="Crédito consignado INSS" numero="10%" complemento="de market share" />;
 
 /* ----------------------------------------------------------------- MÓDULO */
 
@@ -86,10 +107,15 @@ const NumeroHeroi: React.FC<{ antes: string; numero: string; depois: string; lar
   const gx = (W - largura) / 2;
   const painel = caixa(gx, 330, largura, 400);
   const t = useT();
+  useFonteMedida();
+  // frase de cima na largura do box (revisão 37/38), com teto abaixo do corpo do número
+  const tamAntes = tamParaLargura([antes], largura, 400, -0.02, 150);
   return (
     <AbsoluteFill>
       <Fundo c={cor.cinzaClaro} />
-      <Entra em={0}><T x={gx} y={236} tam={64} c={cor.azul} w={largura} style={{ textAlign: "center" }}>{antes}</T></Entra>
+      <Entra em={0}>
+        <div style={{ position: "absolute", left: gx, width: largura, top: 330 - 28 - tamAntes, height: tamAntes, display: "flex", alignItems: "flex-end", justifyContent: "center", fontFamily, fontSize: tamAntes, fontWeight: 400, lineHeight: 1, letterSpacing: "-0.02em", color: cor.azul, whiteSpace: "nowrap" }}>{antes}</div>
+      </Entra>
       <Surge em={6} cx={W / 2} cy={530}>
         <Painel pts={painel} r={30} c={cor.azul} />
         <Centro pts={painel}>
@@ -194,6 +220,9 @@ const L16: React.FC = () => {
   const x0 = (W - total) / 2;
   const xs = [x0, x0 + itens[0].w + VAO, x0 + itens[0].w + VAO + itens[1].w + vaoE];
   const mods = fileira(itens.map((it, i) => ({ x: xs[i], w: it.w })), y, h);
+  useFonteMedida();
+  const FRASE = "para todos os clientes";
+  const tamFrase = tamParaLargura([FRASE], total, 400, -0.02);
   return (
     <AbsoluteFill>
       <Fundo c={cor.cinzaClaro} />
@@ -209,7 +238,10 @@ const L16: React.FC = () => {
       <Entra em={BATIDAS[2] - 4} dist={16}>
         <div style={{ position: "absolute", left: xs[1] + itens[1].w, top: y, width: vaoE, height: h, display: "flex", alignItems: "center", justifyContent: "center", fontFamily, fontSize: 68, color: cor.azul }}>e</div>
       </Entra>
-      <Entra em={BATIDAS[2] + 14}><T x={x0} y={y + h + 50} tam={64} c={cor.azul} w={total} style={{ textAlign: "center" }}>para todos os clientes</T></Entra>
+      <Entra em={BATIDAS[2] + 14}>
+        {/* frase na mesma largura da fileira de pílulas (revisão 16) */}
+        <div style={{ position: "absolute", left: x0, top: y + h + 40, width: total, textAlign: "center", fontFamily, fontSize: tamFrase, fontWeight: 400, lineHeight: 1, letterSpacing: "-0.02em", color: cor.azul, whiteSpace: "nowrap" }}>{FRASE}</div>
+      </Entra>
       <MoscaF />
     </AbsoluteFill>
   );
