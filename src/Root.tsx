@@ -20,6 +20,7 @@ import { QUADRO_F, QUADROS_F, RetrospectivaFamilias } from "./retrospectiva/Fami
 import { QUADRO_G, QUADROS_G, RetrospectivaGraficos } from "./retrospectiva/Graficos";
 import { QUADRO_L, QUADROS_L, RetrospectivaLetterings } from "./retrospectiva/Letterings";
 import { CENAS_M, INDICE_M, IndiceM, MASCARAS } from "./retrospectiva/Motion";
+import { RetSincVS02, SINC_FRAMES } from "./retrospectiva/Sinc";
 import { ABERTURA_FRAMES, ASSINATURA_FRAMES, RetAberturaAgi, RetAssinaturaAgibank } from "./retrospectiva/LogoAnimado";
 
 const fps = tokens.video.fps;
@@ -235,6 +236,15 @@ export const RemotionRoot: React.FC = () => {
           defaultProps={{ modo: "alpha" as "alpha" | number }}
         />
       ))}
+      {/* Sinc do motion com a montagem do Premiere (prévia com áudio) */}
+      <Composition
+        id="RET-2026-Sinc-VS02"
+        component={RetSincVS02}
+        durationInFrames={SINC_FRAMES}
+        fps={fps}
+        width={tokens.video.resolution.width}
+        height={tokens.video.resolution.height}
+      />
       <Composition
         id="RET-2026-M-Indice"
         component={IndiceM}

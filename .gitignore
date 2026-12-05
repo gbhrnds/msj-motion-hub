@@ -12,3 +12,7 @@ projects/*/analise/audio.wav
 .env
 app/.build/
 projects/*/render/props.json
+
+# Montagens do Premiere e máscaras: fora do git
+projects/*/montagem/*.mp4
+projects/*/montagem/*.mov
