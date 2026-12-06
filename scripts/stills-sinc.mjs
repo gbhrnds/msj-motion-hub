@@ -12,4 +12,5 @@ for (const s of segs) {
   const frame = Math.round(Number(s) * 24000 / 1001);
   await renderStill({ ...opts, composition, frame, scale: 0.25, output: path.join(saida, `${String(s).padStart(7, "0")}.png`) });
 }
+fs.rmSync(serveUrl, { recursive: true, force: true }); // o bundle copia o repositório inteiro (publicDir)
 console.log("ok");
