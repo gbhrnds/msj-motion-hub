@@ -1,5 +1,7 @@
 import React from "react";
-import { AbsoluteFill, Img, interpolateColors, staticFile } from "remotion";
+import { AbsoluteFill, Easing, Img, interpolateColors, staticFile } from "remotion";
+import shapesData from "../shapesData.json";
+import CACOS from "./mapaCacos.json";
 import { quebraBoa } from "../brand/quebraDeLinha";
 import { fontFamily } from "../fonts";
 import { Icone } from "../brand/Icone";
@@ -46,36 +48,58 @@ export const Ilustra05: React.FC = () => {
   );
 };
 
-/** Mapa-múndi (vecteezy, rasterizado em máscara); países acendem em verde, recortados pela própria terra. */
-const MUNDO = { src: "projects/retrospectiva-2026/midia/ilustracoes/mapa-mundi-mascara.png", x: 540, y: 490, w: 840, h: 543 };
-const PAISES: [number, number][] = [
-  [550, 860], [360, 580], [830, 600], [980, 960], [1230, 700], [1360, 560], [1500, 960], [500, 1010],
-]; // coordenadas no PNG 1800×1164 (Brasil, EUA, Espanha, África do Sul, Índia, China, Austrália, Argentina)
-const Terra: React.FC<{ c: string; clip?: string }> = ({ c, clip }) => {
-  const url = `url(${staticFile(MUNDO.src)})`;
-  return (
-    <div
-      style={{
-        position: "absolute", left: MUNDO.x, top: MUNDO.y, width: MUNDO.w, height: MUNDO.h, backgroundColor: c,
-        maskImage: url, WebkitMaskImage: url, maskSize: "100% 100%", WebkitMaskSize: "100% 100%", clipPath: clip,
-      }}
-    />
-  );
-};
+/**
+ * Revisão 3 · cena 28: o mapa é preenchido por cacos (formas oficiais pequenas, giradas). Eles acendem a partir do
+ * Brasil, nascem em azul médio e viram azul Agibank, até o mundo todo ficar azul (referência: mapa do "Welcome to Nu").
+ * Células amostradas da máscara do mapa-múndi em mapaCacos.json (gerado uma vez a partir do PNG).
+ */
+const MAPA = { x: 390, y: 430, w: 1140 };
+const KM = MAPA.w / 1800;
+const BRASIL: [number, number] = [550, 860];
+export const FOCO_BRASIL: [number, number] = [MAPA.x + BRASIL[0] * KM, MAPA.y + BRASIL[1] * KM];
+const CACO = 18;
 export const Ilustra28: React.FC = () => {
   const t = useT();
-  const k = MUNDO.w / 1800;
   return (
-    <>
-      <Surge em={18} cx={MUNDO.x + MUNDO.w / 2} cy={MUNDO.y + MUNDO.h / 2}>
-        {/* revisão 28: começa azul médio e vai virando azul Agibank enquanto os países acendem */}
-        <Terra c={interpolateColors(prog(t, 30, 40, EM_TELA), [0, 1], [cor.azulMedio, cor.azul])} />
-      </Surge>
-      {PAISES.map(([u, v], i) => {
-        const r = 46 * prog(t, 34 + Math.round(6 * Math.sqrt(i) * 2), 14);
-        return <Terra key={i} c={cor.verde} clip={`circle(${r}px at ${u * k}px ${v * k}px)`} />;
+    <svg width={1920} height={1400} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+      {CACOS.celulas.map(([u, v, f, r], i) => {
+        const d = Math.hypot(u - BRASIL[0], (v - BRASIL[1]) * 1.15);
+        const em = 20 + (d / 1500) * 50 + ((i * 7) % 5);
+        const nasce = prog(t, em, 9);
+        if (nasce <= 0) return null;
+        const acende = prog(t, em + 14, 12, EM_TELA);
+        const forma = shapesData[CACOS.formas[f] as keyof typeof shapesData];
+        const e = (CACO / Math.max(forma.w, forma.h)) * (0.4 + 0.6 * nasce);
+        return (
+          <path
+            key={i}
+            d={forma.d}
+            fill={interpolateColors(acende, [0, 1], [cor.azulMedio, cor.azul])}
+            transform={`translate(${MAPA.x + u * KM} ${MAPA.y + v * KM}) rotate(${r}) scale(${e}) translate(${-forma.w / 2} ${-forma.h / 2})`}
+          />
+        );
       })}
-    </>
+    </svg>
+  );
+};
+
+/**
+ * Câmera das transições cheias (revisão 3): começa fechada num detalhe (`foco`, em `de` vezes) e abre até o
+ * conjunto; depois segue num avanço lento para a tela nunca ficar parada. Coordenadas da ilustração.
+ */
+export const Camera: React.FC<{ foco: [number, number]; de: number; em?: number; dur?: number; centro?: [number, number]; children: React.ReactNode }> = ({
+  foco, de, em = 6, dur = 90, centro = [960, 670], children,
+}) => {
+  const t = useT();
+  const p = prog(t, em, dur, Easing.bezier(0.45, 0, 0.15, 1));
+  const deriva = 1 + 0.035 * prog(t, em + dur * 0.6, 120, Easing.linear);
+  const s = (de + (1 - de) * p) * deriva;
+  const fx = foco[0] + (centro[0] - foco[0]) * p;
+  const fy = foco[1] + (centro[1] - foco[1]) * p;
+  return (
+    <AbsoluteFill style={{ transformOrigin: "0 0", transform: `translate(${centro[0] - fx * s}px, ${centro[1] - fy * s}px) scale(${s})` }}>
+      {children}
+    </AbsoluteFill>
   );
 };
 

@@ -7,7 +7,7 @@ import { Cabecalho, Ilustra19, LogoVeiculo, MATERIAS, Materia, MoscaF, Wordmark 
 import { GRAFICOS, Grafico } from "./Graficos";
 import { GRAZI, MARINA, Painel, ret } from "./Hibrida";
 import { fileira, VAO } from "./Modulo";
-import { Ilustra05, Ilustra28, Ilustra35, RECORTE_02 } from "./Motion";
+import { Camera, FOCO_BRASIL, Ilustra05, Ilustra28, Ilustra35, RECORTE_02 } from "./Motion";
 import { contar, Desliza, Entra, est, prog, Surge, useT } from "./Movimento";
 import { AReceber, Fundo, SETA_CIMA, SETA_DIR, W, X } from "./Storyboard";
 
@@ -260,7 +260,7 @@ const R34: React.FC = () => {
 
 /** As três faixas (azul, verde, branca) sobem em cascata e cobrem a tela inteira; a ilustração fica no branco
  *  e a mosca negativa fica no azul do topo. */
-export const TransicaoCheia: React.FC<{ children?: React.ReactNode; sobe?: number }> = ({ children, sobe = 130 }) => (
+export const TransicaoCheia: React.FC<{ children?: React.ReactNode; sobe?: number; recorta?: boolean }> = ({ children, sobe = 130, recorta }) => (
   <AbsoluteFill>
     {/* sem fade: só deslocamento, como as faixas das vinhetas */}
     <Desliza em={0} dy={1080} dur={18}>
@@ -273,13 +273,19 @@ export const TransicaoCheia: React.FC<{ children?: React.ReactNode; sobe?: numbe
       <Painel pts={[[0, 260], [W, 214], [W, 1080], [0, 1080]]} r={0} c={cor.branco} />
     </Desliza>
     {/* as ilustrações foram desenhadas para a área branca da transição antiga; sobem para o centro da nova */}
-    <AbsoluteFill style={{ translate: `0 ${-sobe}px` }}>{children}</AbsoluteFill>
+    <AbsoluteFill style={{ translate: `0 ${-sobe}px`, clipPath: recorta ? `polygon(0 ${260 + sobe}px, ${W}px ${214 + sobe}px, ${W}px ${1080 + sobe}px, 0 ${1080 + sobe}px)` : undefined }}>
+      {children}
+    </AbsoluteFill>
     <MoscaF neg />
   </AbsoluteFill>
 );
-export const R05: React.FC = () => <TransicaoCheia><Ilustra05 /></TransicaoCheia>;
-export const R19: React.FC = () => <TransicaoCheia><Ilustra19 /></TransicaoCheia>;
-export const R28: React.FC = () => <TransicaoCheia><Ilustra28 /></TransicaoCheia>;
+/* revisão 3: câmera nas transições — começa fechada num detalhe e abre até o conjunto */
+// 05: fechada na primeira loja, abre enquanto a fileira se forma e as lojas se juntam
+export const R05: React.FC = () => <TransicaoCheia recorta><Camera foco={[520, 760]} de={2.2} em={10} dur={50}><Ilustra05 /></Camera></TransicaoCheia>;
+// 19: fechada no miolo do mapa, onde os primeiros bonecos acendem, e abre até o Brasil inteiro
+export const R19: React.FC = () => <TransicaoCheia recorta><Camera foco={[970, 700]} de={2.6} em={14} dur={64}><Ilustra19 /></Camera></TransicaoCheia>;
+// 28: fechada no Brasil, abre até o mundo enquanto os cacos acendem
+export const R28: React.FC = () => <TransicaoCheia recorta><Camera foco={FOCO_BRASIL} de={3.4} em={22} dur={84} centro={[960, 798]}><Ilustra28 /></Camera></TransicaoCheia>;
 const R35: React.FC = () => <TransicaoCheia><Ilustra35 /></TransicaoCheia>;
 
 /* ------------------------------------------------------------------ lista */
