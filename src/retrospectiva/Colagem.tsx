@@ -73,7 +73,7 @@ export const Colagem: React.FC<{ janelas: Janela[]; dur: number; saiEm?: number;
   return (
     <AbsoluteFill style={{ backgroundColor: semFundo ? undefined : cor.cinzaClaro, overflow: "hidden" }}>
       {[...ordem]
-        .sort((a, b) => a.j.z - b.j.z)
+        .sort((a, b) => a.j.z + (a.j.tipo === "noticia" ? 0.01 : 0) - (b.j.z + (b.j.tipo === "noticia" ? 0.01 : 0))) // manchete sempre acima dos vídeos do mesmo plano
         .map(({ j, i, em }) => {
           if (t < em) return null;
           const { x, y } = pos(j, t);
@@ -134,19 +134,19 @@ export const NOTICIAS_14 = {
 
 export const JANELAS_14: Janela[] = [
   // fundo (z 0.75, fora de foco)
-  reel("Instagram_1.mp4", -150, 380, 380, 0.75, 6),
-  filme("AGIBANK_Muda_30s_16X9_LETTERINGS_v06_1.mp4", 980, 170, 760, 0.75, 8),
-  reel("snapgram.io_386667393173_1.mp4", 2050, 330, 380, 0.75, 10),
-  // meio (z 1, em foco)
-  filme("AGIBANK_HERO_30s_16x9_ON_YT_1.mp4", 470, 300, 760, 1, 5),
-  reel("snapgram.io_k1c0qxamwlm0_1.mp4", 1530, 430, 380, 1, 12),
-  noticia(NOTICIAS_14.meio.veiculo, NOTICIAS_14.meio.manchete, 520, 790, 1, 640),
-  noticia(NOTICIAS_14.ge.veiculo, NOTICIAS_14.ge.manchete, 1240, 760, 1, 640),
-  noticia(NOTICIAS_14.maquina.veiculo, NOTICIAS_14.maquina.manchete, 1900, 820, 1, 640),
-  noticia(NOTICIAS_14.maranhense.veiculo, NOTICIAS_14.maranhense.manchete, 2230, 300, 1, 640),
+  reel("snapgram.io_386667393173_1.mp4", 640, 190, 380, 0.75, 10),
+  // meio (z 1, em foco): manchetes intercaladas com os vídeos, alternando alto e baixo
+  filme("AGIBANK_HERO_30s_16x9_ON_YT_1.mp4", -60, 300, 760, 1, 5),
+  noticia(NOTICIAS_14.meio.veiculo, NOTICIAS_14.meio.manchete, 430, 770, 1, 640),
+  reel("snapgram.io_k1c0qxamwlm0_1.mp4", 880, 470, 380, 1, 12),
+  noticia(NOTICIAS_14.ge.veiculo, NOTICIAS_14.ge.manchete, 1330, 250, 1, 640),
+  filme("AGIBANK_Muda_30s_16X9_LETTERINGS_v06_1.mp4", 1420, 800, 760, 1, 8),
+  noticia(NOTICIAS_14.maquina.veiculo, NOTICIAS_14.maquina.manchete, 1840, 540, 1, 640),
+  reel("Instagram_1.mp4", 2250, 830, 380, 1, 6),
+  noticia(NOTICIAS_14.maranhense.veiculo, NOTICIAS_14.maranhense.manchete, 2200, 230, 1, 640),
   // frente (z 1.3, fora de foco)
-  filme("AGIBANK_SJHERO_v4_1.mp4", -250, 900, 600, 1.3, 6),
-  reel("snapgram.io_ka9sj3g6yzcc_1.mp4", 2550, 760, 320, 1.3, 8),
+  filme("AGIBANK_SJHERO_v4_1.mp4", -380, 960, 600, 1.3, 6),
+  reel("snapgram.io_ka9sj3g6yzcc_1.mp4", 2600, 560, 320, 1.3, 8),
 ];
 
 /* ------------------------------------------------------------ cena 27 */
