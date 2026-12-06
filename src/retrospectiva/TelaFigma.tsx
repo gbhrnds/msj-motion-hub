@@ -118,7 +118,7 @@ const tw = (t: number, a: number, d: number, e = pousa) =>
   interpolate(t, [a, a + d], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: e });
 const mix = (a: number, b: number, p: number) => a + (b - a) * p;
 
-type Papel = "fundo" | "mosca" | "faixa" | "texto" | "modulo" | "titulo" | "coluna" | "oculto";
+type Papel = "fundo" | "mosca" | "faixa" | "texto" | "modulo" | "titulo" | "coluna" | "oculto" | "traco" | "revelaX";
 type Plano = {
   papel: Papel;
   em: number;
@@ -130,6 +130,10 @@ type Plano = {
   dx?: (t: number) => number;
   /** ordem de saída (item a item, de cima para baixo) */
   saiK?: number;
+  /** traço que se desenha: duração em quadros */
+  desenha?: number;
+  /** pulso de destaque (quadro) depois de assentar */
+  pulso?: number;
 };
 
 const papelDe = (e: ElementoFigma, i: number): Papel => {
@@ -185,12 +189,13 @@ export const planoDe = (l: LayoutFigma, inicio = 0, colunas = false): Plano[] =>
   return planos;
 };
 
-type Familia = "faixa" | "num" | "col" | "leitura" | "pilulas" | "noticias" | "marca";
+type Familia = "faixa" | "num" | "col" | "leitura" | "pilulas" | "noticias" | "marca" | "grafico" | "ratings";
 const FAMILIA: Record<string, Familia> = {
   "07": "faixa", "12": "faixa", "18": "faixa", "31": "faixa",
   "11": "num", "21": "num", "23": "num", "26": "num",
   "08": "col", "17": "col", "22": "col", "25": "col",
-  "24": "leitura", "32": "leitura", "37": "leitura", "38": "leitura",
+  "15": "grafico", "32": "ratings",
+  "24": "leitura", "37": "leitura", "38": "leitura",
   "39": "marca", "40": "marca",
   "16": "pilulas",
   "34": "noticias", "46": "noticias", "47": "noticias",
@@ -347,6 +352,55 @@ export const coreografia = (id: string, l: LayoutFigma, inicio: number): Plano[]
     conteudo.filter((i) => !P[i].dx).forEach((i, k) => (P[i].em = fim + 3 * k));
   }
 
+  if (fam === "grafico") {
+    // Agi+: título → eixo → 250K+ e 2T26 → a curva desenha → 700K+ e 3T26 quando a curva chega → caixa ~3x
+    const T = (s0: string) => conteudo.find((i) => txt(i).replace(/\u00a0/g, " ").startsWith(s0));
+    const S = (f: (c: number[]) => boolean) => idx.find((i) => i > 0 && E[i].tipo === "svg" && P[i].papel !== "mosca" && f(E[i].caixa));
+    const set = (i: number | undefined, em: number, extra: Partial<Plano> = {}) => {
+      if (i !== undefined) P[i] = { ...P[i], em, dentroDe: undefined, ...extra };
+    };
+    const a = inicio + 2;
+    set(T("Assinantes"), a);
+    set(S((c) => c[0] > 480 && c[0] < 540 && c[1] < 220), a + 5); // logo agi+
+    set(T("(em"), a + 9);
+    set(S((c) => c[2] > 1400 && c[3] > 500), a + 14, { papel: "traco", desenha: 16 }); // eixo
+    set(T("250K"), a + 22, { conta: true });
+    set(T("Call de Resultados 2T26"), a + 26);
+    set(T("5 de"), a + 29);
+    const curva = a + 30;
+    set(S((c) => c[2] > 1200 && c[3] > 400 && c[3] < 500), curva, { papel: "traco", desenha: 42 });
+    set(S((c) => c[2] < 40 && c[3] < 40), curva + 40); // ponta da seta
+    set(T("700K"), curva + 34, { conta: true });
+    set(T("Call de Resultados 3T26"), curva + 40);
+    set(T("11 de"), curva + 43);
+    set(S((c) => c[2] === 380 || (c[2] > 370 && c[2] < 390)), curva + 50); // caixa verde
+    set(T("~3x"), curva + 54);
+    set(T("Em apenas"), curva + 58);
+  }
+
+  if (fam === "ratings") {
+    // Ratings → AA- → seta → AA (o destaque cresce e pulsa) → agências uma a uma
+    let f = inicio + 2;
+    const ordem = [...conteudo].sort((a, b) => (mesmaLinha(E[a], E[b]) ? E[a].caixa[0] - E[b].caixa[0] : E[a].caixa[1] - E[b].caixa[1]));
+    const titulo = ordem.find((i) => txt(i) === "Ratings");
+    const aaMenos = ordem.find((i) => txt(i) === "AA-");
+    const seta = conteudo.find((i) => E[i].tipo === "svg" && E[i].caixa[2] === 100);
+    const modAA = conteudo.find((i) => E[i].tipo === "svg" && E[i].caixa[2] === 520);
+    const aa = ordem.find((i) => txt(i) === "AA");
+    if (titulo !== undefined) P[titulo].em = f;
+    if (aaMenos !== undefined) P[aaMenos].em = f += 8;
+    if (seta !== undefined) P[seta] = { ...P[seta], papel: "revelaX", em: (f += 12) };
+    if (modAA !== undefined) P[modAA] = { ...P[modAA], em: (f += 8), pulso: f + 22 };
+    if (aa !== undefined) P[aa].em = f + 4;
+    f += 30;
+    const pilulas = conteudo.filter((i) => E[i].caixa[1] >= 740).sort((a, b) => E[a].caixa[0] - E[b].caixa[0]);
+    const caixas = pilulas.filter((i) => E[i].tipo === "svg");
+    caixas.forEach((c, k) => {
+      P[c].em = f + k * 6;
+      pilulas.filter((i) => E[i].tipo === "texto" && dentroCaixa(l, i, c)).forEach((i) => (P[i].em = f + k * 6 + 3));
+    });
+  }
+
   idx
     .filter((i) => P[i].papel !== "fundo" && P[i].papel !== "mosca" && P[i].papel !== "oculto")
     .sort((a, b) => E[a].caixa[1] - E[b].caixa[1])
@@ -375,11 +429,13 @@ const estado = (t: number, l: LayoutFigma, planos: Plano[], i: number, saiEm?: n
   const dx = p.dx ? p.dx(t) : 0;
   if (p.papel === "faixa") dy = dyFaixa(t, p, e);
   if (p.papel === "coluna") dy = (1 - tw(t, p.em, 20)) * (p.sobe ?? 0);
-  if (p.papel === "modulo") {
-    const k = tw(t, p.em, 16, mola);
-    escala = 0.9 + 0.1 * k;
-    opac = tw(t, p.em, 5, Easing.linear);
-    dy = (1 - tw(t, p.em, 16)) * 24;
+  if (p.papel === "modulo" || p.papel === "traco" || p.papel === "revelaX") {
+    const k = p.papel === "modulo" ? tw(t, p.em, 16, mola) : 1;
+    escala = (p.papel === "modulo" ? 0.9 + 0.1 * k : 1) * (p.pulso !== undefined ? 1 + 0.06 * Math.sin(Math.PI * tw(t, p.pulso, 12, Easing.inOut(Easing.sin))) : 1);
+    if (p.papel === "modulo") {
+      opac = tw(t, p.em, 5, Easing.linear);
+      dy = (1 - tw(t, p.em, 16)) * 24;
+    }
   }
   if ((p.papel === "texto" || p.papel === "titulo") && e.tipo === "texto") reveal = (1 - tw(t, p.em, 16)) * e.caixa[3] * 1.25;
   if (p.dentroDe !== undefined) {
@@ -580,6 +636,27 @@ export const TelaFigmaAnimada: React.FC<{
                     {e.tipo === "svg" ? <g fill="none" dangerouslySetInnerHTML={{ __html: e.markup }} /> : <Texto e={e} s={s} />}
                   </g>
                 </g>
+              </g>
+            );
+          }
+
+          if (e.tipo === "svg" && (p.papel === "traco" || p.papel === "revelaX")) {
+            if (t < p.em) return null;
+            const k = tw(t, p.em, p.desenha ?? 14, p.papel === "traco" ? Easing.bezier(0.45, 0, 0.25, 1) : pousa);
+            const idR = `rv-${id}-${i}`;
+            // traço: o próprio path se desenha (pathLength normalizado); revelaX: a forma abre da esquerda para a direita
+            const markup =
+              p.papel === "traco" ? e.markup.replace(/<path /g, `<path pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${(1 - k).toFixed(4)}" `) : e.markup;
+            return (
+              <g key={i} transform={`translate(0 ${agora.dy})`}>
+                {p.papel === "revelaX" ? (
+                  <defs>
+                    <clipPath id={idR}>
+                      <rect x={x - 10} y={y - 10} width={(w + 20) * k} height={h + 20} />
+                    </clipPath>
+                  </defs>
+                ) : null}
+                <g fill="none" clipPath={p.papel === "revelaX" ? `url(#${idR})` : undefined} dangerouslySetInnerHTML={{ __html: markup }} />
               </g>
             );
           }
