@@ -83,3 +83,20 @@ sobre o fim da fala anterior e a de saída (~1,2 s) sobre o começo da fala segu
 - Cena 14: vídeos das campanhas recebidos (3 filmes 16:9 + 4 reels 9:16, em `midia/campanhas/`, fora do git).
   Manchetes dos 4 links: os sites não abrem daqui — aguardando o texto do time.
 - Cena 27: 11 fotos das feiras em `midia/feiras/` (fora do git) + manchete já aprovada.
+
+## Status da rodada 3 (2026-12-06)
+
+| # | Pedido | Status |
+|---|---|---|
+| 1 | Pingo do agi/Agibank com continuidade; agi e depois bank | Feito (abertura e assinatura) |
+| 2 | Janela retângulo → quadrado | Feito (quadrado 640×640, vídeo recortado) |
+| 3 | Câmera em 05, 19, 28; mapa de cacos azul médio → azul Agibank | Feito (câmera fecha no detalhe e abre; 28 com 699 cacos acendendo a partir do Brasil) |
+| 4 | Reclame AQUI na ordem de leitura | Feito |
+| 5 | Gráfico Agi+ totalmente animado | Feito |
+| 6 | Troca de telas item a item | Feito |
+| 7 | Cena 14: colagem campanhas + notícias | Feito (composição RET-2026-Colagem-14); entra no filme com a montagem nova |
+| 8 | Cena 27: colagem feiras + FACAMP | Feito (RET-2026-Colagem-27); entra no filme com a montagem nova |
+| 9 | Ratings com vida até o AA | Feito |
+| 10 | Ordem de leitura em tudo; AgiFlow/AgêncIA letra a letra | Feito |
+| — | Cena 46 com 3 manchetes intercaladas | Feito |
+| — | Tempos ideais por cena | Entregue (tabela acima); a montagem nova está sendo ajustada no Premiere |
