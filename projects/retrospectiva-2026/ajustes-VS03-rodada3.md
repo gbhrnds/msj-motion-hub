@@ -69,8 +69,17 @@ textos, ~0,5 s por número de destaque) + ~1 s parada. Arredondado para cima (me
 | 38 | Dados 100%… | 4,9 s | 6,0 s |
 | 39 | AgiFlow 90 → 15 dias | 4,9 s | 7,5 s |
 | 40 | AgêncIA, 22 agentes | 5,1 s | 6,0 s |
-| 46 | frase + 5 manchetes | 6,8 s | 15,5 s (ou 9,0 s abrindo só 2 manchetes) |
+| 46 | frase + 5 veículos, 3 manchetes abertas intercaladas (1ª, 3ª, 5ª) | 6,8 s | 11,0 s |
 | 47 | frase + 3 manchetes | 6,55 s | 11,0 s |
 
 Somando, o filme cresce ~1 min 37 s (4:39 → ~6:15). A janela de entrada (~1,7 s: encolhe, segura, sobe) acontece
 sobre o fim da fala anterior e a de saída (~1,2 s) sobre o começo da fala seguinte: não precisam de preto a mais.
+
+## Decisões do time (2026-12-06)
+
+- Colagem 14 e 27: **com** desfoque leve de profundidade nos cards das bordas (exceção registrada em
+  `brand/boas-praticas-visuais.md` §6).
+- Cena 46: abrir **3 manchetes intercaladas** (1ª, 3ª e 5ª); a 2ª e a 4ª ficam só com o logo → 11 s.
+- Cena 14: vídeos das campanhas recebidos (3 filmes 16:9 + 4 reels 9:16, em `midia/campanhas/`, fora do git).
+  Manchetes dos 4 links: os sites não abrem daqui — aguardando o texto do time.
+- Cena 27: 11 fotos das feiras em `midia/feiras/` (fora do git) + manchete já aprovada.

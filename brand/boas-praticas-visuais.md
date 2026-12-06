@@ -108,3 +108,5 @@ que está escrito) e do que a vinheta de Outubro/2026 faz. Complementa o
 | 2026-11-14 | Azul + amarelo **sem verde**, com amarelo predominante entre os grafismos (Brandbook p.47 pede amarelo em menor proporção e com verde) — precedente na vinheta de Outubro | Tela Destaques do Ciclo |
 | 2026-11-19 | Cacos amarelos sobre cinza claro (texto e logo da cena em azul Agibank) | Minuto Jeito Agi · Cena 03 |
 | 2026-11-19 | Logo Agibank centralizado, tamanho pequeno/moderado (regra geral: canto inferior direito) | Minuto Jeito Agi · Encerramento |
+| 2026-12-06 | Desfoque leve de profundidade nos cards das bordas de uma colagem (não é transição; referência "Welcome to Nu") | Retrospectiva 2026 · cenas 14 e 27 |
+| 2026-12-06 | Logo montado em sequência (agi, depois bank; pingo quicando no lugar) na abertura e na assinatura; estado final sempre íntegro | Retrospectiva 2026 · abertura e assinatura |
