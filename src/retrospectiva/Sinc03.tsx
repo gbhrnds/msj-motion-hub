@@ -7,6 +7,7 @@ import { ret } from "./Hibrida";
 import { LogoLetras } from "./LogoLetras";
 import { CENAS_M } from "./Motion";
 import { R05, R19, R28 } from "./Revisao";
+import { Colagem, JANELAS_14, JANELAS_27 } from "./Colagem";
 import { TelaFigmaAnimada } from "./TelaFigma";
 import { LAYOUTS_FIGMA } from "./figma";
 
@@ -22,7 +23,7 @@ import { LAYOUTS_FIGMA } from "./figma";
  * fora dos blocos a camada é transparente.
  */
 
-export const MONTAGEM3 = { src: "projects/retrospectiva-2026/montagem/MONTAGEM_VS03.mp4", frames: 6695 };
+export const MONTAGEM3 = { src: "projects/retrospectiva-2026/montagem/MONTAGEM_VS03_RETROSPECTIVA_2026.mp4", frames: 8519 };
 const FPS = 24000 / 1001;
 const q = (s: number) => Math.round(s * FPS);
 
@@ -38,91 +39,25 @@ const mix = (a: number, b: number, p: number) => a + (b - a) * p;
 export type Tela = { id: string; de: number; ate: number; fala: string };
 export type Bloco = { nome: string; entrada: "janela" | "cheia"; saida: "janela" | "corte"; telas: Tela[]; ate: number };
 
+/** Tempos da MONTAGEM_VS03_RETROSPECTIVA_2026 (Premiere, 2026-12-06): início/fim de cada lettering, já com os tempos de leitura. */
 export const BLOCOS: Bloco[] = [
-  { nome: "Transição lojas", entrada: "cheia", saida: "janela", ate: 51.63, telas: [{ id: "05", de: 46.84, ate: 51.63, fala: "(só trilha)" }] },
-  {
-    nome: "Cafezinho",
-    entrada: "janela",
-    saida: "janela",
-    ate: 66.73,
-    telas: [
-      { id: "07", de: 58.0, ate: 62.35, fala: "Está no cafezinho, está no bolo" },
-      { id: "08", de: 62.35, ate: 66.73, fala: "e está nas pessoas que conhecem o nosso cliente pelo nome. (+ trilha)" },
-    ],
-  },
-  {
-    nome: "Resultados",
-    entrada: "janela",
-    saida: "janela",
-    ate: 109.9,
-    telas: [
-      { id: "11", de: 76.79, ate: 81.82, fala: "(trilha, depois de “alcançando resultados e marcos históricos”)" },
-      { id: "12", de: 81.82, ate: 85.16, fala: "Chegando a milhares de casas em todo o país." },
-      { id: "15", de: 85.16, ate: 88.4, fala: "Fortalecendo a nossa forma de agilizar," },
-      { id: "16", de: 88.4, ate: 91.2, fala: "acolher e atender cada um." },
-      { id: "17", de: 91.2, ate: 95.0, fala: "Afinal, o cliente é o nosso principal ativo." },
-      { id: "18", de: 95.0, ate: 100.8, fala: "E o resultado de tudo isso justifica novos investimentos para crescermos juntos." },
-      { id: "13", de: 100.8, ate: 105.3, fala: "(trilha)" },
-      { id: "19", de: 105.3, ate: 109.9, fala: "(trilha)" },
-    ],
-  },
-  {
-    nome: "Pessoas",
-    entrada: "janela",
-    saida: "janela",
-    ate: 136.55,
-    telas: [
-      { id: "21", de: 118.2, ate: 121.4, fala: "Pessoas que sabem a importância da nossa luta" },
-      { id: "22", de: 121.4, ate: 124.4, fala: "e que se permitem superar desafios" },
-      { id: "23", de: 124.4, ate: 127.3, fala: "para crescer na jornada ao lado dos nossos clientes." },
-      { id: "24", de: 127.3, ate: 130.9, fala: "Sempre alinhando os seus objetivos aos da empresa." },
-      { id: "25", de: 130.9, ate: 133.7, fala: "Porque aqui a fórmula é simples." },
-      { id: "26", de: 133.7, ate: 136.55, fala: "Você cresce, o Agibank cresce com você." },
-    ],
-  },
-  { nome: "Mapa-múndi", entrada: "cheia", saida: "janela", ate: 146.94, telas: [{ id: "28", de: 142.4, ate: 146.94, fala: "(só trilha)" }] },
-  {
-    nome: "Números do negócio",
-    entrada: "janela",
-    saida: "janela",
-    ate: 173.34,
-    telas: [
-      { id: "30", de: 152.86, ate: 159.69, fala: "(trilha, depois de “responsabilidade com os nossos resultados”)" },
-      { id: "31", de: 159.69, ate: 166.52, fala: "(trilha)" },
-      { id: "32", de: 166.52, ate: 173.34, fala: "(trilha)" },
-    ],
-  },
-  { nome: "Recortes", entrada: "janela", saida: "corte", ate: 183.25, telas: [{ id: "34", de: 178.4, ate: 183.25, fala: "que se conquista, evolui e fica marcado ao redor do mundo." }] },
-  {
-    nome: "IA",
-    entrada: "janela",
-    saida: "janela",
-    ate: 209.46,
-    telas: [
-      { id: "37", de: 194.7, ate: 199.62, fala: "de agilizar as jornadas," },
-      { id: "38", de: 199.62, ate: 204.54, fala: "de melhorar experiências" },
-      { id: "39", de: 204.54, ate: 209.46, fala: "e de ganhar tempo para o que realmente importa. (+ trilha)" },
-    ],
-  },
-  { nome: "AgêncIA", entrada: "janela", saida: "janela", ate: 219.97, telas: [{ id: "40", de: 214.84, ate: 219.97, fala: "(trilha)" }] },
-  {
-    nome: "Mídia",
-    entrada: "janela",
-    saida: "janela",
-    ate: 245.75,
-    telas: [
-      { id: "46", de: 232.36, ate: 239.2, fala: "pelos principais investidores do mundo. (+ trilha)" },
-      { id: "47", de: 239.2, ate: 245.75, fala: "Além da comprovação da solidez da nossa governança. Tudo isso confirmou que estamos no caminho certo." },
-    ],
-  },
+  { nome: "Transição lojas", entrada: "cheia", saida: "janela", ate: 53.679, telas: [{ id: "05", de: 47.172, ate: 53.679, fala: "" }] },
+  { nome: "Cafezinho", entrada: "janela", saida: "janela", ate: 72.864, telas: [{ id: "07", de: 59.851, ate: 65.857, fala: "" }, { id: "08", de: 65.857, ate: 72.864, fala: "" }] },
+  { nome: "Resultados", entrada: "janela", saida: "janela", ate: 98.974, telas: [{ id: "11", de: 79.454, ate: 86.461, fala: "" }, { id: "12", de: 86.461, ate: 91.967, fala: "" }, { id: "13", de: 91.967, ate: 98.974, fala: "" }] },
+  { nome: "Campanhas e cliente", entrada: "janela", saida: "janela", ate: 148.398, telas: [{ id: "14", de: 101.893, ate: 109.901, fala: "" }, { id: "15", de: 109.901, ate: 118.91, fala: "" }, { id: "16", de: 118.91, ate: 128.253, fala: "" }, { id: "17", de: 128.253, ate: 135.26, fala: "" }, { id: "18", de: 135.26, ate: 140.766, fala: "" }, { id: "19", de: 140.766, ate: 148.398, fala: "" }] },
+  { nome: "Pessoas", entrada: "janela", saida: "janela", ate: 210.585, telas: [{ id: "21", de: 156.531, ate: 163.038, fala: "" }, { id: "22", de: 163.038, ate: 171.046, fala: "" }, { id: "23", de: 171.046, ate: 177.552, fala: "" }, { id: "24", de: 177.552, ate: 182.557, fala: "" }, { id: "25", de: 182.557, ate: 190.065, fala: "" }, { id: "26", de: 190.065, ate: 196.571, fala: "" }, { id: "27", de: 196.571, ate: 204.579, fala: "" }, { id: "28", de: 204.579, ate: 210.585, fala: "" }] },
+  { nome: "Números do negócio", entrada: "janela", saida: "janela", ate: 236.987, telas: [{ id: "30", de: 216.508, ate: 223.515, fala: "" }, { id: "31", de: 223.515, ate: 229.02, fala: "" }, { id: "32", de: 229.02, ate: 236.987, fala: "" }] },
+  { nome: "Recortes", entrada: "janela", saida: "corte", ate: 252.461, telas: [{ id: "34", de: 242.451, ate: 252.461, fala: "" }] },
+  { nome: "IA", entrada: "janela", saida: "janela", ate: 290.707, telas: [{ id: "37", de: 264.681, ate: 271.188, fala: "" }, { id: "38", de: 271.188, ate: 277.194, fala: "" }, { id: "39", de: 277.194, ate: 284.701, fala: "" }, { id: "40", de: 284.701, ate: 290.707, fala: "" }] },
+  { nome: "Mídia", entrada: "janela", saida: "janela", ate: 335.669, telas: [{ id: "46", de: 313.647, ate: 324.658, fala: "" }, { id: "47", de: 324.658, ate: 335.669, fala: "" }] },
 ];
 
 export const GCS_VS03 = [
-  { quem: "marina" as const, de: 19.56, ate: 24.0 },
-  { quem: "grazi" as const, de: 27.94, ate: 32.0 },
+  { quem: "marina" as const, de: 19.519, ate: 24.0 },
+  { quem: "grazi" as const, de: 28.07, ate: 32.6 },
 ];
 const ABERTURA_FIM = 3.71;
-const ASSINATURA_DE = 269.14;
+const ASSINATURA_DE = 344.882; // 269,14 s da VS03 antiga + 1816 quadros abertos no Premiere
 
 /* --------------------------------------------------------------- componentes */
 
@@ -130,9 +65,13 @@ const CHEIAS: Record<string, React.FC> = { "05": R05, "19": R19, "28": R28 };
 const ehCheia = (id: string) => id in CHEIAS;
 
 const ehFigma = (id: string) => Boolean(LAYOUTS_FIGMA[id]);
+/** Colagens (14, 27): transparentes e com saída item a item, como os letterings do Figma. */
+const COLAGENS: Record<string, Parameters<typeof Colagem>[0]["janelas"]> = { "14": JANELAS_14, "27": JANELAS_27 };
+const saiPorItens = (id: string) => ehFigma(id) || id in COLAGENS;
 
 const ConteudoTela: React.FC<{ id: string; dur: number; saiEm?: number }> = ({ id, dur, saiEm }) => {
   if (ehFigma(id)) return <TelaFigmaAnimada id={id} inicio={4} dur={dur} saiEm={saiEm} semFundo />;
+  if (COLAGENS[id]) return <Colagem janelas={COLAGENS[id]} dur={dur} saiEm={saiEm} semFundo />;
   if (CHEIAS[id]) {
     const C = CHEIAS[id];
     return <C />;
@@ -252,10 +191,10 @@ const BlocoSinc: React.FC<{ b: Bloco }> = ({ b }) => {
         const prox = b.telas[k + 1];
         const proxCheia = prox ? ehCheia(prox.id) : false;
         // troca entre letterings: a anterior sai item a item e a próxima já sobe (sem corte seco)
-        const continua = k > 0 && ehFigma(t.id) && ehFigma(ant.id);
+        const continua = k > 0 && saiPorItens(t.id) && saiPorItens(ant.id);
         const a = q(t.de) - (k === 0 && b.entrada === "janela" ? EMPURRA : k === 0 ? 0 : continua ? 6 : EMPURRA / 2);
         const fimTela = prox ? q(prox.de) : fim;
-        const itens = ehFigma(t.id) && !proxCheia && (!prox || ehFigma(prox.id)) && b.entrada === "janela";
+        const itens = saiPorItens(t.id) && !proxCheia && (!prox || saiPorItens(prox.id)) && b.entrada === "janela";
         const saiEm = fimTela - 8 - a;
         const z = itens ? fimTela + 34 : prox ? q(prox.de) + (proxCheia ? 22 : EMPURRA / 2) : fim + (b.saida === "janela" ? EMPURRA : 0);
         const entra = k === 0 ? (b.entrada === "janela" ? "empurra" : "fixa") : ehCheia(t.id) || continua ? "fixa" : "empurra";
