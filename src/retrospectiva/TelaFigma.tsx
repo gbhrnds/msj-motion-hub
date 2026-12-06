@@ -128,6 +128,8 @@ type Plano = {
   corte?: number[];
   sobe?: number;
   dx?: (t: number) => number;
+  /** ordem de saída (item a item, de cima para baixo) */
+  saiK?: number;
 };
 
 const papelDe = (e: ElementoFigma, i: number): Papel => {
@@ -140,6 +142,12 @@ const papelDe = (e: ElementoFigma, i: number): Papel => {
 };
 
 const centroDe = (e: ElementoFigma) => [e.caixa[0] + e.caixa[2] / 2, e.caixa[1] + e.caixa[3] / 2];
+/** Mesma linha de leitura: as caixas se sobrepõem na vertical por mais da metade da menor altura. */
+const mesmaLinha = (a: ElementoFigma, b: ElementoFigma) => {
+  const [, ya, , ha] = a.caixa;
+  const [, yb, , hb] = b.caixa;
+  return Math.min(ya + ha, yb + hb) - Math.max(ya, yb) > 0.5 * Math.min(ha, hb);
+};
 const dentroCaixa = (l: LayoutFigma, i: number, j: number) => {
   const [cx, cy] = centroDe(l.elementos[i]);
   const [x, y, w, h] = l.elementos[j].caixa;
@@ -162,10 +170,8 @@ export const planoDe = (l: LayoutFigma, inicio = 0, colunas = false): Plano[] =>
         const cb = l.elementos[b].caixa[0] >= 900 ? 1 : 0;
         if (ca !== cb) return ca - cb;
       }
-      const [, ya] = centroDe(l.elementos[a]);
-      const [, yb] = centroDe(l.elementos[b]);
-      if (Math.abs(ya - yb) > 40) return ya - yb;
-      return l.elementos[a].caixa[0] - l.elementos[b].caixa[0];
+      if (mesmaLinha(l.elementos[a], l.elementos[b])) return l.elementos[a].caixa[0] - l.elementos[b].caixa[0];
+      return centroDe(l.elementos[a])[1] - centroDe(l.elementos[b])[1];
     });
   let f = fimFaixas;
   conteudo.forEach((i, k) => {
@@ -179,12 +185,13 @@ export const planoDe = (l: LayoutFigma, inicio = 0, colunas = false): Plano[] =>
   return planos;
 };
 
-type Familia = "faixa" | "num" | "col" | "hero" | "pilulas" | "noticias";
+type Familia = "faixa" | "num" | "col" | "leitura" | "pilulas" | "noticias" | "marca";
 const FAMILIA: Record<string, Familia> = {
   "07": "faixa", "12": "faixa", "18": "faixa", "31": "faixa",
   "11": "num", "21": "num", "23": "num", "26": "num",
   "08": "col", "17": "col", "22": "col", "25": "col",
-  "24": "hero", "32": "hero", "37": "hero", "38": "hero",
+  "24": "leitura", "32": "leitura", "37": "leitura", "38": "leitura",
+  "39": "marca", "40": "marca",
   "16": "pilulas",
   "34": "noticias", "46": "noticias", "47": "noticias",
 };
@@ -214,17 +221,18 @@ export const coreografia = (id: string, l: LayoutFigma, inicio: number): Plano[]
     const F = faixas.length ? Math.max(...faixas.map((i) => P[i].em)) + 8 : inicio;
     const hero = maior(conteudo, true);
     if (hero !== undefined) {
-      P[hero].em = F;
-      P[hero].conta = true;
       const [hx, hy, hw] = E[hero].caixa;
+      const rotulo = conteudo.filter((i) => !nota(i) && E[i].caixa[1] < hy - 10 && E[i].caixa[0] < hx + hw);
+      const temRotulo = rotulo.length > 0;
+      rotulo.forEach((i) => (P[i].em = F));
+      P[hero].em = F + (temRotulo ? 8 : 0);
+      P[hero].conta = true;
       let k = 0;
       conteudo
-        .filter((i) => i !== hero)
+        .filter((i) => i !== hero && !rotulo.includes(i))
         .forEach((i) => {
-          const [x, y] = E[i].caixa;
-          if (nota(i)) P[i].em = F + 26;
-          else if (y < hy - 10 && x < hx + hw) P[i].em = F + 10; // rótulo, acima do número
-          else P[i].em = F + 14 + 3 * k++; // complemento, à direita
+          if (nota(i)) P[i].em = P[hero].em + 34; // comparativo por último
+          else P[i].em = P[hero].em + 14 + 4 * k++; // complemento, à direita
         });
     }
   }
@@ -245,12 +253,14 @@ export const coreografia = (id: string, l: LayoutFigma, inicio: number): Plano[]
       .forEach((i) => {
         const dono = P[i].dentroDe;
         const base = dono !== undefined ? P[dono].em + 8 : inicio + 30;
-        if (nota(i)) P[i].em = base + 16;
-        else if (E[i].tipo === "svg") P[i].em = base;
+        const ehAno = /^20\d\d$/.test(txt(i));
+        if (nota(i)) P[i].em = base + 18;
+        else if (E[i].tipo === "svg" || ehAno) P[i].em = base; // seta ou ano abrem a linha
         else if (digitos(i) && fs(i) >= 120) {
-          P[i].em = base;
+          P[i].em = base + 4;
           P[i].conta = true;
-        } else P[i].em = base + 4;
+        } else P[i].em = base + 8; // unidade
+
       });
   }
 
@@ -286,23 +296,35 @@ export const coreografia = (id: string, l: LayoutFigma, inicio: number): Plano[]
       });
   }
 
-  if (fam === "hero") {
-    const hero = maior(conteudo, false);
-    if (hero !== undefined) {
-      const mod = conteudo.find((i) => E[i].tipo === "svg" && dentroCaixa(l, hero, i));
-      let f = inicio + 2;
-      if (mod !== undefined) {
-        P[mod].em = f;
-        f += 4;
-      }
-      P[hero].em = f;
-      P[hero].conta = digitos(hero) && fs(hero) >= 90;
-      f += 14;
+  if (fam === "leitura") {
+    // a tela se monta na ordem em que se lê ("Hoje, mais de" → 40% → resto); o destaque vem pelo tamanho e pela contagem
+    let f = inicio + 2;
+    conteudo.forEach((i) => {
+      const caixaDeTexto = E[i].tipo === "svg" && conteudo.some((j) => E[j].tipo === "texto" && dentroCaixa(l, j, i));
+      P[i].em = f;
+      if (E[i].tipo === "texto" && digitos(i) && fs(i) >= 90) P[i].conta = true;
+      f += caixaDeTexto ? 3 : E[i].tipo === "texto" && fs(i) >= 90 ? 10 : 6;
+    });
+  }
+
+  if (fam === "marca") {
+    // wordmark (AgiFlow, AgêncIA): letra por letra da esquerda para a direita, subindo da linha de base; depois a frase
+    const letras = conteudo
+      .filter((i) => E[i].tipo === "svg" && E[i].caixa[3] >= 80 && E[i].caixa[1] < 540 && E[i].caixa[2] > 0)
+      .sort((a, b) => E[a].caixa[0] - E[b].caixa[0]);
+    if (letras.length) {
+      const base = Math.max(...letras.map((i) => E[i].caixa[1] + E[i].caixa[3]));
+      const topo = Math.min(...letras.map((i) => E[i].caixa[1]));
+      letras.forEach((i, k) => {
+        P[i] = { ...P[i], papel: "coluna", em: inicio + 2 + k * 3, corte: [E[i].caixa[0] - 40, E[i].caixa[2] + 80, base + 4], sobe: (base - topo) * 1.1 };
+      });
+      let f = inicio + 2 + letras.length * 3 + 12;
       conteudo
-        .filter((i) => i !== hero && i !== mod)
-        .forEach((i, k) => {
+        .filter((i) => !letras.includes(i))
+        .forEach((i) => {
           P[i].em = f;
-          f += k < 2 ? 4 : k < 5 ? 3 : 2;
+          if (E[i].tipo === "texto" && digitos(i) && fs(i) >= 90) P[i].conta = true;
+          f += E[i].tipo === "texto" && fs(i) >= 90 ? 8 : 5;
         });
     }
   }
@@ -325,6 +347,11 @@ export const coreografia = (id: string, l: LayoutFigma, inicio: number): Plano[]
     conteudo.filter((i) => !P[i].dx).forEach((i, k) => (P[i].em = fim + 3 * k));
   }
 
+  idx
+    .filter((i) => P[i].papel !== "fundo" && P[i].papel !== "mosca" && P[i].papel !== "oculto")
+    .sort((a, b) => E[a].caixa[1] - E[b].caixa[1])
+    .forEach((i, k) => (P[i].saiK = k));
+
   if (fam === "noticias") idx.forEach((i) => P[i].papel !== "fundo" && P[i].papel !== "mosca" && E[i].caixa[0] >= 900 && (P[i].papel = "oculto"));
 
   return P;
@@ -333,7 +360,12 @@ export const coreografia = (id: string, l: LayoutFigma, inicio: number): Plano[]
 /** Deslocamento vertical de cada faixa no tempo t (sobe da borda de baixo). */
 const dyFaixa = (t: number, p: Plano, e: ElementoFigma) => (1 - tw(t, p.em, 18)) * (1100 - e.caixa[1]);
 
-const estado = (t: number, l: LayoutFigma, planos: Plano[], i: number) => {
+/** Saída item a item: cada elemento sobe e sai pelo topo, de cima para baixo, com 2 quadros de defasagem. */
+const saiCurva = Easing.bezier(0.5, 0, 0.75, 0);
+const dySai = (t: number, saiEm: number | undefined, p: Plano, e: ElementoFigma) =>
+  saiEm === undefined || p.saiK === undefined ? 0 : -tw(t, saiEm + Math.min(p.saiK, 10) * 2, 16, saiCurva) * (e.caixa[1] + e.caixa[3] + 120);
+
+const estado = (t: number, l: LayoutFigma, planos: Plano[], i: number, saiEm?: number) => {
   const e = l.elementos[i];
   const p = planos[i];
   let dy = 0;
@@ -350,7 +382,10 @@ const estado = (t: number, l: LayoutFigma, planos: Plano[], i: number) => {
     dy = (1 - tw(t, p.em, 16)) * 24;
   }
   if ((p.papel === "texto" || p.papel === "titulo") && e.tipo === "texto") reveal = (1 - tw(t, p.em, 16)) * e.caixa[3] * 1.25;
-  if (p.dentroDe !== undefined) dy += dyFaixa(t, planos[p.dentroDe], l.elementos[p.dentroDe]);
+  if (p.dentroDe !== undefined) {
+    dy += dyFaixa(t, planos[p.dentroDe], l.elementos[p.dentroDe]);
+    dy += dySai(t, saiEm, planos[p.dentroDe], l.elementos[p.dentroDe]); // sai junto com a faixa
+  } else dy += dySai(t, saiEm, p, e);
   return { dx, dy, escala, opac, reveal };
 };
 
@@ -375,12 +410,18 @@ type CardLista = { h: number; conteudo: React.ReactNode };
 const LST = { x: 960, w: 820, fechado: 84, vao: 20 };
 const MARCADOR = { w: 36, h: (36 * 100.41) / 104.25 };
 
-const ListaNoticias: React.FC<{ cards: CardLista[]; em: number; dur: number }> = ({ cards, em, dur }) => {
+const ListaNoticias: React.FC<{ cards: CardLista[]; em: number; dur: number; saiEm?: number; abertos?: number[] }> = ({ cards, em, dur, saiEm, abertos }) => {
   const t = useT();
   const n = cards.length;
+  // quais cards abrem (46: 1º, 3º e 5º, intercalados); os outros ficam só com o logo
+  const ordem = abertos ?? cards.map((_, k) => k);
+  const m = ordem.length;
   const S = em + n * 3 + 12;
-  const per = Math.max(18, (dur - 16 - S) / n);
-  const abre = (k: number) => tw(t, S + k * per, 12, morfa) - (k < n - 1 ? tw(t, S + (k + 1) * per, 12, morfa) : 0);
+  const fimLeitura = (saiEm ?? dur) - 16;
+  const per = Math.max(18, (fimLeitura - S) / m);
+  const abreJ = (j: number) => tw(t, S + j * per, 12, morfa) - (j < m - 1 ? tw(t, S + (j + 1) * per, 12, morfa) : 0);
+  const abre = (k: number) => (ordem.includes(k) ? abreJ(ordem.indexOf(k)) : 0);
+  const sai = (k: number) => (saiEm === undefined ? 0 : -tw(t, saiEm + 2 + k * 2, 16, saiCurva) * 1200);
   const pesos = cards.map((_, k) => abre(k));
   const hs = cards.map((c, k) => LST.fechado + (c.h - LST.fechado) * pesos[k]);
   const H = hs.reduce((a, b) => a + b, 0) + LST.vao * (n - 1);
@@ -406,7 +447,7 @@ const ListaNoticias: React.FC<{ cards: CardLista[]; em: number; dur: number }> =
             style={{
               position: "absolute",
               left: LST.x,
-              top: ys[k] + (1 - ent) * 40,
+              top: ys[k] + (1 - ent) * 40 + sai(k),
               width: LST.w,
               height: hs[k],
               borderRadius: 16,
@@ -426,7 +467,7 @@ const ListaNoticias: React.FC<{ cards: CardLista[]; em: number; dur: number }> =
           style={{
             position: "absolute",
             left: LST.x - 30 - MARCADOR.w,
-            top: my + mh / 2 - MARCADOR.h / 2,
+            top: my + mh / 2 - MARCADOR.h / 2 + sai(0),
             width: MARCADOR.w,
             height: MARCADOR.h,
             transform: `scale(${tw(t, S, 14, mola)})`,
@@ -478,7 +519,16 @@ const CARDS_34: CardLista[] = RECORTES_34.map((m) => ({
 
 /* --------------------------------------------------------------- tela animada */
 
-export const TelaFigmaAnimada: React.FC<{ id: string; inicio?: number; dur?: number; children?: React.ReactNode }> = ({ id, inicio = 0, dur = 150, children }) => {
+export const TelaFigmaAnimada: React.FC<{
+  id: string;
+  inicio?: number;
+  dur?: number;
+  /** quadro (relativo) em que a tela começa a sair item a item; sem ele, a tela não sai sozinha */
+  saiEm?: number;
+  /** o fundo cinza fica a cargo do bloco (para a tela seguinte entrar por baixo da que sai) */
+  semFundo?: boolean;
+  children?: React.ReactNode;
+}> = ({ id, inicio = 0, dur = 150, saiEm, semFundo = false, children }) => {
   const t = useT();
   const l = LAYOUTS_FIGMA[id];
   const planos = React.useMemo(() => coreografia(id, l, inicio), [id, l, inicio]);
@@ -492,9 +542,9 @@ export const TelaFigmaAnimada: React.FC<{ id: string; inicio?: number; dur?: num
         {l.elementos.map((e, i) => {
           const p = planos[i];
           if (p.papel === "mosca" || p.papel === "oculto") return null;
-          if (p.papel === "fundo") return e.tipo === "svg" ? <g key={i} fill="none" dangerouslySetInnerHTML={{ __html: e.markup }} /> : null;
-          const agora = estado(t, l, planos, i);
-          const antes = estado(t - 1, l, planos, i);
+          if (p.papel === "fundo") return e.tipo === "svg" && !semFundo ? <g key={i} fill="none" dangerouslySetInnerHTML={{ __html: e.markup }} /> : null;
+          const agora = estado(t, l, planos, i, saiEm);
+          const antes = estado(t - 1, l, planos, i, saiEm);
           let v = Math.abs(agora.dy + agora.reveal - (antes.dy + antes.reveal));
           let tit: ReturnType<typeof tituloT> | null = null;
           if (p.papel === "titulo") {
@@ -549,7 +599,7 @@ export const TelaFigmaAnimada: React.FC<{ id: string; inicio?: number; dur?: num
             );
           }
           const grupo = tit
-            ? `translate(${tit.X} ${tit.Y}) scale(${tit.S}) translate(${-tit.cx} ${-tit.cy})`
+            ? `translate(0 ${agora.dy}) translate(${tit.X} ${tit.Y}) scale(${tit.S}) translate(${-tit.cx} ${-tit.cy})`
             : `translate(${agora.dx} ${agora.dy})`;
           return (
             <g key={i} transform={grupo}>
@@ -566,7 +616,7 @@ export const TelaFigmaAnimada: React.FC<{ id: string; inicio?: number; dur?: num
           );
         })}
       </svg>
-      {noticias ? <ListaNoticias cards={cards} em={emLista} dur={dur} /> : null}
+      {noticias ? <ListaNoticias cards={cards} em={emLista} dur={dur} saiEm={saiEm} abertos={id === "46" ? [0, 2, 4] : undefined} /> : null}
       {children}
     </AbsoluteFill>
   );

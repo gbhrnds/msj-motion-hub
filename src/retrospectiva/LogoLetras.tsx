@@ -5,8 +5,8 @@ import { MARCA } from "./marcas";
 
 /*
  * Logo agi / Agibank montado LETRA POR LETRA (abertura e assinatura da Retrospectiva 2026).
- * Cada letra sobe de dentro de uma máscara na linha de base, no próprio lugar; o pingo verde entra por último
- * com bounce (spring). Nada de rotação, distorção ou letra fora do lugar no estado final: a animação é só
+ * Cada letra sobe de dentro de uma máscara na linha de base, no próprio lugar; o pingo verde sobe da mesma
+ * máscara logo atrás do "i" e quica no lugar (spring). No Agibank, o agi se monta primeiro e o bank completa. Nada de rotação, distorção ou letra fora do lugar no estado final: a animação é só
  * deslocamento vertical de cada letra dentro da máscara + escala do pingo no próprio centro.
  */
 
@@ -24,7 +24,9 @@ export const LogoLetras: React.FC<{
   cy: number;
   bank?: boolean;
   passo?: number;
-}> = ({ em, altura, cx, cy, bank = false, passo = 3 }) => {
+  /** pausa entre o agi (com o pingo) e o bank */
+  pausaBank?: number;
+}> = ({ em, altura, cx, cy, bank = false, passo = 3, pausaBank = 10 }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const vb = bank ? MARCA.agibank : MARCA.agi;
@@ -32,10 +34,13 @@ export const LogoLetras: React.FC<{
   const letras = bank ? [...LETRAS_AGI, ...LETRAS_BANK] : LETRAS_AGI;
   const base = MARCA.agi.y + MARCA.agi.h; // pé do g: a máscara corta abaixo do desenho inteiro
   const sobe = MARCA.agi.h * 1.1;
-  const fimLetras = em + (letras.length - 1) * passo + 14;
-  const pingo = spring({ frame: f - (fimLetras - 4), fps, config: { damping: 7, stiffness: 160, mass: 0.6 } });
-  // motion blur direcional nas letras que ainda estão subindo
-  const vel = (i: number, t: number) => (1 - interpolate(t, [em + i * passo, em + i * passo + 16], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: pousa })) * sobe;
+  // agi primeiro; o bank completa depois de uma pausa curta
+  const inicio = (i: number) => em + i * passo + (i >= LETRAS_AGI.length ? pausaBank : 0);
+  const vel = (i: number, t: number) => (1 - interpolate(t, [inicio(i), inicio(i) + 16], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: pousa })) * sobe;
+  // pingo: sobe da mesma máscara logo atrás do "i" (continuidade) e quica no próprio lugar
+  const emPingo = inicio(2) + 3;
+  const yPingo = (t: number) => (1 - spring({ frame: t - emPingo, fps, config: { damping: 9, stiffness: 170, mass: 0.7 } })) * sobe * 1.15;
+  const vPingo = Math.abs(yPingo(f) - yPingo(f - 1));
   return (
     <svg
       viewBox={`${vb.x} ${vb.y} ${vb.w} ${vb.h}`}
@@ -53,20 +58,21 @@ export const LogoLetras: React.FC<{
             </filter>
           ) : null;
         })}
+        {vPingo > 1 ? (
+          <filter id="ll-mb-pingo" x="-20%" y="-80%" width="140%" height="260%">
+            <feGaussianBlur stdDeviation={`0 ${Math.min(vPingo * 0.4, 30).toFixed(1)}`} />
+          </filter>
+        ) : null}
       </defs>
       <g clipPath="url(#ll-mascara)">
         {letras.map((d, i) => {
           const v = Math.abs(vel(i, f) - vel(i, f - 1));
           return <path key={i} d={d} fill={cor.azul} transform={`translate(0 ${vel(i, f)})`} filter={v > 1 ? `url(#ll-mb-${i})` : undefined} />;
         })}
+        {f >= emPingo ? (
+          <path d={MARCA.pingo.d} fill={cor.verde} transform={`translate(0 ${yPingo(f)})`} filter={vPingo > 1 ? "url(#ll-mb-pingo)" : undefined} />
+        ) : null}
       </g>
-      {f >= fimLetras - 4 ? (
-        <path
-          d={MARCA.pingo.d}
-          fill={cor.verde}
-          transform={`translate(${MARCA.pingo.cx} ${MARCA.pingo.cy}) scale(${Math.max(0, pingo)}) translate(${-MARCA.pingo.cx} ${-MARCA.pingo.cy})`}
-        />
-      ) : null}
     </svg>
   );
 };

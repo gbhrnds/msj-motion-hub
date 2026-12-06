@@ -6,8 +6,8 @@ import { GCF, GCS, SemMosca } from "./Familias";
 import { ret } from "./Hibrida";
 import { LogoLetras } from "./LogoLetras";
 import { CENAS_M } from "./Motion";
-import { JANELA, R05, R19, R28 } from "./Revisao";
-import { F34Animada, TelaFigmaAnimada } from "./TelaFigma";
+import { R05, R19, R28 } from "./Revisao";
+import { TelaFigmaAnimada } from "./TelaFigma";
 import { LAYOUTS_FIGMA } from "./figma";
 
 /*
@@ -129,13 +129,14 @@ const ASSINATURA_DE = 269.14;
 const CHEIAS: Record<string, React.FC> = { "05": R05, "19": R19, "28": R28 };
 const ehCheia = (id: string) => id in CHEIAS;
 
-const ConteudoTela: React.FC<{ id: string; dur: number }> = ({ id, dur }) => {
-  if (id === "34") return <F34Animada dur={dur} />;
+const ehFigma = (id: string) => Boolean(LAYOUTS_FIGMA[id]);
+
+const ConteudoTela: React.FC<{ id: string; dur: number; saiEm?: number }> = ({ id, dur, saiEm }) => {
+  if (ehFigma(id)) return <TelaFigmaAnimada id={id} inicio={4} dur={dur} saiEm={saiEm} semFundo />;
   if (CHEIAS[id]) {
     const C = CHEIAS[id];
     return <C />;
   }
-  if (LAYOUTS_FIGMA[id]) return <TelaFigmaAnimada id={id} inicio={4} dur={dur} />;
   const C = CENAS_M.find((c) => c.id === id)?.C;
   return C ? <C /> : null;
 };
@@ -161,17 +162,19 @@ const BlurY: React.FC<{ v: number; id: string; children: React.ReactNode; style?
  *  `desde` = quadro da montagem em que a Sequence que contém a janela começa; `congela`: segura esse quadro local. */
 const JanelaVideo: React.FC<{ x: number; y: number; w: number; h: number; r: number; desde: number; congela?: number }> = ({ x, y, w, h, r, desde, congela }) => {
   const video = <OffthreadVideo src={staticFile(MONTAGEM3.src)} startFrom={desde} muted style={{ width: 1920, height: 1080 }} />;
+  const esc = Math.max(w / 1920, h / 1080);
   return (
     <AbsoluteFill style={{ clipPath: `path('${roundedPolygon(ret(x, y, w, h), r)}')` }}>
-      {/* o vídeo é reduzido junto com a janela, centrado nela (como no Nubank: a imagem inteira cabe na janela) */}
-      <div style={{ position: "absolute", left: x, top: y, width: 1920, height: 1080, transform: `scale(${w / 1920})`, transformOrigin: "0 0" }}>
+      {/* o vídeo preenche a janela (recorte central, como no Nubank): escala "cover" sobre o retângulo atual */}
+      <div style={{ position: "absolute", left: x + (w - 1920 * esc) / 2, top: y + (h - 1080 * esc) / 2, width: 1920, height: 1080, transform: `scale(${esc})`, transformOrigin: "0 0" }}>
         {congela !== undefined ? <Freeze frame={congela}>{video}</Freeze> : video}
       </div>
     </AbsoluteFill>
   );
 };
 
-const J = JANELA;
+/** Janela da rodada 3: a fala sai de 16:9 e vira um quadrado (canto de módulo grande). */
+const J = { x: 640, y: 220, w: 640, h: 640, r: 30 };
 const ENCOLHE = 14;
 const SEGURA = 14;
 const EMPURRA = 12;
@@ -214,7 +217,7 @@ const SaidaJanela: React.FC<{ desde: number }> = ({ desde }) => {
 };
 
 /** Uma tela dentro do bloco: entra empurrando (de baixo) e sai empurrada (para cima). */
-const CamadaTela: React.FC<{ t: Tela; entra: "empurra" | "fixa"; sai: "empurra" | "fica"; dur: number }> = ({ t, entra, sai, dur }) => {
+const CamadaTela: React.FC<{ t: Tela; entra: "empurra" | "fixa"; sai: "empurra" | "fica" | "itens"; dur: number; saiEm?: number }> = ({ t, entra, sai, dur, saiEm }) => {
   const f = useCurrentFrame();
   const yEm = (g: number) => (entra === "empurra" ? (1 - tw(g, 0, EMPURRA, empurra)) * 1080 : 0);
   const ySai = (g: number) => (sai === "empurra" ? -tw(g, dur - EMPURRA / 2, EMPURRA, empurra) * 1080 : 0);
@@ -222,7 +225,7 @@ const CamadaTela: React.FC<{ t: Tela; entra: "empurra" | "fixa"; sai: "empurra" 
   const v = y - (yEm(f - 1) + ySai(f - 1));
   return (
     <BlurY v={v} id={`bt-${t.id}`} style={{ transform: `translateY(${y}px)` }}>
-      <ConteudoTela id={t.id} dur={dur} />
+      <ConteudoTela id={t.id} dur={dur} saiEm={sai === "itens" ? saiEm : undefined} />
     </BlurY>
   );
 };
@@ -238,17 +241,28 @@ const BlocoSinc: React.FC<{ b: Bloco }> = ({ b }) => {
           <EntradaJanela desde={ini - pre} />
         </Sequence>
       ) : null}
+      {/* fundo cinza único do bloco: as telas de lettering são transparentes, então a seguinte sobe por baixo da que sai */}
+      {b.entrada === "janela" ? (
+        <Sequence from={ini - EMPURRA} durationInFrames={fim - ini + EMPURRA + 2} name={`${b.nome} · fundo`}>
+          <AbsoluteFill style={{ backgroundColor: cor.cinzaClaro }} />
+        </Sequence>
+      ) : null}
       {b.telas.map((t, k) => {
-        const a = q(t.de) - (k === 0 && b.entrada === "janela" ? EMPURRA : k === 0 ? 0 : EMPURRA / 2);
+        const ant = b.telas[k - 1];
         const prox = b.telas[k + 1];
         const proxCheia = prox ? ehCheia(prox.id) : false;
-        // a última tela sai junto com a janela que entra; antes de uma transição cheia, fica até ser coberta
-        const z = prox ? q(prox.de) + (proxCheia ? 22 : EMPURRA / 2) : fim + (b.saida === "janela" ? EMPURRA : 0);
-        const entra = k === 0 ? (b.entrada === "janela" ? "empurra" : "fixa") : ehCheia(t.id) ? "fixa" : "empurra";
-        const sai = prox ? (proxCheia ? "fica" : "empurra") : "empurra";
+        // troca entre letterings: a anterior sai item a item e a próxima já sobe (sem corte seco)
+        const continua = k > 0 && ehFigma(t.id) && ehFigma(ant.id);
+        const a = q(t.de) - (k === 0 && b.entrada === "janela" ? EMPURRA : k === 0 ? 0 : continua ? 6 : EMPURRA / 2);
+        const fimTela = prox ? q(prox.de) : fim;
+        const itens = ehFigma(t.id) && !proxCheia && (!prox || ehFigma(prox.id)) && b.entrada === "janela";
+        const saiEm = fimTela - 8 - a;
+        const z = itens ? fimTela + 34 : prox ? q(prox.de) + (proxCheia ? 22 : EMPURRA / 2) : fim + (b.saida === "janela" ? EMPURRA : 0);
+        const entra = k === 0 ? (b.entrada === "janela" ? "empurra" : "fixa") : ehCheia(t.id) || continua ? "fixa" : "empurra";
+        const sai = itens ? "itens" : prox ? (proxCheia ? "fica" : "empurra") : "empurra";
         return (
           <Sequence key={t.id} from={a} durationInFrames={z - a} name={`${t.id}`}>
-            <CamadaTela t={t} entra={entra} sai={sai} dur={z - a} />
+            <CamadaTela t={t} entra={entra} sai={sai} dur={z - a} saiEm={saiEm} />
           </Sequence>
         );
       })}
