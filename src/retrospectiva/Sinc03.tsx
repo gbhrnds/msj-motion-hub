@@ -23,7 +23,7 @@ import { LAYOUTS_FIGMA } from "./figma";
  * fora dos blocos a camada é transparente.
  */
 
-export const MONTAGEM3 = { src: "projects/retrospectiva-2026/montagem/MONTAGEM_VS03_RETROSPECTIVA_2026.mp4", frames: 8519 };
+export const MONTAGEM3 = { src: "projects/retrospectiva-2026/montagem/MONTAGEM_VS03_RETROSPECTIVA_2026.mp4", frames: 9113 };
 const FPS = 24000 / 1001;
 const q = (s: number) => Math.round(s * FPS);
 
@@ -39,17 +39,18 @@ const mix = (a: number, b: number, p: number) => a + (b - a) * p;
 export type Tela = { id: string; de: number; ate: number; fala: string };
 export type Bloco = { nome: string; entrada: "janela" | "cheia"; saida: "janela" | "corte"; telas: Tela[]; ate: number };
 
-/** Tempos da MONTAGEM_VS03_RETROSPECTIVA_2026 (Premiere, 2026-12-06): início/fim de cada lettering, já com os tempos de leitura. */
+/** Tempos da MONTAGEM_VS03_RETROSPECTIVA_2026 exportada (2026-12-06): cada bloco ocupa o trecho sem imagem do export;
+ *  dentro dele, as telas dividem o tempo na proporção da lista do Premiere. 40 fica sozinha (decisão do time). */
 export const BLOCOS: Bloco[] = [
-  { nome: "Transição lojas", entrada: "cheia", saida: "janela", ate: 53.679, telas: [{ id: "05", de: 47.172, ate: 53.679, fala: "" }] },
-  { nome: "Cafezinho", entrada: "janela", saida: "janela", ate: 72.864, telas: [{ id: "07", de: 59.851, ate: 65.857, fala: "" }, { id: "08", de: 65.857, ate: 72.864, fala: "" }] },
-  { nome: "Resultados", entrada: "janela", saida: "janela", ate: 98.974, telas: [{ id: "11", de: 79.454, ate: 86.461, fala: "" }, { id: "12", de: 86.461, ate: 91.967, fala: "" }, { id: "13", de: 91.967, ate: 98.974, fala: "" }] },
-  { nome: "Campanhas e cliente", entrada: "janela", saida: "janela", ate: 148.398, telas: [{ id: "14", de: 101.893, ate: 109.901, fala: "" }, { id: "15", de: 109.901, ate: 118.91, fala: "" }, { id: "16", de: 118.91, ate: 128.253, fala: "" }, { id: "17", de: 128.253, ate: 135.26, fala: "" }, { id: "18", de: 135.26, ate: 140.766, fala: "" }, { id: "19", de: 140.766, ate: 148.398, fala: "" }] },
-  { nome: "Pessoas", entrada: "janela", saida: "janela", ate: 210.585, telas: [{ id: "21", de: 156.531, ate: 163.038, fala: "" }, { id: "22", de: 163.038, ate: 171.046, fala: "" }, { id: "23", de: 171.046, ate: 177.552, fala: "" }, { id: "24", de: 177.552, ate: 182.557, fala: "" }, { id: "25", de: 182.557, ate: 190.065, fala: "" }, { id: "26", de: 190.065, ate: 196.571, fala: "" }, { id: "27", de: 196.571, ate: 204.579, fala: "" }, { id: "28", de: 204.579, ate: 210.585, fala: "" }] },
-  { nome: "Números do negócio", entrada: "janela", saida: "janela", ate: 236.987, telas: [{ id: "30", de: 216.508, ate: 223.515, fala: "" }, { id: "31", de: 223.515, ate: 229.02, fala: "" }, { id: "32", de: 229.02, ate: 236.987, fala: "" }] },
-  { nome: "Recortes", entrada: "janela", saida: "corte", ate: 252.461, telas: [{ id: "34", de: 242.451, ate: 252.461, fala: "" }] },
-  { nome: "IA", entrada: "janela", saida: "janela", ate: 290.707, telas: [{ id: "37", de: 264.681, ate: 271.188, fala: "" }, { id: "38", de: 271.188, ate: 277.194, fala: "" }, { id: "39", de: 277.194, ate: 284.701, fala: "" }, { id: "40", de: 284.701, ate: 290.707, fala: "" }] },
-  { nome: "Mídia", entrada: "janela", saida: "janela", ate: 335.669, telas: [{ id: "46", de: 313.647, ate: 324.658, fala: "" }, { id: "47", de: 324.658, ate: 335.669, fala: "" }] },
+  { nome: "Transição lojas", entrada: "cheia", saida: "janela", ate: 53.679, telas: [{ id: "05", de: 46.84, ate: 53.679, fala: "" }] },
+  { nome: "Cafezinho", entrada: "janela", saida: "janela", ate: 72.865, telas: [{ id: "07", de: 59.977, ate: 65.925, fala: "" }, { id: "08", de: 65.925, ate: 72.865, fala: "" }] },
+  { nome: "Resultados", entrada: "janela", saida: "janela", ate: 148.398, telas: [{ id: "11", de: 78.912, ate: 85.973, fala: "" }, { id: "12", de: 85.973, ate: 91.52, fala: "" }, { id: "13", de: 91.52, ate: 101.526, fala: "" }, { id: "14", de: 101.526, ate: 109.595, fala: "" }, { id: "15", de: 109.595, ate: 118.673, fala: "" }, { id: "16", de: 118.673, ate: 128.094, fala: "" }, { id: "17", de: 128.094, ate: 135.154, fala: "" }, { id: "18", de: 135.154, ate: 140.702, fala: "" }, { id: "19", de: 140.702, ate: 148.398, fala: "" }] },
+  { nome: "Pessoas", entrada: "janela", saida: "janela", ate: 210.585, telas: [{ id: "21", de: 156.698, ate: 163.184, fala: "" }, { id: "22", de: 163.184, ate: 171.168, fala: "" }, { id: "23", de: 171.168, ate: 177.654, fala: "" }, { id: "24", de: 177.654, ate: 182.644, fala: "" }, { id: "25", de: 182.644, ate: 190.128, fala: "" }, { id: "26", de: 190.128, ate: 196.614, fala: "" }, { id: "27", de: 196.614, ate: 204.598, fala: "" }, { id: "28", de: 204.598, ate: 210.585, fala: "" }] },
+  { nome: "Números do negócio", entrada: "janela", saida: "janela", ate: 236.987, telas: [{ id: "30", de: 216.508, ate: 223.508, fala: "" }, { id: "31", de: 223.508, ate: 229.007, fala: "" }, { id: "32", de: 229.007, ate: 236.987, fala: "" }] },
+  { nome: "Recortes", entrada: "janela", saida: "corte", ate: 252.2, telas: [{ id: "34", de: 242.2, ate: 252.2, fala: "" }] },
+  { nome: "IA", entrada: "janela", saida: "janela", ate: 290.791, telas: [{ id: "37", de: 257.424, ate: 268.268, fala: "" }, { id: "38", de: 268.268, ate: 278.278, fala: "" }, { id: "39", de: 278.278, ate: 290.791, fala: "" }] },
+  { nome: "AgêncIA", entrada: "janela", saida: "janela", ate: 301.301, telas: [{ id: "40", de: 296.171, ate: 301.301, fala: "" }] },
+  { nome: "Mídia", entrada: "janela", saida: "janela", ate: 335.669, telas: [{ id: "46", de: 313.688, ate: 324.678, fala: "" }, { id: "47", de: 324.678, ate: 335.669, fala: "" }] },
 ];
 
 export const GCS_VS03 = [
@@ -57,7 +58,7 @@ export const GCS_VS03 = [
   { quem: "grazi" as const, de: 28.07, ate: 32.6 },
 ];
 const ABERTURA_FIM = 3.71;
-const ASSINATURA_DE = 344.882; // 269,14 s da VS03 antiga + 1816 quadros abertos no Premiere
+const ASSINATURA_DE = 359.067; // início do trecho final sem imagem do export
 
 /* --------------------------------------------------------------- componentes */
 
