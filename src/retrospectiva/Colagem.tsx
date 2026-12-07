@@ -149,10 +149,10 @@ export const JANELAS_14: Janela[] = [
   manchete("ge", 1490, 290, 46),
   comEm(filme("santos-1.mp4", 990, 810, 600, 1, 24), 64),
   manchete("maquina", 470, 790, 82),
-  comEm(filme("SJT.mp4", 2010, 560, 600, 1, 200), 100),
+  comEm(filme("SJT.mp4", 2010, 560, 600, 1, 19), 100),
   manchete("maranhense", 1470, 800, 118),
   // frente (z 1.3, fora de foco)
-  comEm(filme("SJT.mp4", -260, 960, 520, 1.3, 128), 20),
+  comEm(filme("SJT.mp4", -260, 960, 520, 1.3, 2), 20),
   comEm(reel("santos-3.mp4", 2330, 520, 260, 1.3, 33), 136),
 ];
 
