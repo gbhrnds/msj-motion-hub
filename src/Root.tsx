@@ -26,6 +26,9 @@ import { TELAS_F } from "./retrospectiva/TelaFigma";
 
 /** Telas exportadas para o Figma: as refeitas (R) + as de motion que não mudaram. */
 const SVG_TELAS = [
+  // rodada 7: telas em faixas (R1–R8) e os dois mosaicos de mídia (46 + 47) parados no centro
+  ...RAJADAS.map((r) => ({ id: r.id, C: () => <TelaRajada r={r} />, dur: 1 })),
+  ...[84, 250].map((q, i) => ({ id: `MID-${i + 1}`, C: () => <NoQuadro t={q}><MosaicoMidia /></NoQuadro>, dur: 1 })),
   ...TELAS_F.map((t) => ({ id: t.id, C: t.C, dur: 96 })),
   ...TELAS_R.filter((t) => !TELAS_F.some((f) => f.id === t.id)).map((t) => ({ id: t.id, C: t.C, dur: 96 })),
   ...CENAS_M.filter((c) => c.C && !TELAS_R.some((t) => t.id === c.id) && !TELAS_F.some((t) => t.id === c.id) && !["F", "C", "14", "27", "50", "13", "30", "09"].includes(c.id)).map((c) => ({ id: c.id, C: c.C!, dur: c.dur })),
@@ -33,8 +36,9 @@ const SVG_TELAS = [
 import { RetSincVS02, SINC_FRAMES } from "./retrospectiva/Sinc";
 import { MONTAGEM3, MotionVS03, SincVS03 } from "./retrospectiva/Sinc03";
 import { Colagem14, Colagem27, COLAGEM_FRAMES } from "./retrospectiva/Colagem";
-import { RAJADAS, Rajadas } from "./retrospectiva/Rajadas";
+import { RAJADAS, Rajadas, TelaRajada } from "./retrospectiva/Rajadas";
 import { MOSAICO_QUADROS, MosaicoMidia } from "./retrospectiva/Mosaico";
+import { NoQuadro } from "./retrospectiva/Movimento";
 import { ABERTURA_FRAMES, ASSINATURA_FRAMES, RetAberturaAgi, RetAssinaturaAgibank } from "./retrospectiva/LogoAnimado";
 
 const fps = tokens.video.fps;

@@ -15,6 +15,10 @@ const TempoCtx = createContext<number | null>(null);
 export const Assentado: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <TempoCtx.Provider value={100000}>{children}</TempoCtx.Provider>
 );
+/** Cena parada num quadro fixo (exportação de quadros para o Figma). */
+export const NoQuadro: React.FC<{ t: number; children: React.ReactNode }> = ({ t, children }) => (
+  <TempoCtx.Provider value={t}>{children}</TempoCtx.Provider>
+);
 /** Frame atual da cena (ou "assentado" nos quadros estáticos). */
 export const useT = () => {
   const f = useCurrentFrame();

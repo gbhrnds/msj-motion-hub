@@ -1,0 +1,15 @@
+Retrospectiva 2026 - rodada 7 - telas em faixas e mosaico de midia para ajuste no Figma (07/12/2026)
+
+1. Instale a Agibank Sans (Light, Regular, Medium, SemiBold, Bold, ExtraBold) no computador.
+2. Arraste os arquivos .svg para o canvas do Figma: cada um vira um frame 1920x1080.
+   - Textos: camadas de texto editaveis (o nome da camada e o proprio texto).
+   - "faixa": as faixas inclinadas (vetor; arraste os pontos para mudar a inclinacao).
+   - "icone ...", logos e wordmarks (to de dono, AgiFlow, AgencIA): vetores oficiais.
+3. Ajuste texto, tamanho, posicao e cor. Depois me mande o link do arquivo
+   (ou exporte os frames de novo como SVG) que eu aplico no codigo antes de animar.
+
+R1 Cliente (07+08+09) . R2 Negocio (11+12+13) . R3 Funding (17+18)
+R4 Pessoas 1 (21+22+23) . R5 Pessoas 2 (24+25+26) . R6 Numeros (30+31+32)
+R7 IA dados, tela dividida (37+38) . R8 AgiFlow + AgencIA (39+40)
+MID-1 / MID-2: os dois mosaicos da midia (46+47), parados no centro da tela.
+referencia-png/ = como cada tela esta hoje no render.

@@ -108,7 +108,14 @@ async function exporta(raiz: HTMLElement): Promise<string> {
     }
 
     // forma: painel recortado por path() ou bloco com cor de fundo
-    const clip = cs.clipPath.match(/path\("([^"]+)"\)/);
+    let clip = cs.clipPath.match(/path\("([^"]+)"\)/);
+    // faixas: clip-path: polygon(...) em px ou % da caixa → path equivalente
+    const poli = cs.clipPath.match(/^polygon\((.+)\)$/);
+    if (!clip && poli) {
+      const v = (t: string, tot: number) => (t.endsWith("%") ? (parseFloat(t) / 100) * tot : parseFloat(t));
+      const pts = poli[1].split(",").map((pp) => pp.trim().split(/\s+/)).map(([a, b]) => `${r(v(a, w))} ${r(v(b, h))}`);
+      clip = ["", "M" + pts.join("L") + "Z"] as unknown as RegExpMatchArray;
+    }
     const mask = urlDe(cs.maskImage || (cs as unknown as Record<string, string>).webkitMaskImage || "");
     if (mask) {
       // ícone oficial pintado por máscara: vira vetor com fill único
@@ -144,7 +151,7 @@ async function exporta(raiz: HTMLElement): Promise<string> {
       return;
     }
     if (clip && visivel(cs.backgroundColor)) {
-      const nome = w >= 1919 && h >= 1079 && clip[1].split(/[LC]/).length <= 6 ? "fundo" : "módulo";
+      const nome = poli ? "faixa" : w >= 1919 && h >= 1079 && clip[1].split(/[LC]/).length <= 6 ? "fundo" : "módulo";
       partes.push(`<path id="${nome}" d="${clip[1]}" transform="translate(${r(x)} ${r(y)})" fill="${cs.backgroundColor}"${opa}/>`);
     } else if (visivel(cs.backgroundColor) && w > 0 && h > 0) {
       const rx = parseFloat(cs.borderTopLeftRadius) || 0;
