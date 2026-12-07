@@ -290,7 +290,7 @@ export const RemotionRoot: React.FC = () => {
       ))}
       {/* VS03: prévia (montagem + motion) e a camada de motion sozinha (vira o .mov com alfa) */}
       <Composition id="RET-2026-Sinc-VS03" component={SincVS03} durationInFrames={MONTAGEM3.frames} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
-      <Composition id="RET-2026-Colagem-14" component={Colagem14} durationInFrames={COLAGEM_FRAMES} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
+      <Composition id="RET-2026-Colagem-14" component={Colagem14} durationInFrames={240} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
       <Composition id="RET-2026-Colagem-27" component={Colagem27} durationInFrames={COLAGEM_FRAMES} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
       <Composition id="RET-2026-Motion-VS03" component={MotionVS03} durationInFrames={MONTAGEM3.frames} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
       {/* Sinc do motion com a montagem do Premiere (prévia com áudio) */}

@@ -17,9 +17,9 @@ import { prog, useT } from "./Movimento";
 
 const M = "projects/retrospectiva-2026/midia/";
 type Janela =
-  | { tipo: "video"; src: string; desde?: number; x: number; y: number; w: number; h: number; z: number }
-  | { tipo: "foto"; src: string; x: number; y: number; w: number; h: number; z: number; foco?: string }
-  | { tipo: "noticia"; veiculo: string; manchete: string; x: number; y: number; w: number; z: number; p?: number; tam?: number };
+  | { tipo: "video"; src: string; desde?: number; x: number; y: number; w: number; h: number; z: number; em?: number }
+  | { tipo: "foto"; src: string; x: number; y: number; w: number; h: number; z: number; foco?: string; em?: number }
+  | { tipo: "noticia"; veiculo: string; manchete: string; x: number; y: number; w: number; z: number; p?: number; tam?: number; em?: number };
 
 /** Desfoque de profundidade: só nas camadas de fundo (z < 0.85) e de frente (z > 1.2). */
 const desfoque = (z: number) => (z < 0.85 ? 5 : z > 1.2 ? 7 : 0);
@@ -43,7 +43,7 @@ const Noticia: React.FC<{ j: Extract<Janela, { tipo: "noticia" }>; t: number; em
   );
 };
 
-export const Colagem: React.FC<{ janelas: Janela[]; dur: number; saiEm?: number; semFundo?: boolean }> = ({ janelas, dur, saiEm, semFundo }) => {
+export const Colagem: React.FC<{ janelas: Janela[]; dur: number; saiEm?: number; semFundo?: boolean; pan?: number }> = ({ janelas, dur, saiEm, semFundo, pan = PAN }) => {
   const t = useT();
   const { fps } = useVideoConfig();
   const sai = saiEm ?? dur - 28;
@@ -51,7 +51,7 @@ export const Colagem: React.FC<{ janelas: Janela[]; dur: number; saiEm?: number;
 
   // posição na tela em cada quadro (x, y no meio do filme = layout de referência)
   const pos = (j: Janela, tt: number) => {
-    const c = interpolate(tt, [0, dur], [-PAN / 2, PAN / 2]);
+    const c = interpolate(tt, [0, dur], [-pan / 2, pan / 2]);
     const p = j.tipo === "noticia" && j.p !== undefined ? j.p : j.z;
     return { x: j.x - c * p, y: j.y };
   };
@@ -64,8 +64,9 @@ export const Colagem: React.FC<{ janelas: Janela[]; dur: number; saiEm?: number;
     }
     return dur;
   };
-  const ordem = janelas.map((j, i) => ({ j, i, em: emDe(j) }));
-  const iniciais = ordem.filter((o) => o.em === 0).sort((a, b) => a.j.x - b.j.x);
+  // `em` fixo: a janela entra nesse quadro (manchetes intercaladas no tempo com os vídeos)
+  const ordem = janelas.map((j, i) => ({ j, i, em: j.em ?? emDe(j) }));
+  const iniciais = ordem.filter((o) => o.em === 0 && o.j.em === undefined).sort((a, b) => a.j.x - b.j.x);
   iniciais.forEach((o, k) => (o.em = 4 + k * 4));
   // saída de cima para baixo, até 2 quadros entre itens
   const saiK = [...ordem].sort((a, b) => a.j.y - b.j.y).map((o) => o.i);
@@ -122,7 +123,6 @@ export const Colagem: React.FC<{ janelas: Janela[]; dur: number; saiEm?: number;
 const C = M + "campanhas/";
 const filme = (src: string, x: number, y: number, w: number, z: number, desde?: number): Janela => ({ tipo: "video", src: C + src, desde, x, y, w, h: (w * 9) / 16, z });
 const reel = (src: string, x: number, y: number, w: number, z: number, desde?: number): Janela => ({ tipo: "video", src: C + src, desde, x, y, w, h: (w * 16) / 9, z });
-const noticia = (veiculo: string, manchete: string, x: number, y: number, z = 1, w = 600): Janela => ({ tipo: "noticia", veiculo, manchete, x, y, w, z });
 
 /** Manchetes copiadas das matérias (enviadas pelo time em 2026-12-06), sem edição. */
 export const NOTICIAS_14 = {
@@ -132,21 +132,28 @@ export const NOTICIAS_14 = {
   maranhense: { veiculo: "O Maranhense", manchete: "Agibank consolida presença no Nordeste e patrocina o São João da Thay 2026 com ações exclusivas" },
 };
 
+/** Rodada 5: entram Santos (varal na Vila, elenco com a camisa) e São João da Thay, cada manchete perto das
+ *  imagens da própria campanha. As manchetes andam pouco (paralaxe 0.6) e entram uma a uma, intercaladas com
+ *  os vídeos, para ficarem na tela por 5 s ou mais. */
+const manchete = (n: keyof typeof NOTICIAS_14, x: number, y: number, em: number): Janela => ({ tipo: "noticia", ...NOTICIAS_14[n], x, y, w: 600, z: 1, p: 0.6, em });
+const comEm = (j: Janela, em: number): Janela => ({ ...j, em });
+
 export const JANELAS_14: Janela[] = [
   // fundo (z 0.75, fora de foco)
-  reel("snapgram.io_386667393173_1.mp4", 640, 190, 380, 0.75, 10),
-  // meio (z 1, em foco): manchetes intercaladas com os vídeos, alternando alto e baixo
-  filme("AGIBANK_HERO_30s_16x9_ON_YT_1.mp4", -60, 300, 760, 1, 5),
-  noticia(NOTICIAS_14.meio.veiculo, NOTICIAS_14.meio.manchete, 430, 770, 1, 640),
-  reel("snapgram.io_k1c0qxamwlm0_1.mp4", 880, 470, 380, 1, 12),
-  noticia(NOTICIAS_14.ge.veiculo, NOTICIAS_14.ge.manchete, 1330, 250, 1, 640),
-  filme("AGIBANK_Muda_30s_16X9_LETTERINGS_v06_1.mp4", 1420, 800, 760, 1, 8),
-  noticia(NOTICIAS_14.maquina.veiculo, NOTICIAS_14.maquina.manchete, 1840, 540, 1, 640),
-  reel("Instagram_1.mp4", 2250, 830, 380, 1, 6),
-  noticia(NOTICIAS_14.maranhense.veiculo, NOTICIAS_14.maranhense.manchete, 2200, 230, 1, 640),
+  comEm(reel("snapgram.io_386667393173_1.mp4", 640, 170, 300, 0.75, 10), 2),
+  comEm(reel("Instagram_1.mp4", 1380, 930, 300, 0.75, 6), 14),
+  // meio: Simone Mendes → Santos → varal → São João, cada manchete com as imagens dela
+  comEm(filme("AGIBANK_HERO_30s_16x9_ON_YT_1.mp4", -40, 560, 600, 1, 5), 0),
+  manchete("meio", 430, 250, 8),
+  comEm(reel("santos-2.mp4", 960, 330, 300, 1, 21), 28),
+  manchete("ge", 1490, 290, 46),
+  comEm(filme("santos-1.mp4", 990, 810, 600, 1, 24), 64),
+  manchete("maquina", 470, 790, 82),
+  comEm(filme("SJT.mp4", 2010, 560, 600, 1, 200), 100),
+  manchete("maranhense", 1470, 800, 118),
   // frente (z 1.3, fora de foco)
-  filme("AGIBANK_SJHERO_v4_1.mp4", -380, 960, 600, 1.3, 6),
-  reel("snapgram.io_ka9sj3g6yzcc_1.mp4", 2600, 560, 320, 1.3, 8),
+  comEm(filme("SJT.mp4", -260, 960, 520, 1.3, 128), 20),
+  comEm(reel("santos-3.mp4", 2330, 520, 260, 1.3, 33), 136),
 ];
 
 /* ------------------------------------------------------------ cena 27 */
@@ -174,5 +181,6 @@ export const JANELAS_27: Janela[] = [
 ];
 
 export const COLAGEM_FRAMES = 192; // 8 s a 23,976
-export const Colagem14: React.FC = () => <Colagem janelas={JANELAS_14} dur={COLAGEM_FRAMES} />;
+export const PAN_14 = 600;
+export const Colagem14: React.FC = () => <Colagem janelas={JANELAS_14} dur={240} pan={PAN_14} />;
 export const Colagem27: React.FC = () => <Colagem janelas={JANELAS_27} dur={COLAGEM_FRAMES} />;

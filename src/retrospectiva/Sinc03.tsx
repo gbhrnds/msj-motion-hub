@@ -7,7 +7,7 @@ import { ret } from "./Hibrida";
 import { LogoLetras } from "./LogoLetras";
 import { CENAS_M } from "./Motion";
 import { R05L, R19L, R28L } from "./Revisao";
-import { Colagem, JANELAS_14, JANELAS_27 } from "./Colagem";
+import { Colagem, JANELAS_14, JANELAS_27, PAN_14 } from "./Colagem";
 import { TelaFigmaAnimada } from "./TelaFigma";
 import { LAYOUTS_FIGMA } from "./figma";
 
@@ -23,7 +23,7 @@ import { LAYOUTS_FIGMA } from "./figma";
  * fora dos blocos a camada é transparente.
  */
 
-export const MONTAGEM3 = { src: "projects/retrospectiva-2026/montagem/MONTAGEM_VS03_RETROSPECTIVA_2026.mp4", frames: 9113 };
+export const MONTAGEM3 = { src: "projects/retrospectiva-2026/montagem/MONTAGEM_VS03_RETROSPECTIVA_2026_v2.mp4", frames: 8997 };
 const FPS = 24000 / 1001;
 const q = (s: number) => Math.round(s * FPS);
 
@@ -42,15 +42,15 @@ export type Bloco = { nome: string; entrada: "janela" | "cheia"; saida: "janela"
 /** Tempos da MONTAGEM_VS03_RETROSPECTIVA_2026 exportada (2026-12-06): cada bloco ocupa o trecho sem imagem do export;
  *  dentro dele, as telas dividem o tempo na proporção da lista do Premiere. 40 fica sozinha (decisão do time). */
 export const BLOCOS: Bloco[] = [
-  { nome: "Transição lojas", entrada: "janela", saida: "janela", ate: 53.679, telas: [{ id: "05", de: 47.172, ate: 53.679, fala: "" }] },
-  { nome: "Cafezinho", entrada: "janela", saida: "janela", ate: 72.865, telas: [{ id: "07", de: 59.977, ate: 65.925, fala: "" }, { id: "08", de: 65.925, ate: 72.865, fala: "" }] },
-  { nome: "Resultados", entrada: "janela", saida: "janela", ate: 148.398, telas: [{ id: "11", de: 78.912, ate: 85.973, fala: "" }, { id: "12", de: 85.973, ate: 91.52, fala: "" }, { id: "13", de: 91.52, ate: 101.526, fala: "" }, { id: "14", de: 101.526, ate: 109.595, fala: "" }, { id: "15", de: 109.595, ate: 118.673, fala: "" }, { id: "16", de: 118.673, ate: 128.094, fala: "" }, { id: "17", de: 128.094, ate: 135.154, fala: "" }, { id: "18", de: 135.154, ate: 140.702, fala: "" }, { id: "19", de: 140.702, ate: 148.398, fala: "" }] },
-  { nome: "Pessoas", entrada: "janela", saida: "janela", ate: 210.585, telas: [{ id: "21", de: 156.698, ate: 163.184, fala: "" }, { id: "22", de: 163.184, ate: 171.168, fala: "" }, { id: "23", de: 171.168, ate: 177.654, fala: "" }, { id: "24", de: 177.654, ate: 182.644, fala: "" }, { id: "25", de: 182.644, ate: 190.128, fala: "" }, { id: "26", de: 190.128, ate: 196.614, fala: "" }, { id: "27", de: 196.614, ate: 204.598, fala: "" }, { id: "28", de: 204.598, ate: 210.585, fala: "" }] },
-  { nome: "Números do negócio", entrada: "janela", saida: "janela", ate: 236.987, telas: [{ id: "30", de: 216.508, ate: 223.508, fala: "" }, { id: "31", de: 223.508, ate: 229.007, fala: "" }, { id: "32", de: 229.007, ate: 236.987, fala: "" }] },
-  { nome: "Recortes", entrada: "janela", saida: "corte", ate: 252.2, telas: [{ id: "34", de: 242.2, ate: 252.2, fala: "" }] },
-  { nome: "IA", entrada: "janela", saida: "janela", ate: 290.791, telas: [{ id: "37", de: 257.424, ate: 268.268, fala: "" }, { id: "38", de: 268.268, ate: 278.278, fala: "" }, { id: "39", de: 278.278, ate: 290.791, fala: "" }] },
-  { nome: "AgêncIA", entrada: "janela", saida: "janela", ate: 301.301, telas: [{ id: "40", de: 296.171, ate: 301.301, fala: "" }] },
-  { nome: "Mídia", entrada: "janela", saida: "janela", ate: 335.669, telas: [{ id: "46", de: 313.688, ate: 324.678, fala: "" }, { id: "47", de: 324.678, ate: 335.669, fala: "" }] },
+  { nome: "Transição lojas", entrada: "janela", saida: "janela", ate: 53.095, telas: [{ id: "05", de: 48.006, ate: 53.095, fala: "" }] },
+  { nome: "Cafezinho", entrada: "janela", saida: "janela", ate: 72.406, telas: [{ id: "07", de: 60.519, ate: 66.005, fala: "" }, { id: "08", de: 66.005, ate: 72.406, fala: "" }] },
+  { nome: "Resultados", entrada: "janela", saida: "janela", ate: 147.856, telas: [{ id: "11", de: 79.121, ate: 86.106, fala: "" }, { id: "12", de: 86.106, ate: 91.593, fala: "" }, { id: "13", de: 91.593, ate: 99.6, fala: "" }, { id: "14", de: 99.6, ate: 109.472, fala: "" }, { id: "15", de: 109.472, ate: 118.452, fala: "" }, { id: "16", de: 118.452, ate: 127.771, fala: "" }, { id: "17", de: 127.771, ate: 134.755, fala: "" }, { id: "18", de: 134.755, ate: 140.243, fala: "" }, { id: "19", de: 140.243, ate: 147.856, fala: "" }] },
+  { nome: "Pessoas", entrada: "janela", saida: "janela", ate: 209.501, telas: [{ id: "21", de: 157.324, ate: 163.604, fala: "" }, { id: "22", de: 163.604, ate: 171.335, fala: "" }, { id: "23", de: 171.335, ate: 177.615, fala: "" }, { id: "24", de: 177.615, ate: 182.447, fala: "" }, { id: "25", de: 182.447, ate: 189.693, fala: "" }, { id: "26", de: 189.693, ate: 195.973, fala: "" }, { id: "27", de: 195.973, ate: 203.704, fala: "" }, { id: "28", de: 203.704, ate: 209.501, fala: "" }] },
+  { nome: "Números do negócio", entrada: "janela", saida: "janela", ate: 236.403, telas: [{ id: "30", de: 217.759, ate: 224.132, fala: "" }, { id: "31", de: 224.132, ate: 229.138, fala: "" }, { id: "32", de: 229.138, ate: 236.403, fala: "" }] },
+  { nome: "Recortes", entrada: "janela", saida: "janela", ate: 250.709, telas: [{ id: "34", de: 241.6, ate: 250.709, fala: "" }] },
+  { nome: "IA", entrada: "janela", saida: "janela", ate: 290.165, telas: [{ id: "37", de: 259.384, ate: 269.388, fala: "" }, { id: "38", de: 269.388, ate: 278.622, fala: "" }, { id: "39", de: 278.622, ate: 290.165, fala: "" }] },
+  // AgêncIA (40) saiu na montagem v2: o trecho virou os takes do IPO em NYC.
+  { nome: "Mídia", entrada: "janela", saida: "janela", ate: 336.253, telas: [{ id: "46", de: 315.023, ate: 328.4, fala: "" }, { id: "47", de: 328.4, ate: 336.253, fala: "" }] },
 ];
 
 export const GCS_VS03 = [
@@ -59,7 +59,7 @@ export const GCS_VS03 = [
   { quem: "grazi" as const, de: 28.07, ate: 32.6 },
 ];
 const ABERTURA_FIM = 3.71;
-const ASSINATURA_DE = 359.067; // início do trecho final sem imagem do export
+const ASSINATURA_DE = 359.651; // início do trecho final sem imagem do export
 
 /* --------------------------------------------------------------- componentes */
 
@@ -72,7 +72,7 @@ const saiPorItens = (id: string) => ehFigma(id) || id in COLAGENS;
 
 const ConteudoTela: React.FC<{ id: string; dur: number; saiEm?: number }> = ({ id, dur, saiEm }) => {
   if (ehFigma(id)) return <TelaFigmaAnimada id={id} inicio={4} dur={dur} saiEm={saiEm} semFundo />;
-  if (COLAGENS[id]) return <Colagem janelas={COLAGENS[id]} dur={dur} saiEm={saiEm} semFundo />;
+  if (COLAGENS[id]) return <Colagem janelas={COLAGENS[id]} dur={dur} saiEm={saiEm} semFundo pan={id === "14" ? PAN_14 : undefined} />;
   if (CHEIAS[id]) {
     const C = CHEIAS[id];
     return <C />;
