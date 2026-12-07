@@ -84,3 +84,18 @@ origem. As falas ficaram inteiras; o Premiere abriu trilha entre elas.
    **~2 s de trilha** ali e passar a NYSE para depois da tela.
 3. **46:** **+2,5 s** de trilha entre "pelos principais investidores do mundo" e "Além da comprovação…".
 4. **14 (colagem):** **+2 s** de trilha entre "Chegando a milhares de casas…" (102,3 s) e "Fortalecendo…" (110,8 s).
+
+## Rodada 5c · montagem VS04 (2026-12-07)
+
+`MONTAGEM_VS04_RETROSPECTIVA_2026.mp4` tem a mesma duração da v2 (375,25 s, 8997 quadros). Falas localizadas de novo pelo áudio.
+
+| Pedido no prompt | Na VS04 |
+|---|---|
+| 14: +3 s | +1,3 s (colagem com 8,7 s) |
+| Pessoas: 2 s antes da 21, +4 s depois de 21, 22 e 23, trilha da 24 encurtada | feito (falas em 160,0 / 167,2 / 174,3 / 181,3 s; telas com ~7 s) |
+| 40: 7,5 s de preto, NYSE depois | **não feito**: o espaço continua 304,7–308,9 s com os takes da NYSE |
+| 46: +4 s | **não feito** (46 e 47 com a mesma distância da v2) |
+| Duração ~6:33 | ficou 6:15: a trilha antes da assinatura encolheu 8,5 s (assinatura com 7 s de preto, antes 15,6 s) |
+
+Telas sincadas na VS04: 21 158,6 · 22 166,7 · 23 173,8 · 24 180,9 · 25 190,7 · 26 198,6 · 27 204,8 · 28 212,5;
+40 em 304,7–309,5 (sobre a NYSE); 46 até 334,15 (a 47 fala em 334,3); assinatura em 368,2.

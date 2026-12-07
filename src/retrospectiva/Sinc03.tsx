@@ -23,7 +23,7 @@ import { LAYOUTS_FIGMA } from "./figma";
  * fora dos blocos a camada é transparente.
  */
 
-export const MONTAGEM3 = { src: "projects/retrospectiva-2026/montagem/MONTAGEM_VS03_RETROSPECTIVA_2026_v2.mp4", frames: 8997 };
+export const MONTAGEM3 = { src: "projects/retrospectiva-2026/montagem/MONTAGEM_VS04_RETROSPECTIVA_2026.mp4", frames: 8997 };
 const FPS = 24000 / 1001;
 const q = (s: number) => Math.round(s * FPS);
 
@@ -44,14 +44,14 @@ export type Bloco = { nome: string; entrada: "janela" | "cheia"; saida: "janela"
 export const BLOCOS: Bloco[] = [
   { nome: "Transição lojas", entrada: "janela", saida: "janela", ate: 53.095, telas: [{ id: "05", de: 48.006, ate: 53.095, fala: "" }] },
   { nome: "Cafezinho", entrada: "janela", saida: "janela", ate: 72.406, telas: [{ id: "07", de: 60.519, ate: 68.1, fala: "Está no cafezinho, está no bolo" }, { id: "08", de: 68.1, ate: 72.406, fala: "e está nas pessoas que conhecem o nosso cliente pelo nome." }] },
-  { nome: "Resultados", entrada: "janela", saida: "janela", ate: 147.856, telas: [{ id: "11", de: 79.121, ate: 88.6, fala: "(trilha)" }, { id: "13", de: 88.6, ate: 98.4, fala: "(trilha)" }, { id: "12", de: 98.4, ate: 102.9, fala: "Chegando a milhares de casas em todo o país." }, { id: "14", de: 102.9, ate: 110.4, fala: "(trilha)" }, { id: "15", de: 110.4, ate: 119.0, fala: "Fortalecendo a nossa forma de agilizar," }, { id: "16", de: 119.0, ate: 128.9, fala: "acolher e atender cada um." }, { id: "17", de: 128.9, ate: 134.3, fala: "Afinal, o cliente é o nosso principal ativo." }, { id: "18", de: 134.3, ate: 141.0, fala: "E o resultado de tudo isso justifica novos investimentos para crescermos juntos." }, { id: "19", de: 141.0, ate: 147.856, fala: "(trilha)" }] },
-  { nome: "Pessoas", entrada: "janela", saida: "janela", ate: 209.501, telas: [{ id: "21", de: 157.324, ate: 163.604, fala: "" }, { id: "22", de: 163.604, ate: 171.335, fala: "" }, { id: "23", de: 171.335, ate: 177.615, fala: "" }, { id: "24", de: 177.615, ate: 182.447, fala: "" }, { id: "25", de: 182.447, ate: 189.693, fala: "" }, { id: "26", de: 189.693, ate: 195.973, fala: "" }, { id: "27", de: 195.973, ate: 203.704, fala: "" }, { id: "28", de: 203.704, ate: 209.501, fala: "" }] },
-  { nome: "Números do negócio", entrada: "janela", saida: "janela", ate: 236.403, telas: [{ id: "30", de: 217.759, ate: 224.132, fala: "" }, { id: "31", de: 224.132, ate: 229.138, fala: "" }, { id: "32", de: 229.138, ate: 236.403, fala: "" }] },
-  { nome: "Recortes", entrada: "janela", saida: "janela", ate: 250.709, telas: [{ id: "34", de: 241.6, ate: 250.709, fala: "" }] },
-  { nome: "IA", entrada: "janela", saida: "janela", ate: 290.165, telas: [{ id: "37", de: 259.384, ate: 271.0, fala: "de agilizar as jornadas," }, { id: "38", de: 271.0, ate: 281.6, fala: "de melhorar experiências" }, { id: "39", de: 281.6, ate: 290.165, fala: "e de ganhar tempo para focar no que realmente importa:" }] },
-  // 40 AgêncIA: "só trilha" entre a fala da Marina e o IPO; na v2 o espaço dela (296,2–300,3 s) está com takes da NYSE por baixo.
-  { nome: "AgêncIA", entrada: "janela", saida: "janela", ate: 300.9, telas: [{ id: "40", de: 296.171, ate: 300.9, fala: "(só trilha)" }] },
-  { nome: "Mídia", entrada: "janela", saida: "janela", ate: 336.253, telas: [{ id: "46", de: 315.023, ate: 325.6, fala: "pelos principais investidores do mundo." }, { id: "47", de: 325.6, ate: 336.253, fala: "Além da comprovação da solidez da nossa governança. Tudo isso confirmou que estamos no caminho certo." }] },
+  { nome: "Resultados", entrada: "janela", saida: "janela", ate: 149.149, telas: [{ id: "11", de: 79.121, ate: 88.6, fala: "(trilha)" }, { id: "13", de: 88.6, ate: 98.4, fala: "(trilha)" }, { id: "12", de: 98.4, ate: 102.9, fala: "Chegando a milhares de casas em todo o país." }, { id: "14", de: 102.9, ate: 111.6, fala: "(trilha)" }, { id: "15", de: 111.6, ate: 120.4, fala: "Fortalecendo a nossa forma de agilizar," }, { id: "16", de: 120.4, ate: 130.4, fala: "acolher e atender cada um." }, { id: "17", de: 130.4, ate: 135.6, fala: "Afinal, o cliente é o nosso principal ativo." }, { id: "18", de: 135.6, ate: 142.2, fala: "E o resultado de tudo isso justifica novos investimentos para crescermos juntos." }, { id: "19", de: 142.2, ate: 149.149, fala: "(trilha)" }] },
+  { nome: "Pessoas", entrada: "janela", saida: "janela", ate: 218.051, telas: [{ id: "21", de: 158.617, ate: 166.7, fala: "Pessoas que sabem a importância da nossa luta" }, { id: "22", de: 166.7, ate: 173.8, fala: "e que se permitem superar desafios" }, { id: "23", de: 173.8, ate: 180.9, fala: "para crescer na jornada ao lado dos nossos clientes." }, { id: "24", de: 180.9, ate: 190.7, fala: "Sempre alinhando os seus objetivos aos da empresa." }, { id: "25", de: 190.7, ate: 198.6, fala: "Porque aqui a fórmula é simples." }, { id: "26", de: 198.6, ate: 204.8, fala: "Você cresce, o Agibank cresce com você." }, { id: "27", de: 204.8, ate: 212.5, fala: "(trilha)" }, { id: "28", de: 212.5, ate: 218.051, fala: "(trilha)" }] },
+  { nome: "Números do negócio", entrada: "janela", saida: "janela", ate: 244.953, telas: [{ id: "30", de: 226.309, ate: 232.682, fala: "(trilha)" }, { id: "31", de: 232.682, ate: 237.688, fala: "(trilha)" }, { id: "32", de: 237.688, ate: 244.953, fala: "(trilha)" }] },
+  { nome: "Recortes", entrada: "janela", saida: "janela", ate: 259.259, telas: [{ id: "34", de: 250.15, ate: 259.259, fala: "que se conquista, evolui e fica marcado ao redor do mundo." }] },
+  { nome: "IA", entrada: "janela", saida: "janela", ate: 298.715, telas: [{ id: "37", de: 268.226, ate: 279.55, fala: "de agilizar as jornadas," }, { id: "38", de: 279.55, ate: 290.15, fala: "de melhorar experiências" }, { id: "39", de: 290.15, ate: 298.715, fala: "e de ganhar tempo para focar no que realmente importa:" }] },
+  // 40 AgêncIA: "só trilha" entre a fala da Marina e o IPO; na VS04 o espaço dela (304,7–308,9 s) está com takes da NYSE por baixo.
+  { nome: "AgêncIA", entrada: "janela", saida: "janela", ate: 309.45, telas: [{ id: "40", de: 304.72, ate: 309.45, fala: "(só trilha)" }] },
+  { nome: "Mídia", entrada: "janela", saida: "janela", ate: 344.803, telas: [{ id: "46", de: 323.573, ate: 334.15, fala: "pelos principais investidores do mundo." }, { id: "47", de: 334.15, ate: 344.803, fala: "Além da comprovação da solidez da nossa governança. Tudo isso confirmou que estamos no caminho certo." }] },
 ];
 
 export const GCS_VS03 = [
@@ -60,7 +60,7 @@ export const GCS_VS03 = [
   { quem: "grazi" as const, de: 28.07, ate: 32.6 },
 ];
 const ABERTURA_FIM = 3.71;
-const ASSINATURA_DE = 359.651; // início do trecho final sem imagem do export
+const ASSINATURA_DE = 368.201; // início do trecho final sem imagem do export
 
 /* --------------------------------------------------------------- componentes */
 
