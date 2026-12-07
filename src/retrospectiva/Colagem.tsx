@@ -144,16 +144,16 @@ export const JANELAS_14: Janela[] = [
   comEm(reel("Instagram_1.mp4", 1380, 930, 300, 0.75, 6), 14),
   // meio: Simone Mendes → Santos → varal → São João, cada manchete com as imagens dela
   comEm(filme("AGIBANK_HERO_30s_16x9_ON_YT_1.mp4", -40, 560, 600, 1, 5), 0),
-  manchete("meio", 430, 250, 8),
-  comEm(reel("santos-2.mp4", 960, 330, 300, 1, 21), 28),
-  manchete("ge", 1490, 290, 46),
-  comEm(filme("santos-1.mp4", 990, 810, 600, 1, 24), 64),
-  manchete("maquina", 470, 790, 82),
-  comEm(filme("SJT.mp4", 2010, 560, 600, 1, 19), 100),
-  manchete("maranhense", 1470, 800, 118),
+  manchete("meio", 430, 250, 6),
+  comEm(reel("santos-2.mp4", 960, 330, 300, 1, 21), 22),
+  manchete("ge", 1490, 290, 36),
+  comEm(filme("santos-1.mp4", 990, 810, 600, 1, 24), 52),
+  manchete("maquina", 470, 790, 66),
+  comEm(filme("SJT.mp4", 2010, 560, 600, 1, 19), 82),
+  manchete("maranhense", 1470, 800, 96),
   // frente (z 1.3, fora de foco)
   comEm(filme("SJT.mp4", -260, 960, 520, 1.3, 2), 20),
-  comEm(reel("santos-3.mp4", 2330, 520, 260, 1.3, 33), 136),
+  comEm(reel("santos-3.mp4", 2330, 520, 260, 1.3, 33), 110),
 ];
 
 /* ------------------------------------------------------------ cena 27 */

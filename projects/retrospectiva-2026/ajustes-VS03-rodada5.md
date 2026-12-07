@@ -39,3 +39,48 @@ Dentro de cada bloco, as telas mantêm a proporção da lista do Premiere, com d
 
 - A tela 40 (AgêncIA) não entrou na v2. Se ela deve voltar, precisa de um trecho na montagem.
 - O preto de 248,3–250,7 s é curto (2,4 s); a 34 começa antes, sobre o vídeo, para caber a frase e os recortes.
+
+## Rodada 5b · cada tela na fala dela (2026-12-07)
+
+Sem transcrição automática aqui, as falas foram achadas cruzando o áudio da montagem nova com a VS02 de 4:39
+(`MONTAGEM_VS03.mp4`, onde cada tela já tinha a fala anotada): cada segundo da v2 foi casado com o trecho de
+origem. As falas ficaram inteiras; o Premiere abriu trilha entre elas.
+
+| Tela | Fala (roteiro) | Fala na v2 (s) | Tela na v2 (s) | Cabe? |
+|---|---|---|---|---|
+| 07 | Está no cafezinho, está no bolo | 60,0 | 60,5–68,1 | sim |
+| 08 | e está nas pessoas… pelo nome | 68,1–72,9 | 68,1–72,4 | sim |
+| 11 | (trilha) | — | 79,1–88,6 | sim |
+| 13 | (trilha) | — | 88,6–98,4 | sim (passou para antes da 12) |
+| 12 | Chegando a milhares de casas em todo o país | 99,1–102,3 | 98,4–102,9 | sim |
+| 14 | (trilha) | — | 102,9–110,4 | **justo**: 7,5 s para 4 manchetes (ideal 9–10 s) |
+| 15 | Fortalecendo a nossa forma de agilizar | 110,8 | 110,4–119,0 | sim |
+| 16 | acolher e atender cada um | 119,6 | 119,0–128,9 | sim |
+| 17 | Afinal, o cliente é o nosso principal ativo | 129,6–133,4 | 128,9–134,3 | sim |
+| 18 | E o resultado de tudo isso… | 134,7–140,8 | 134,3–141,0 | sim |
+| 19 | (trilha) | — | 141,0–147,9 | sim |
+| 21 | Pessoas que sabem a importância da nossa luta | 156,7 | 157,3–163,6 | **não** |
+| 22 | e que se permitem superar desafios | 159,9 | 163,6–171,3 | **não** |
+| 23 | para crescer na jornada… | 162,9 | 171,3–177,6 | **não** |
+| 24 | Sempre alinhando os seus objetivos… | 165,8–169,4 | 177,6–182,4 | **não** |
+| 25 | Porque aqui a fórmula é simples | 182,6 | 182,4–189,7 | sim |
+| 26 | Você cresce, o Agibank cresce com você | 190,5 | 189,7–196,0 | sim |
+| 27, 28 | (trilha) | — | 196,0–209,5 | sim |
+| 30–32 | (trilha) | — | 217,8–236,4 | sim |
+| 34 | que se conquista, evolui e fica marcado… | 242,0–246,9 | 241,6–250,7 | sim |
+| 37 | de agilizar as jornadas | 257,4 | 259,4–271,0 | sim |
+| 38 | de melhorar experiências | 274,1 | 271,0–281,6 | sim |
+| 39 | e de ganhar tempo… realmente importa | termina em 290,8 (início não confirmado) | 281,6–290,2 | sim |
+| 40 | (só trilha) | 296,2–300,3 | 296,2–300,9 | **justo**: 4,7 s (ideal 6 s) e cobre os takes da NYSE |
+| 46 | pelos principais investidores do mundo | 313,8 | 315,0–325,6 | **justo**: 10,6 s para 5 veículos (ideal 13 s) |
+| 47 | Além da comprovação… caminho certo | 325,7–336,4 | 325,6–336,3 | sim |
+
+### Onde precisa remontar
+
+1. **Pessoas, 21–24 (o principal):** as quatro falas estão coladas, em 12 s (156,7–169,4 s); depois vêm 13 s só de
+   trilha. Cada tela pede ~6 s de leitura. Pedido: abrir **~3 s de trilha depois de cada uma das falas 21, 22 e 23**
+   (+9 s) e reduzir a trilha depois da 24 (169–182 s) o quanto quiser.
+2. **40 AgêncIA:** o espaço existe (296,2–300,3 s), mas os takes da NYSE estão nele e a tela os cobre. Pedido: abrir
+   **~2 s de trilha** ali e passar a NYSE para depois da tela.
+3. **46:** **+2,5 s** de trilha entre "pelos principais investidores do mundo" e "Além da comprovação…".
+4. **14 (colagem):** **+2 s** de trilha entre "Chegando a milhares de casas…" (102,3 s) e "Fortalecendo…" (110,8 s).
