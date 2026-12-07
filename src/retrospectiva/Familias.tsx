@@ -551,8 +551,8 @@ export const TransicaoAto: React.FC<{ fundo?: string; children?: React.ReactNode
 );
 
 /** Cena 19: bonequinhos acendendo DENTRO do mapa do Brasil (pontos sorteados no interior do mapa, com margem). */
-const BR = { x: 710, y: 470, s: 500 };
-const BONECOS: [number, number][] = [
+export const BR = { x: 710, y: 470, s: 500 };
+export const BONECOS: [number, number][] = [
   [198, 60], [102, 78], [258, 96], [156, 102], [336, 108], [390, 126], [192, 150], [282, 156], [438, 162], [54, 168],
   [114, 174], [336, 180], [162, 204], [222, 204], [366, 228], [312, 246], [252, 252], [414, 270], [282, 300], [360, 300],
   [228, 324], [336, 354], [270, 402], [252, 456],

@@ -27,18 +27,25 @@ import f46 from "./46.json";
 import f47 from "./47.json";
 
 /**
- * Rodada 5 (pedido do time: "padronizar todas as telas"): as telas de faixa (07, 12, 18, 31) perdem as
- * faixas azul/verde e ficam no cinza claro sólido, como as demais. Texto sobre cinza claro: azul escuro.
+ * Rodada 5 (pedidos do time: "padronizar todas as telas" e "texto em azul Agibank"): as telas de faixa
+ * (07, 12, 18, 31) perdem as faixas azul/verde e ficam no cinza claro sólido, como as demais; o número-herói
+ * ganha o módulo azul das outras telas (texto branco) e o resto do texto fica em azul Agibank.
  */
 function soCinza(l: LayoutFigma): LayoutFigma {
   const branco = /^(#fff(fff)?|white)$/i;
-  const elementos = l.elementos
-    .filter((e, i) => !(i > 0 && e.tipo === "svg" && e.caixa[2] >= 1200))
-    .map((e) =>
-      e.tipo === "texto"
-        ? branco.test(e.cor) ? { ...e, cor: cor.azulEscuro } : e
-        : { ...e, markup: e.markup.replace(/(fill|stroke)="(white|#fff(fff)?)"/gi, `$1="${cor.azulEscuro}"`) },
-    );
+  const base = l.elementos.filter((e, i) => !(i > 0 && e.tipo === "svg" && e.caixa[2] >= 1200));
+  const textos = base.filter((e): e is Extract<typeof e, { tipo: "texto" }> => e.tipo === "texto");
+  const heroi = textos.filter((e) => /\d/.test(e.s) && !/^20\d\d$/.test(e.s)).sort((a, b) => b.fs - a.fs)[0];
+  const elementos: LayoutFigma["elementos"] = [];
+  base.forEach((e) => {
+    if (e === heroi) {
+      const [x, y, w, h] = e.caixa;
+      const m = { x: x - 44, y: y - 30, w: w + 88, h: h + 60 };
+      elementos.push({ tipo: "svg", caixa: [m.x, m.y, m.w, m.h], markup: `<rect x="${m.x}" y="${m.y}" width="${m.w}" height="${m.h}" rx="16" fill="${cor.azul}"/>` });
+      elementos.push({ ...e, cor: cor.branco });
+    } else if (e.tipo === "texto") elementos.push(branco.test(e.cor) ? { ...e, cor: cor.azul } : e);
+    else elementos.push({ ...e, markup: e.markup.replace(/(fill|stroke)="(white|#fff(fff)?)"/gi, `$1="${cor.azul}"`) });
+  });
   return { ...l, elementos };
 }
 

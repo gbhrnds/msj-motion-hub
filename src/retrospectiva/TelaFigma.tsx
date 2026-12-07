@@ -227,14 +227,16 @@ export const coreografia = (id: string, l: LayoutFigma, inicio: number): Plano[]
     const hero = maior(conteudo, true);
     if (hero !== undefined) {
       const [hx, hy, hw] = E[hero].caixa;
-      const rotulo = conteudo.filter((i) => !nota(i) && E[i].caixa[1] < hy - 10 && E[i].caixa[0] < hx + hw);
+      const rotulo = conteudo.filter((i) => E[i].tipo === "texto" && !nota(i) && E[i].caixa[1] < hy - 10 && E[i].caixa[0] < hx + hw);
       const temRotulo = rotulo.length > 0;
       rotulo.forEach((i) => (P[i].em = F));
       P[hero].em = F + (temRotulo ? 8 : 0);
       P[hero].conta = true;
+      // módulo azul do número (rodada 5): surge 3 quadros antes do número
+      idx.filter((j) => E[j].tipo === "svg" && P[j].papel === "modulo" && dentroCaixa(l, hero, j)).forEach((j) => (P[j].em = P[hero].em - 3));
       let k = 0;
       conteudo
-        .filter((i) => i !== hero && !rotulo.includes(i))
+        .filter((i) => i !== hero && !rotulo.includes(i) && !(E[i].tipo === "svg" && dentroCaixa(l, hero, i)))
         .forEach((i) => {
           if (nota(i)) P[i].em = P[hero].em + 34; // comparativo por último
           else P[i].em = P[hero].em + 14 + 4 * k++; // complemento, à direita
@@ -332,6 +334,34 @@ export const coreografia = (id: string, l: LayoutFigma, inicio: number): Plano[]
           f += E[i].tipo === "texto" && fs(i) >= 90 ? 8 : 5;
         });
     }
+  }
+
+  if (id === "24") {
+    // rodada 5: o logo "tô de dono." se escreve inteiro (linha a linha, letra a letra) antes do número e da frase
+    const letras = conteudo.filter((i) => E[i].tipo === "svg" && E[i].caixa[0] + E[i].caixa[2] < 600 && E[i].caixa[1] > 300);
+    const linhas: number[][] = [];
+    [...letras].sort((a, b) => E[a].caixa[1] + E[a].caixa[3] - (E[b].caixa[1] + E[b].caixa[3])).forEach((i) => {
+      const bi = E[i].caixa[1] + E[i].caixa[3];
+      const l0 = linhas.find((ln) => Math.abs(E[ln[0]].caixa[1] + E[ln[0]].caixa[3] - bi) < 40);
+      if (l0) l0.push(i); else linhas.push([i]);
+    });
+    let k = 0;
+    linhas.forEach((ln) => {
+      const base = Math.max(...ln.map((i) => E[i].caixa[1] + E[i].caixa[3]));
+      const topo = Math.min(...ln.map((i) => E[i].caixa[1]));
+      ln.sort((a, b) => E[a].caixa[0] - E[b].caixa[0]).forEach((i) => {
+        P[i] = { ...P[i], papel: "coluna", em: inicio + 2 + k++ * 3, corte: [E[i].caixa[0] - 30, E[i].caixa[2] + 60, base + 4], sobe: (base - topo) * 1.1 };
+      });
+    });
+    let f = inicio + 2 + k * 3 + 14;
+    conteudo
+      .filter((i) => !letras.includes(i))
+      .sort((a, b) => P[a].em - P[b].em)
+      .forEach((i) => {
+        P[i].em = f;
+        if (E[i].tipo === "texto" && digitos(i) && fs(i) >= 90) P[i].conta = true;
+        f += 5;
+      });
   }
 
   if (fam === "pilulas") {
@@ -600,7 +630,8 @@ export const TelaFigmaAnimada: React.FC<{
   const l = LAYOUTS_FIGMA[id];
   const planos = React.useMemo(() => coreografia(id, l, inicio), [id, l, inicio]);
   const noticias = FAMILIA[id] === "noticias";
-  const emLista = noticias ? Math.max(...planos.filter((p) => p.papel === "texto").map((p) => p.em)) + 6 : 0;
+  // rodada 5: a frase e os veículos sobem juntos, já no empurrão da janela
+  const emLista = noticias ? Math.min(...planos.filter((p) => p.papel === "texto").map((p) => p.em)) + 2 : 0;
   const cards = React.useMemo(() => (noticias ? (id === "34" ? CARDS_34 : cardsDoLayout(l)) : []), [noticias, id, l]);
   return (
     <AbsoluteFill>

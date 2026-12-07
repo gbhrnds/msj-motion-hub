@@ -6,7 +6,7 @@ import { quebraBoa } from "../brand/quebraDeLinha";
 import { fontFamily } from "../fonts";
 import { Icone } from "../brand/Icone";
 import { cor } from "../brand/theme";
-import { F03, F10, F11, F17, ListaMidia, LISTA, MATERIAS, Materia, MoscaF, ModoMascara, TelaDividida, TransicaoAto, Ilustra19 } from "./Familias";
+import { F03, F10, F11, F17, ListaMidia, LISTA, MATERIAS, Materia, MoscaF, ModoMascara, TelaDividida, TransicaoAto, Ilustra19, BONECOS } from "./Familias";
 import { GRAFICOS, GraficoComparativo } from "./Graficos";
 import { L07, L12, L16, L18, L24, L31, L37, L38, L39, L40 } from "./Letterings";
 import { JULIANO, MARINA, Painel, ret } from "./Hibrida";
@@ -66,8 +66,10 @@ export const Ilustra05Lojas: React.FC = () => {
   const { fps } = useVideoConfig();
   const abre = prog(t, 4, 70, Easing.bezier(0.45, 0, 0.15, 1));
   const s = 3.2 + (1 - 3.2) * abre;
-  const vira = 96; // as lojas se afastam e a do centro vira a ilustração
-  const ilu = spring({ frame: t - (vira + 8), fps, config: { damping: 13, stiffness: 120, mass: 0.9 } });
+  const vira = 92; // rodada 5: as lojas se juntam no centro e formam a ilustração (nenhuma sai da tela)
+  const junta = 18;
+  const forma = vira + junta - 4; // a ilustração nasce quando as lojas chegam
+  const ilu = spring({ frame: t - forma, fps, config: { damping: 12, stiffness: 130, mass: 0.8 } });
   return (
     <AbsoluteFill>
       <AbsoluteFill style={{ transformOrigin: "960px 540px", transform: `scale(${s})` }}>
@@ -76,17 +78,19 @@ export const Ilustra05Lojas: React.FC = () => {
           const nasce = prog(t, centro ? 0 : 6 + (d / 100) * 2.6, 12, Easing.bezier(0.34, 1.56, 0.64, 1));
           if (nasce <= 0) return null;
           const acende = prog(t, 26 + (d / 100) * 3.2, 12, EM_TELA);
-          const sai = prog(t, vira + (centro ? 0 : (1 - d / 1100) * 8), 16, Easing.bezier(0.5, 0, 0.75, 0));
-          if (centro && t >= vira + 8) return null; // a ilustração assume o lugar
-          const k = centro ? 1 + 0.5 * sai : 1 - sai;
-          const fx = centro ? 0 : ((x - 960) / Math.max(d, 1)) * 700 * sai;
-          const fy = centro ? 0 : ((y - 540) / Math.max(d, 1)) * 700 * sai;
+          // as mais próximas partem primeiro; todas chegam juntas ao centro
+          const vai = prog(t, vira + (d / 1100) * 4, junta - (d / 1100) * 4, Easing.bezier(0.6, 0, 0.3, 1));
+          if (t >= forma + 3) return null; // a ilustração assume o lugar
+          const k = centro ? 1 + 0.4 * vai : 1 - 0.65 * vai;
+          const fx = (960 - x) * vai;
+          const fy = (540 - y) * vai;
           return (
             <div
               key={i}
               style={{
                 position: "absolute", left: x - GRADE.tam / 2 + fx, top: y - GRADE.tam / 2 + fy,
                 transform: `scale(${(0.4 + 0.6 * nasce) * k})`, transformOrigin: "50% 50%",
+                zIndex: centro ? 2 : 1,
               }}
             >
               <Icone arquivo="brand/icons/novos/store.svg" cor={interpolateColors(acende, [0, 1], [cor.verde, cor.azul])} tamanho={GRADE.tam} />
@@ -94,12 +98,12 @@ export const Ilustra05Lojas: React.FC = () => {
           );
         })}
       </AbsoluteFill>
-      {t >= vira + 8 ? (
+      {t >= forma ? (
         <Img
           src={staticFile(LOJA.src)}
           style={{
             position: "absolute", left: 960 - LOJA_G.w / 2, top: 540 - LOJA_G.h / 2, width: LOJA_G.w, height: LOJA_G.h,
-            transform: `scale(${0.25 + 0.75 * ilu})`, transformOrigin: "50% 50%",
+            transform: `scale(${0.2 + 0.8 * ilu})`, transformOrigin: "50% 50%",
           }}
         />
       ) : null}
@@ -139,6 +143,44 @@ export const Ilustra28: React.FC = () => {
         );
       })}
     </svg>
+  );
+};
+
+/**
+ * Rodada 5 · cena 19 (referência: mapa do "Welcome to Nu"): câmera fechada no Brasil ainda apagado (azul médio);
+ * o país acende numa onda do centro para as bordas com um impulso de câmera, os bonequinhos pipocam do centro
+ * para fora e a câmera abre até o mapa inteiro.
+ */
+const BR19 = { x: 710, y: 290, s: 500 };
+const ORDEM19 = BONECOS.map((q, i) => ({ i, d: Math.hypot(q[0] - 260, q[1] - 230) })).sort((a, b) => a.d - b.d).map((o) => o.i);
+export const Ilustra19Acende: React.FC = () => {
+  const t = useT();
+  const { fps } = useVideoConfig();
+  const onda = prog(t, 4, 24, Easing.bezier(0.3, 0, 0.2, 1));
+  const impulso = Math.sin(Math.PI * prog(t, 8, 16, Easing.inOut(Easing.sin)));
+  const abre = prog(t, 30, 70, Easing.bezier(0.45, 0, 0.15, 1));
+  const deriva = 1 + 0.03 * prog(t, 100, 120, Easing.linear);
+  const esc = (2.5 + (1 - 2.5) * abre) * (1 + 0.12 * impulso) * deriva;
+  const mapa = (c: string, clip?: string) => (
+    <div style={{ position: "absolute", left: BR19.x, top: BR19.y, width: BR19.s, height: BR19.s, clipPath: clip }}>
+      <Icone arquivo="brand/icons/novos/brazil-map.svg" cor={c} tamanho={BR19.s} />
+    </div>
+  );
+  return (
+    <AbsoluteFill style={{ transformOrigin: "960px 540px", transform: `scale(${esc})` }}>
+      {mapa(cor.azulMedio)}
+      {onda > 0 ? mapa(cor.azul, `circle(${(onda * 380).toFixed(1)}px at 250px 260px)`) : null}
+      {BONECOS.map(([x, y], i) => {
+        const em = 26 + Math.round(9 * Math.sqrt(ORDEM19.indexOf(i)));
+        if (t < em) return null;
+        const k = spring({ frame: t - em, fps, config: { damping: 9, stiffness: 230, mass: 0.6 } });
+        return (
+          <div key={i} style={{ position: "absolute", left: BR19.x + x - 18, top: BR19.y + y - 18, transform: `translateY(${(1 - k) * 14}px) scale(${k})`, transformOrigin: "50% 100%" }}>
+            <Icone arquivo="brand/icons/user.svg" cor={i % 3 === 0 ? cor.branco : cor.verde} tamanho={36} />
+          </div>
+        );
+      })}
+    </AbsoluteFill>
   );
 };
 

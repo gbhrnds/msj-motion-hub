@@ -99,3 +99,36 @@ origem. As falas ficaram inteiras; o Premiere abriu trilha entre elas.
 
 Telas sincadas na VS04: 21 158,6 · 22 166,7 · 23 173,8 · 24 180,9 · 25 190,7 · 26 198,6 · 27 204,8 · 28 212,5;
 40 em 304,7–309,5 (sobre a NYSE); 46 até 334,15 (a 47 fala em 334,3); assinatura em 368,2.
+
+## Rodada 6 · montagem VS05 (2026-12-07)
+
+`MONTAGEM_VS05_RETROSPECTIVA_2026.mp4` (9351 quadros, 390,0 s). Clipes com mais começo e fim para animar entrada e saída.
+
+### Transições
+Cada bloco agora tem três marcas (`Sinc03.tsx`, tipo `Bloco`):
+- `janela`: a imagem começa a encolher logo que a fala termina (pontos marcados no player);
+- `volta`: a imagem começa a subir e crescer para estar cheia no início da fala seguinte;
+- `preto`: o trecho sem imagem do export; a janela congela o último quadro antes dele, então o preto nunca aparece dentro dela.
+
+| Bloco | Encolhe (s) | Telas (s) | Volta (s) |
+|---|---|---|---|
+| 05 lojas | 47,44 | 48,0–53,1 | padrão |
+| 07–08 | 60,24 | 60,5–72,4 | padrão |
+| 11–19 | 78,76 | 79,1–151,2 | padrão |
+| 21–28 | padrão | 160,6–220,1 | padrão |
+| 30–32 | 228,02 | 228,3–247,0 | padrão |
+| 34 | 251,87 | 252,2–262,9 | 262,61 |
+| 37–39 | 269,93 | 270,2–302,4 | 302,15 |
+| 40 AgêncIA | 306,52 | 306,8–314,2 (preto de 7,4 s) | padrão |
+| 46–47 | 332,67 | 333,0–358,3 | padrão |
+| Assinatura | — | 381,7 (preto de 8,3 s) | — |
+
+### Comentários do player
+| Pedido | Feito |
+|---|---|
+| Telas simples sem padrão (07, 12, 18, 31) | número principal num módulo azul (cantos 16 px) com texto branco; demais textos em azul Agibank |
+| "Texto azul agibank" (65, 99, 100, 138, 234 s) | textos sobre cinza claro em azul Agibank. **Exceção pedida pelo dono do projeto**: o CLAUDE.md diz azul escuro sobre cinza claro |
+| 05: as lojas se juntam para formar a ilustração | as lojas convergem para o centro (escalonadas pela distância) e viram a loja agi |
+| 19: câmera com mais impacto quando o Brasil acende | o mapa acende em onda a partir do centro, câmera com impulso e abertura, bonecos surgem do centro para fora |
+| 24: terminar o logo Tô de Dono antes do resto | letras do logo entram primeiro; número e texto começam depois |
+| 46: lettering entra de baixo para cima junto com os canais | frase e lista sobem juntas |

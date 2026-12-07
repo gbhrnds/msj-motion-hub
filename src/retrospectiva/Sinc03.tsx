@@ -23,7 +23,7 @@ import { LAYOUTS_FIGMA } from "./figma";
  * fora dos blocos a camada é transparente.
  */
 
-export const MONTAGEM3 = { src: "projects/retrospectiva-2026/montagem/MONTAGEM_VS04_RETROSPECTIVA_2026.mp4", frames: 8997 };
+export const MONTAGEM3 = { src: "projects/retrospectiva-2026/montagem/MONTAGEM_VS05_RETROSPECTIVA_2026.mp4", frames: 9351 };
 const FPS = 24000 / 1001;
 const q = (s: number) => Math.round(s * FPS);
 
@@ -37,21 +37,22 @@ const mix = (a: number, b: number, p: number) => a + (b - a) * p;
 /* ------------------------------------------------------------------ timeline */
 
 export type Tela = { id: string; de: number; ate: number; fala: string };
-export type Bloco = { nome: string; entrada: "janela" | "cheia"; saida: "janela" | "corte"; telas: Tela[]; ate: number };
+/** `preto`: trecho sem imagem do export. `janela`: quando a fala termina e a imagem começa a encolher (s).
+ *  `volta`: quando a imagem começa a voltar, para estar cheia no início da fala seguinte (s). */
+export type Bloco = { nome: string; entrada: "janela" | "cheia"; saida: "janela" | "corte"; telas: Tela[]; ate: number; preto: [number, number]; janela?: number; volta?: number };
 
 /** Tempos da MONTAGEM_VS03_RETROSPECTIVA_2026 exportada (2026-12-06): cada bloco ocupa o trecho sem imagem do export;
  *  dentro dele, as telas dividem o tempo na proporção da lista do Premiere. 40 fica sozinha (decisão do time). */
 export const BLOCOS: Bloco[] = [
-  { nome: "Transição lojas", entrada: "janela", saida: "janela", ate: 53.095, telas: [{ id: "05", de: 48.006, ate: 53.095, fala: "" }] },
-  { nome: "Cafezinho", entrada: "janela", saida: "janela", ate: 72.406, telas: [{ id: "07", de: 60.519, ate: 68.1, fala: "Está no cafezinho, está no bolo" }, { id: "08", de: 68.1, ate: 72.406, fala: "e está nas pessoas que conhecem o nosso cliente pelo nome." }] },
-  { nome: "Resultados", entrada: "janela", saida: "janela", ate: 149.149, telas: [{ id: "11", de: 79.121, ate: 88.6, fala: "(trilha)" }, { id: "13", de: 88.6, ate: 98.4, fala: "(trilha)" }, { id: "12", de: 98.4, ate: 102.9, fala: "Chegando a milhares de casas em todo o país." }, { id: "14", de: 102.9, ate: 111.6, fala: "(trilha)" }, { id: "15", de: 111.6, ate: 120.4, fala: "Fortalecendo a nossa forma de agilizar," }, { id: "16", de: 120.4, ate: 130.4, fala: "acolher e atender cada um." }, { id: "17", de: 130.4, ate: 135.6, fala: "Afinal, o cliente é o nosso principal ativo." }, { id: "18", de: 135.6, ate: 142.2, fala: "E o resultado de tudo isso justifica novos investimentos para crescermos juntos." }, { id: "19", de: 142.2, ate: 149.149, fala: "(trilha)" }] },
-  { nome: "Pessoas", entrada: "janela", saida: "janela", ate: 218.051, telas: [{ id: "21", de: 158.617, ate: 166.7, fala: "Pessoas que sabem a importância da nossa luta" }, { id: "22", de: 166.7, ate: 173.8, fala: "e que se permitem superar desafios" }, { id: "23", de: 173.8, ate: 180.9, fala: "para crescer na jornada ao lado dos nossos clientes." }, { id: "24", de: 180.9, ate: 190.7, fala: "Sempre alinhando os seus objetivos aos da empresa." }, { id: "25", de: 190.7, ate: 198.6, fala: "Porque aqui a fórmula é simples." }, { id: "26", de: 198.6, ate: 204.8, fala: "Você cresce, o Agibank cresce com você." }, { id: "27", de: 204.8, ate: 212.5, fala: "(trilha)" }, { id: "28", de: 212.5, ate: 218.051, fala: "(trilha)" }] },
-  { nome: "Números do negócio", entrada: "janela", saida: "janela", ate: 244.953, telas: [{ id: "30", de: 226.309, ate: 232.682, fala: "(trilha)" }, { id: "31", de: 232.682, ate: 237.688, fala: "(trilha)" }, { id: "32", de: 237.688, ate: 244.953, fala: "(trilha)" }] },
-  { nome: "Recortes", entrada: "janela", saida: "janela", ate: 259.259, telas: [{ id: "34", de: 250.15, ate: 259.259, fala: "que se conquista, evolui e fica marcado ao redor do mundo." }] },
-  { nome: "IA", entrada: "janela", saida: "janela", ate: 298.715, telas: [{ id: "37", de: 268.226, ate: 279.55, fala: "de agilizar as jornadas," }, { id: "38", de: 279.55, ate: 290.15, fala: "de melhorar experiências" }, { id: "39", de: 290.15, ate: 298.715, fala: "e de ganhar tempo para focar no que realmente importa:" }] },
-  // 40 AgêncIA: "só trilha" entre a fala da Marina e o IPO; na VS04 o espaço dela (304,7–308,9 s) está com takes da NYSE por baixo.
-  { nome: "AgêncIA", entrada: "janela", saida: "janela", ate: 309.45, telas: [{ id: "40", de: 304.72, ate: 309.45, fala: "(só trilha)" }] },
-  { nome: "Mídia", entrada: "janela", saida: "janela", ate: 344.803, telas: [{ id: "46", de: 323.573, ate: 334.15, fala: "pelos principais investidores do mundo." }, { id: "47", de: 334.15, ate: 344.803, fala: "Além da comprovação da solidez da nossa governança. Tudo isso confirmou que estamos no caminho certo." }] },
+  { nome: "Transição lojas", entrada: "janela", saida: "janela", ate: 53.095, preto: [48.006, 53.095], janela: 47.44, telas: [{ id: "05", de: 48.006, ate: 53.095, fala: "(trilha)" }] },
+  { nome: "Cafezinho", entrada: "janela", saida: "janela", ate: 72.406, preto: [60.519, 72.406], janela: 60.24, telas: [{ id: "07", de: 60.519, ate: 68.1, fala: "Está no cafezinho, está no bolo" }, { id: "08", de: 68.1, ate: 72.406, fala: "e está nas pessoas que conhecem o nosso cliente pelo nome." }] },
+  { nome: "Resultados", entrada: "janela", saida: "janela", ate: 151.151, preto: [79.121, 151.151], janela: 78.76, telas: [{ id: "11", de: 79.121, ate: 88.6, fala: "(trilha)" }, { id: "13", de: 88.6, ate: 98.4, fala: "(trilha)" }, { id: "12", de: 98.4, ate: 102.9, fala: "Chegando a milhares de casas em todo o país." }, { id: "14", de: 102.9, ate: 113.6, fala: "(trilha)" }, { id: "15", de: 113.6, ate: 122.4, fala: "Fortalecendo a nossa forma de agilizar," }, { id: "16", de: 122.4, ate: 132.4, fala: "acolher e atender cada um." }, { id: "17", de: 132.4, ate: 137.6, fala: "Afinal, o cliente é o nosso principal ativo." }, { id: "18", de: 137.6, ate: 144.2, fala: "E o resultado de tudo isso justifica novos investimentos para crescermos juntos." }, { id: "19", de: 144.2, ate: 151.151, fala: "(trilha)" }] },
+  { nome: "Pessoas", entrada: "janela", saida: "janela", ate: 220.053, preto: [160.619, 220.053], telas: [{ id: "21", de: 160.619, ate: 168.7, fala: "Pessoas que sabem a importância da nossa luta" }, { id: "22", de: 168.7, ate: 175.8, fala: "e que se permitem superar desafios" }, { id: "23", de: 175.8, ate: 182.9, fala: "para crescer na jornada ao lado dos nossos clientes." }, { id: "24", de: 182.9, ate: 192.7, fala: "Sempre alinhando os seus objetivos aos da empresa." }, { id: "25", de: 192.7, ate: 200.6, fala: "Porque aqui a fórmula é simples." }, { id: "26", de: 200.6, ate: 206.8, fala: "Você cresce, o Agibank cresce com você." }, { id: "27", de: 206.8, ate: 214.5, fala: "(trilha)" }, { id: "28", de: 214.5, ate: 220.053, fala: "(trilha)" }] },
+  { nome: "Números do negócio", entrada: "janela", saida: "janela", ate: 246.955, preto: [228.311, 246.955], janela: 228.02, telas: [{ id: "30", de: 228.311, ate: 234.684, fala: "(trilha)" }, { id: "31", de: 234.684, ate: 239.69, fala: "(trilha)" }, { id: "32", de: 239.69, ate: 246.955, fala: "(trilha)" }] },
+  { nome: "Recortes", entrada: "janela", saida: "janela", ate: 262.86, preto: [258.884, 261.261], janela: 251.87, volta: 262.61, telas: [{ id: "34", de: 252.15, ate: 262.86, fala: "que se conquista, evolui e fica marcado ao redor do mundo." }] },
+  { nome: "IA", entrada: "janela", saida: "janela", ate: 302.4, preto: [270.228, 300.717], janela: 269.93, volta: 302.15, telas: [{ id: "37", de: 270.228, ate: 281.55, fala: "de agilizar as jornadas," }, { id: "38", de: 281.55, ate: 292.15, fala: "de melhorar experiências" }, { id: "39", de: 292.15, ate: 302.4, fala: "e de ganhar tempo para focar no que realmente importa:" }] },
+  { nome: "AgêncIA", entrada: "janela", saida: "janela", ate: 314.189, preto: [306.806, 314.189], janela: 306.52, telas: [{ id: "40", de: 306.806, ate: 314.189, fala: "(só trilha)" }] },
+  { nome: "Mídia", entrada: "janela", saida: "janela", ate: 358.316, preto: [332.958, 358.316], janela: 332.67, telas: [{ id: "46", de: 332.958, ate: 347.4, fala: "pelos principais investidores do mundo." }, { id: "47", de: 347.4, ate: 358.316, fala: "Além da comprovação da solidez da nossa governança. Tudo isso confirmou que estamos no caminho certo." }] },
 ];
 
 export const GCS_VS03 = [
@@ -60,7 +61,7 @@ export const GCS_VS03 = [
   { quem: "grazi" as const, de: 28.07, ate: 32.6 },
 ];
 const ABERTURA_FIM = 3.71;
-const ASSINATURA_DE = 368.201; // início do trecho final sem imagem do export
+const ASSINATURA_DE = 381.715; // início do trecho final sem imagem do export
 
 /* --------------------------------------------------------------- componentes */
 
@@ -139,7 +140,7 @@ const VOLTA_ANTES = 6;
 const mixC = (a: Caixa, b: Caixa, p: number): Caixa => ({ x: mix(a.x, b.x, p), y: mix(a.y, b.y, p), w: mix(a.w, b.w, p), h: mix(a.h, b.h, p), r: mix(a.r, b.r, p) });
 
 /** Cheia → retângulo → quadrado (ou `final`) → empurrada. Sequence começa PRE − EMPURRA quadros antes do empurrão. */
-const EntradaJanela: React.FC<{ desde: number; final?: Caixa }> = ({ desde, final = J }) => {
+const EntradaJanela: React.FC<{ desde: number; final?: Caixa; pretoEm?: number }> = ({ desde, final = J, pretoEm }) => {
   const f = useCurrentFrame();
   const e1 = tw(f, 0, ENCOLHE, morfa);
   const e2 = tw(f, ENCOLHE + PAUSA_RET, QUADRA, morfa);
@@ -152,14 +153,14 @@ const EntradaJanela: React.FC<{ desde: number; final?: Caixa }> = ({ desde, fina
     <AbsoluteFill>
       <AbsoluteFill style={{ backgroundColor: cor.cinzaClaro }} />
       <BlurY v={(p - pAntes) * sobe} id={`bj-${desde}`}>
-        <JanelaVideo x={c.x} y={c.y + p * sobe} w={c.w} h={c.h} r={c.r} desde={desde} congela={f >= ini ? ini - 1 : undefined} />
+        <JanelaVideo x={c.x} y={c.y + p * sobe} w={c.w} h={c.h} r={c.r} desde={desde} congela={f >= Math.min(ini, pretoEm ?? ini) ? Math.min(ini, pretoEm ?? ini) - 1 : undefined} />
       </BlurY>
     </AbsoluteFill>
   );
 };
 
 /** Quadrado sobe de baixo (empurrando os últimos itens) → retângulo → tela cheia, no tempo real da montagem. */
-const SaidaJanela: React.FC<{ desde: number }> = ({ desde }) => {
+const SaidaJanela: React.FC<{ desde: number; pretoAte?: number }> = ({ desde, pretoAte = VOLTA_ANTES }) => {
   const f = useCurrentFrame();
   const p = tw(f, 0, EMPURRA, empurra);
   const pAntes = tw(f - 1, 0, EMPURRA, empurra);
@@ -171,7 +172,7 @@ const SaidaJanela: React.FC<{ desde: number }> = ({ desde }) => {
     <AbsoluteFill>
       {e2 < 1 ? <AbsoluteFill style={{ backgroundColor: cor.cinzaClaro }} /> : null}
       <BlurY v={(p - pAntes) * (1080 - J.y)} id={`bs-${desde}`}>
-        <JanelaVideo x={c.x} y={c.y + dy} w={c.w} h={c.h} r={c.r} desde={desde} congela={f < VOLTA_ANTES ? VOLTA_ANTES : undefined} />
+        <JanelaVideo x={c.x} y={c.y + dy} w={c.w} h={c.h} r={c.r} desde={desde} congela={f < pretoAte ? pretoAte : undefined} />
       </BlurY>
     </AbsoluteFill>
   );
@@ -193,15 +194,17 @@ const CamadaTela: React.FC<{ t: Tela; entra: "empurra" | "fixa"; sai: "empurra" 
 
 /** Telas que saem item a item (letterings do Figma e colagens). As transições ilustradas saem empurradas inteiras. */
 const BlocoSinc: React.FC<{ b: Bloco }> = ({ b }) => {
-  const ini = q(b.telas[0].de);
+  // rodada 5: a imagem encolhe logo que a fala termina (`janela`) e volta a tempo de estar cheia no início da fala seguinte (`volta`)
+  const comeco = b.janela !== undefined ? q(b.janela) : q(b.telas[0].de) - 6 - (PRE - EMPURRA);
   const fim = q(b.ate);
   // o empurrão da janela acontece junto com a subida dos primeiros itens da primeira tela
-  const empurrao = ini - 6;
+  const empurrao = comeco + PRE - EMPURRA;
+  const volta = fim - VOLTA_ANTES;
   const SAI_ANTES = 20; // a tela começa a sair 20 quadros antes da próxima e termina quando os primeiros itens da outra já sobem
   return (
     <>
-      <Sequence from={empurrao - (PRE - EMPURRA)} durationInFrames={PRE + 2} name={`${b.nome} · janela entra`}>
-        <EntradaJanela desde={empurrao - (PRE - EMPURRA)} />
+      <Sequence from={comeco} durationInFrames={PRE + 2} name={`${b.nome} · janela entra`}>
+        <EntradaJanela desde={comeco} pretoEm={q(b.preto[0]) - comeco} />
       </Sequence>
       {/* fundo cinza único do bloco: as telas são transparentes, então a seguinte sobe por baixo da que sai */}
       <Sequence from={empurrao} durationInFrames={fim - empurrao + EMPURRA + 2} name={`${b.nome} · fundo`}>
@@ -222,8 +225,8 @@ const BlocoSinc: React.FC<{ b: Bloco }> = ({ b }) => {
         );
       })}
       {b.saida === "janela" ? (
-        <Sequence from={fim - VOLTA_ANTES} durationInFrames={POS + 2} name={`${b.nome} · janela volta`}>
-          <SaidaJanela desde={fim - VOLTA_ANTES} />
+        <Sequence from={volta} durationInFrames={POS + 2} name={`${b.nome} · janela volta`}>
+          <SaidaJanela desde={volta} pretoAte={Math.max(0, q(b.preto[1]) - volta)} />
         </Sequence>
       ) : null}
     </>
