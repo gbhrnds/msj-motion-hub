@@ -16,7 +16,7 @@ A abertura e os GCs não mudaram (os cortes até 42 s são os mesmos da v1).
 | 30–32 | 216,51–236,99 | 217,76–236,40 |
 | 34 | 242,2–252,2 (saída por corte) | 241,6–250,71 (sai pela janela, como os outros) |
 | 37–39 | 257,42–290,79 | 259,38–290,17 |
-| 40 AgêncIA | 296,17–301,30 | **saiu**: o trecho virou os takes do IPO em NYC |
+| 40 AgêncIA | 296,17–301,30 | 296,17–300,9 (sobre os takes da NYSE; ver rodada 5b) |
 | 46–47 | 313,69–335,67 | 315,02–336,25 |
 | Assinatura | 359,07 | 359,65 |
 
@@ -37,7 +37,7 @@ Dentro de cada bloco, as telas mantêm a proporção da lista do Premiere, com d
 
 ## Pendente
 
-- A tela 40 (AgêncIA) não entrou na v2. Se ela deve voltar, precisa de um trecho na montagem.
+- A tela 40 (AgêncIA) voltou na rodada 5b (ver abaixo).
 - O preto de 248,3–250,7 s é curto (2,4 s); a 34 começa antes, sobre o vídeo, para caber a frase e os recortes.
 
 ## Rodada 5b · cada tela na fala dela (2026-12-07)
