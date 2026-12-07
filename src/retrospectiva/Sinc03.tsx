@@ -6,7 +6,7 @@ import { GCF, GCS, SemMosca } from "./Familias";
 import { ret } from "./Hibrida";
 import { LogoLetras } from "./LogoLetras";
 import { CENAS_M } from "./Motion";
-import { R05, R19, R28 } from "./Revisao";
+import { R05L, R19L, R28L } from "./Revisao";
 import { Colagem, JANELAS_14, JANELAS_27 } from "./Colagem";
 import { TelaFigmaAnimada } from "./TelaFigma";
 import { LAYOUTS_FIGMA } from "./figma";
@@ -42,7 +42,7 @@ export type Bloco = { nome: string; entrada: "janela" | "cheia"; saida: "janela"
 /** Tempos da MONTAGEM_VS03_RETROSPECTIVA_2026 exportada (2026-12-06): cada bloco ocupa o trecho sem imagem do export;
  *  dentro dele, as telas dividem o tempo na proporção da lista do Premiere. 40 fica sozinha (decisão do time). */
 export const BLOCOS: Bloco[] = [
-  { nome: "Transição lojas", entrada: "cheia", saida: "janela", ate: 53.679, telas: [{ id: "05", de: 46.84, ate: 53.679, fala: "" }] },
+  { nome: "Transição lojas", entrada: "janela", saida: "janela", ate: 53.679, telas: [{ id: "05", de: 47.172, ate: 53.679, fala: "" }] },
   { nome: "Cafezinho", entrada: "janela", saida: "janela", ate: 72.865, telas: [{ id: "07", de: 59.977, ate: 65.925, fala: "" }, { id: "08", de: 65.925, ate: 72.865, fala: "" }] },
   { nome: "Resultados", entrada: "janela", saida: "janela", ate: 148.398, telas: [{ id: "11", de: 78.912, ate: 85.973, fala: "" }, { id: "12", de: 85.973, ate: 91.52, fala: "" }, { id: "13", de: 91.52, ate: 101.526, fala: "" }, { id: "14", de: 101.526, ate: 109.595, fala: "" }, { id: "15", de: 109.595, ate: 118.673, fala: "" }, { id: "16", de: 118.673, ate: 128.094, fala: "" }, { id: "17", de: 128.094, ate: 135.154, fala: "" }, { id: "18", de: 135.154, ate: 140.702, fala: "" }, { id: "19", de: 140.702, ate: 148.398, fala: "" }] },
   { nome: "Pessoas", entrada: "janela", saida: "janela", ate: 210.585, telas: [{ id: "21", de: 156.698, ate: 163.184, fala: "" }, { id: "22", de: 163.184, ate: 171.168, fala: "" }, { id: "23", de: 171.168, ate: 177.654, fala: "" }, { id: "24", de: 177.654, ate: 182.644, fala: "" }, { id: "25", de: 182.644, ate: 190.128, fala: "" }, { id: "26", de: 190.128, ate: 196.614, fala: "" }, { id: "27", de: 196.614, ate: 204.598, fala: "" }, { id: "28", de: 204.598, ate: 210.585, fala: "" }] },
@@ -54,6 +54,7 @@ export const BLOCOS: Bloco[] = [
 ];
 
 export const GCS_VS03 = [
+  { quem: "marciano" as const, de: 4.6, ate: 9.6 },
   { quem: "marina" as const, de: 19.519, ate: 24.0 },
   { quem: "grazi" as const, de: 28.07, ate: 32.6 },
 ];
@@ -62,8 +63,7 @@ const ASSINATURA_DE = 359.067; // início do trecho final sem imagem do export
 
 /* --------------------------------------------------------------- componentes */
 
-const CHEIAS: Record<string, React.FC> = { "05": R05, "19": R19, "28": R28 };
-const ehCheia = (id: string) => id in CHEIAS;
+const CHEIAS: Record<string, React.FC> = { "05": R05L, "19": R19L, "28": R28L };
 
 const ehFigma = (id: string) => Boolean(LAYOUTS_FIGMA[id]);
 /** Colagens (14, 27): transparentes e com saída item a item, como os letterings do Figma. */
@@ -113,44 +113,64 @@ const JanelaVideo: React.FC<{ x: number; y: number; w: number; h: number; r: num
   );
 };
 
-/** Janela da rodada 3: a fala sai de 16:9 e vira um quadrado (canto de módulo grande). */
-const J = { x: 640, y: 220, w: 640, h: 640, r: 30 };
-const ENCOLHE = 14;
-const SEGURA = 14;
-const EMPURRA = 12;
-const CRESCE = 16;
+/**
+ * Janela (rodada 4, padrão único para todas as transições): a fala encolhe para um retângulo 16:9, fica um instante,
+ * vira o quadrado e só então é empurrada para cima pelos primeiros itens da tela seguinte. Na volta, o quadrado sobe
+ * de baixo enquanto os últimos itens saem, vira retângulo e cresce até a tela cheia.
+ */
+type Caixa = { x: number; y: number; w: number; h: number; r: number };
+const CHEIA: Caixa = { x: 0, y: 0, w: 1920, h: 1080, r: 0 };
+const RET: Caixa = { x: 384, y: 216, w: 1152, h: 648, r: 30 };
+const J: Caixa = { x: 640, y: 220, w: 640, h: 640, r: 30 };
+/** Assinatura: a tela final é dividida (duas pessoas), então a janela é um retângulo menor, não o quadrado. */
+const J_ASS: Caixa = { x: 510, y: 240, w: 900, h: 600, r: 30 };
+const ENCOLHE = 12; // cheia → retângulo
+const PAUSA_RET = 10;
+const QUADRA = 12; // retângulo → quadrado
+const SEGURA = 4;
+const EMPURRA = 14; // empurrada pelos itens da tela seguinte
+const PRE = ENCOLHE + PAUSA_RET + QUADRA + SEGURA + EMPURRA;
+const ALARGA = 12; // quadrado → retângulo (volta)
+const CRESCE = 14; // retângulo → cheia (volta)
+const POS = EMPURRA + 4 + ALARGA + 6 + CRESCE;
+/** A volta começa 6 quadros antes do fim do bloco (empurrando os últimos itens); nesse trecho a montagem ainda está sem imagem. */
+const VOLTA_ANTES = 6;
+const mixC = (a: Caixa, b: Caixa, p: number): Caixa => ({ x: mix(a.x, b.x, p), y: mix(a.y, b.y, p), w: mix(a.w, b.w, p), h: mix(a.h, b.h, p), r: mix(a.r, b.r, p) });
 
-/** Fala → janela → empurrada pelo lettering. Sequence começa em (inicio do bloco − ENCOLHE − SEGURA − EMPURRA). */
-const EntradaJanela: React.FC<{ desde: number }> = ({ desde }) => {
+/** Cheia → retângulo → quadrado (ou `final`) → empurrada. Sequence começa PRE − EMPURRA quadros antes do empurrão. */
+const EntradaJanela: React.FC<{ desde: number; final?: Caixa }> = ({ desde, final = J }) => {
   const f = useCurrentFrame();
-  const e = tw(f, 0, ENCOLHE, morfa);
-  const p = tw(f, ENCOLHE + SEGURA, EMPURRA, empurra);
-  const pAntes = tw(f - 1, ENCOLHE + SEGURA, EMPURRA, empurra);
-  const sobe = -(J.y + J.h + 40);
-  const w = mix(1920, J.w, e);
-  const h = mix(1080, J.h, e);
+  const e1 = tw(f, 0, ENCOLHE, morfa);
+  const e2 = tw(f, ENCOLHE + PAUSA_RET, QUADRA, morfa);
+  const ini = PRE - EMPURRA;
+  const p = tw(f, ini, EMPURRA, empurra);
+  const pAntes = tw(f - 1, ini, EMPURRA, empurra);
+  const c = mixC(mixC(CHEIA, RET, e1), final, e2);
+  const sobe = -(c.y + c.h + 60);
   return (
     <AbsoluteFill>
       <AbsoluteFill style={{ backgroundColor: cor.cinzaClaro }} />
       <BlurY v={(p - pAntes) * sobe} id={`bj-${desde}`}>
-        <JanelaVideo x={mix(0, J.x, e)} y={mix(0, J.y, e) + p * sobe} w={w} h={h} r={mix(0, J.r, e)} desde={desde} />
+        <JanelaVideo x={c.x} y={c.y + p * sobe} w={c.w} h={c.h} r={c.r} desde={desde} congela={f >= ini ? ini - 1 : undefined} />
       </BlurY>
     </AbsoluteFill>
   );
 };
 
-/** Lettering sai → janela entra por baixo, para no centro e cresce até a tela cheia (no tempo real da montagem). */
+/** Quadrado sobe de baixo (empurrando os últimos itens) → retângulo → tela cheia, no tempo real da montagem. */
 const SaidaJanela: React.FC<{ desde: number }> = ({ desde }) => {
   const f = useCurrentFrame();
   const p = tw(f, 0, EMPURRA, empurra);
   const pAntes = tw(f - 1, 0, EMPURRA, empurra);
-  const c = tw(f, EMPURRA + 2, CRESCE, morfa);
-  const dy = (1 - p) * (1080 - J.y);
+  const e1 = tw(f, EMPURRA + 4, ALARGA, morfa);
+  const e2 = tw(f, EMPURRA + 4 + ALARGA + 6, CRESCE, morfa);
+  const c = mixC(mixC(J, RET, e1), CHEIA, e2);
+  const dy = (1 - p) * (1080 - J.y + 40);
   return (
     <AbsoluteFill>
-      {c < 1 ? <AbsoluteFill style={{ backgroundColor: cor.cinzaClaro }} /> : null}
+      {e2 < 1 ? <AbsoluteFill style={{ backgroundColor: cor.cinzaClaro }} /> : null}
       <BlurY v={(p - pAntes) * (1080 - J.y)} id={`bs-${desde}`}>
-        <JanelaVideo x={mix(J.x, 0, c)} y={mix(J.y, 0, c) + dy} w={mix(J.w, 1920, c)} h={mix(J.h, 1080, c)} r={mix(J.r, 0, c)} desde={desde} />
+        <JanelaVideo x={c.x} y={c.y + dy} w={c.w} h={c.h} r={c.r} desde={desde} congela={f < VOLTA_ANTES ? VOLTA_ANTES : undefined} />
       </BlurY>
     </AbsoluteFill>
   );
@@ -170,45 +190,39 @@ const CamadaTela: React.FC<{ t: Tela; entra: "empurra" | "fixa"; sai: "empurra" 
   );
 };
 
+/** Telas que saem item a item (letterings do Figma e colagens). As transições ilustradas saem empurradas inteiras. */
 const BlocoSinc: React.FC<{ b: Bloco }> = ({ b }) => {
   const ini = q(b.telas[0].de);
   const fim = q(b.ate);
-  const pre = b.entrada === "janela" ? ENCOLHE + SEGURA + EMPURRA : 0;
+  // o empurrão da janela acontece junto com a subida dos primeiros itens da primeira tela
+  const empurrao = ini - 6;
+  const SAI_ANTES = 20; // a tela começa a sair 20 quadros antes da próxima e termina quando os primeiros itens da outra já sobem
   return (
     <>
-      {b.entrada === "janela" ? (
-        <Sequence from={ini - pre} durationInFrames={pre + 2} name={`${b.nome} · janela entra`}>
-          <EntradaJanela desde={ini - pre} />
-        </Sequence>
-      ) : null}
-      {/* fundo cinza único do bloco: as telas de lettering são transparentes, então a seguinte sobe por baixo da que sai */}
-      {b.entrada === "janela" ? (
-        <Sequence from={ini - EMPURRA} durationInFrames={fim - ini + EMPURRA + 2} name={`${b.nome} · fundo`}>
-          <AbsoluteFill style={{ backgroundColor: cor.cinzaClaro }} />
-        </Sequence>
-      ) : null}
+      <Sequence from={empurrao - (PRE - EMPURRA)} durationInFrames={PRE + 2} name={`${b.nome} · janela entra`}>
+        <EntradaJanela desde={empurrao - (PRE - EMPURRA)} />
+      </Sequence>
+      {/* fundo cinza único do bloco: as telas são transparentes, então a seguinte sobe por baixo da que sai */}
+      <Sequence from={empurrao} durationInFrames={fim - empurrao + EMPURRA + 2} name={`${b.nome} · fundo`}>
+        <AbsoluteFill style={{ backgroundColor: cor.cinzaClaro }} />
+      </Sequence>
       {b.telas.map((t, k) => {
-        const ant = b.telas[k - 1];
         const prox = b.telas[k + 1];
-        const proxCheia = prox ? ehCheia(prox.id) : false;
-        // troca entre letterings: a anterior sai item a item e a próxima já sobe (sem corte seco)
-        const continua = k > 0 && saiPorItens(t.id) && saiPorItens(ant.id);
-        const a = q(t.de) - (k === 0 && b.entrada === "janela" ? EMPURRA : k === 0 ? 0 : continua ? 6 : EMPURRA / 2);
+        // a primeira tela nasce no empurrão (os itens dela empurram a janela; uma ilustração sobe inteira); as outras, 2 quadros antes
+        const a = k === 0 ? empurrao - 4 : q(t.de) - 2;
         const fimTela = prox ? q(prox.de) : fim;
-        const itens = saiPorItens(t.id) && !proxCheia && (!prox || saiPorItens(prox.id)) && b.entrada === "janela";
-        const saiEm = fimTela - 8 - a;
-        const z = itens ? fimTela + 34 : prox ? q(prox.de) + (proxCheia ? 22 : EMPURRA / 2) : fim + (b.saida === "janela" ? EMPURRA : 0);
-        const entra = k === 0 ? (b.entrada === "janela" ? "empurra" : "fixa") : ehCheia(t.id) || continua ? "fixa" : "empurra";
-        const sai = itens ? "itens" : prox ? (proxCheia ? "fica" : "empurra") : "empurra";
+        const itens = saiPorItens(t.id);
+        const saiEm = fimTela - SAI_ANTES - a;
+        const z = itens ? fimTela + SAI_ANTES : fimTela + (prox ? 4 : EMPURRA);
         return (
           <Sequence key={t.id} from={a} durationInFrames={z - a} name={`${t.id}`}>
-            <CamadaTela t={t} entra={entra} sai={sai} dur={z - a} saiEm={saiEm} />
+            <CamadaTela t={t} entra={k === 0 && !itens ? "empurra" : "fixa"} sai={itens ? "itens" : "empurra"} dur={z - a} saiEm={saiEm} />
           </Sequence>
         );
       })}
       {b.saida === "janela" ? (
-        <Sequence from={fim} durationInFrames={EMPURRA + 2 + CRESCE} name={`${b.nome} · janela volta`}>
-          <SaidaJanela desde={fim} />
+        <Sequence from={fim - VOLTA_ANTES} durationInFrames={POS + 2} name={`${b.nome} · janela volta`}>
+          <SaidaJanela desde={fim - VOLTA_ANTES} />
         </Sequence>
       ) : null}
     </>
@@ -250,15 +264,15 @@ const AberturaVS03: React.FC = () => {
 /** Assinatura: a tela dividida encolhe para a janela, o Agibank sobe letra por letra e empurra a janela; pingo com bounce. */
 const AssinaturaVS03: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
-  const pre = ENCOLHE + SEGURA + EMPURRA;
-  const p = tw(f, pre - EMPURRA, EMPURRA, empurra);
+  const ini = PRE - EMPURRA;
+  const p = tw(f, ini, EMPURRA, empurra);
   return (
     <AbsoluteFill>
-      {f < pre + 2 ? <EntradaJanela desde={q(ASSINATURA_DE) - pre} /> : <AbsoluteFill style={{ backgroundColor: cor.cinzaClaro }} />}
-      {f >= pre - EMPURRA && f < dur ? (
+      {f < PRE + 2 ? <EntradaJanela desde={q(ASSINATURA_DE) - ini} final={J_ASS} /> : <AbsoluteFill style={{ backgroundColor: cor.cinzaClaro }} />}
+      {f >= ini && f < dur ? (
         <div style={{ position: "absolute", inset: 0, transform: `translateY(${(1 - p) * 1080}px)` }}>
           <AbsoluteFill style={{ backgroundColor: cor.cinzaClaro }} />
-          <Sequence from={pre - EMPURRA}>
+          <Sequence from={ini}>
             <LogoLetras em={8} altura={190} cx={960} cy={540} bank passo={3} />
           </Sequence>
         </div>
@@ -271,7 +285,7 @@ const AssinaturaVS03: React.FC<{ dur: number }> = ({ dur }) => {
 
 /** Só o motion (fundo transparente): é esta camada que vira o .mov com alfa. */
 export const MotionVS03: React.FC = () => {
-  const preAss = ENCOLHE + SEGURA + EMPURRA;
+  const preAss = PRE - EMPURRA;
   const durAss = MONTAGEM3.frames - (q(ASSINATURA_DE) - preAss);
   return (
     <SemMosca.Provider value>

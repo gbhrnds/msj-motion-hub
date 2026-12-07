@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Easing, Img, interpolateColors, staticFile } from "remotion";
+import { AbsoluteFill, Easing, Img, interpolateColors, spring, staticFile, useVideoConfig } from "remotion";
 import shapesData from "../shapesData.json";
 import CACOS from "./mapaCacos.json";
 import { quebraBoa } from "../brand/quebraDeLinha";
@@ -45,6 +45,65 @@ export const Ilustra05: React.FC = () => {
         <Img src={staticFile(LOJA.src)} style={{ position: "absolute", left: 960 - LOJA.w / 2, top: 560, width: LOJA.w, height: LOJA.h }} />
       </Surge>
     </>
+  );
+};
+
+/**
+ * Rodada 4 · cena 05: a câmera começa fechada numa loja e abre revelando a tela cheia de lojas (todas nascem verdes e
+ * viram azul Agibank em onda, do centro para fora). As lojas se afastam e a do centro vira a ilustração oficial, grande.
+ */
+const GRADE = { cols: 9, rows: 5, dx: 216, dy: 204, tam: 150 };
+const LOJAS = Array.from({ length: GRADE.cols * GRADE.rows }, (_, i) => {
+  const c = i % GRADE.cols;
+  const r = Math.floor(i / GRADE.cols);
+  const x = 960 + (c - (GRADE.cols - 1) / 2) * GRADE.dx;
+  const y = 540 + (r - (GRADE.rows - 1) / 2) * GRADE.dy;
+  return { x, y, d: Math.hypot(x - 960, (y - 540) * 1.2) };
+});
+const LOJA_G = { w: 900, h: (900 * 1002) / 1400 };
+export const Ilustra05Lojas: React.FC = () => {
+  const t = useT();
+  const { fps } = useVideoConfig();
+  const abre = prog(t, 4, 70, Easing.bezier(0.45, 0, 0.15, 1));
+  const s = 3.2 + (1 - 3.2) * abre;
+  const vira = 96; // as lojas se afastam e a do centro vira a ilustração
+  const ilu = spring({ frame: t - (vira + 8), fps, config: { damping: 13, stiffness: 120, mass: 0.9 } });
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{ transformOrigin: "960px 540px", transform: `scale(${s})` }}>
+        {LOJAS.map(({ x, y, d }, i) => {
+          const centro = d === 0;
+          const nasce = prog(t, centro ? 0 : 6 + (d / 100) * 2.6, 12, Easing.bezier(0.34, 1.56, 0.64, 1));
+          if (nasce <= 0) return null;
+          const acende = prog(t, 26 + (d / 100) * 3.2, 12, EM_TELA);
+          const sai = prog(t, vira + (centro ? 0 : (1 - d / 1100) * 8), 16, Easing.bezier(0.5, 0, 0.75, 0));
+          if (centro && t >= vira + 8) return null; // a ilustração assume o lugar
+          const k = centro ? 1 + 0.5 * sai : 1 - sai;
+          const fx = centro ? 0 : ((x - 960) / Math.max(d, 1)) * 700 * sai;
+          const fy = centro ? 0 : ((y - 540) / Math.max(d, 1)) * 700 * sai;
+          return (
+            <div
+              key={i}
+              style={{
+                position: "absolute", left: x - GRADE.tam / 2 + fx, top: y - GRADE.tam / 2 + fy,
+                transform: `scale(${(0.4 + 0.6 * nasce) * k})`, transformOrigin: "50% 50%",
+              }}
+            >
+              <Icone arquivo="brand/icons/novos/store.svg" cor={interpolateColors(acende, [0, 1], [cor.verde, cor.azul])} tamanho={GRADE.tam} />
+            </div>
+          );
+        })}
+      </AbsoluteFill>
+      {t >= vira + 8 ? (
+        <Img
+          src={staticFile(LOJA.src)}
+          style={{
+            position: "absolute", left: 960 - LOJA_G.w / 2, top: 540 - LOJA_G.h / 2, width: LOJA_G.w, height: LOJA_G.h,
+            transform: `scale(${0.25 + 0.75 * ilu})`, transformOrigin: "50% 50%",
+          }}
+        />
+      ) : null}
+    </AbsoluteFill>
   );
 };
 

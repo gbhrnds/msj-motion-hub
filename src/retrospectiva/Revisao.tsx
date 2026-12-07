@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill } from "remotion";
+import { AbsoluteFill, Sequence } from "remotion";
 import { cor } from "../brand/theme";
 import { Icone } from "../brand/Icone";
 import { fontFamily } from "../fonts";
@@ -7,7 +7,7 @@ import { Cabecalho, Ilustra19, LogoVeiculo, MATERIAS, Materia, MoscaF, Wordmark 
 import { GRAFICOS, Grafico } from "./Graficos";
 import { GRAZI, MARINA, Painel, ret } from "./Hibrida";
 import { fileira, VAO } from "./Modulo";
-import { Camera, FOCO_BRASIL, Ilustra05, Ilustra28, Ilustra35, RECORTE_02 } from "./Motion";
+import { Camera, FOCO_BRASIL, Ilustra05, Ilustra05Lojas, Ilustra28, Ilustra35, RECORTE_02 } from "./Motion";
 import { contar, Desliza, Entra, est, prog, Surge, useT } from "./Movimento";
 import { AReceber, Fundo, SETA_CIMA, SETA_DIR, W, X } from "./Storyboard";
 
@@ -286,6 +286,14 @@ export const R05: React.FC = () => <TransicaoCheia recorta><Camera foco={[520, 7
 export const R19: React.FC = () => <TransicaoCheia recorta><Camera foco={[970, 700]} de={2.6} em={14} dur={64}><Ilustra19 /></Camera></TransicaoCheia>;
 // 28: fechada no Brasil, abre até o mundo enquanto os cacos acendem
 export const R28: React.FC = () => <TransicaoCheia recorta><Camera foco={FOCO_BRASIL} de={3.4} em={22} dur={84} centro={[960, 798]}><Ilustra28 /></Camera></TransicaoCheia>;
+/* rodada 4: transições no padrão das telas — fundo cinza claro (do bloco), sem as faixas; só a ilustração com câmera */
+const Limpa: React.FC<{ children: React.ReactNode; sobe?: number }> = ({ children, sobe = 130 }) => (
+  <AbsoluteFill style={{ translate: `0 ${-sobe}px` }}>{children}</AbsoluteFill>
+);
+export const R05L: React.FC = () => <Ilustra05Lojas />;
+// adiantadas 14 quadros: a ilustração já nasce enquanto a tela anterior termina de sair (sem quadro vazio)
+export const R19L: React.FC = () => <Sequence from={-14}><Limpa><Camera foco={[970, 700]} de={2.6} em={18} dur={64}><Ilustra19 /></Camera></Limpa></Sequence>;
+export const R28L: React.FC = () => <Sequence from={-14}><Limpa><Camera foco={FOCO_BRASIL} de={3.4} em={22} dur={84} centro={[960, 798]}><Ilustra28 /></Camera></Limpa></Sequence>;
 const R35: React.FC = () => <TransicaoCheia><Ilustra35 /></TransicaoCheia>;
 
 /* ------------------------------------------------------------------ lista */

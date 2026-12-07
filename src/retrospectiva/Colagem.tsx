@@ -47,7 +47,7 @@ export const Colagem: React.FC<{ janelas: Janela[]; dur: number; saiEm?: number;
   const t = useT();
   const { fps } = useVideoConfig();
   const sai = saiEm ?? dur - 28;
-  const passo = Math.min(2, 14 / janelas.length);
+  const passo = Math.min(1.2, 10 / janelas.length); // sai inteira em ~24 quadros, como os letterings
 
   // posição na tela em cada quadro (x, y no meio do filme = layout de referência)
   const pos = (j: Janela, tt: number) => {
@@ -81,7 +81,7 @@ export const Colagem: React.FC<{ janelas: Janela[]; dur: number; saiEm?: number;
           const h = j.tipo === "noticia" ? undefined : j.h * j.z;
           const mola = spring({ frame: t - em, fps, config: { damping: 15, stiffness: 140, mass: 0.8 } });
           const k = saiK.indexOf(i);
-          const ps = interpolate(t, [sai + k * passo, sai + k * passo + 14], [0, 1], {
+          const ps = interpolate(t, [sai + k * passo, sai + k * passo + 13], [0, 1], {
             extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.5, 0, 0.75, 0),
           });
           const dy = (1 - mola) * 90 - ps * 1300;

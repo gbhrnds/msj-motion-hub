@@ -405,6 +405,15 @@ export const coreografia = (id: string, l: LayoutFigma, inicio: number): Plano[]
     .filter((i) => P[i].papel !== "fundo" && P[i].papel !== "mosca" && P[i].papel !== "oculto")
     .sort((a, b) => E[a].caixa[1] - E[b].caixa[1])
     .forEach((i, k) => (P[i].saiK = k));
+  // texto dentro de um módulo sai junto com ele (o texto nunca descola da caixa)
+  idx
+    .filter((i) => E[i].tipo === "texto" && P[i].saiK !== undefined)
+    .forEach((i) => {
+      const caixa = idx
+        .filter((j) => E[j].tipo === "svg" && P[j].saiK !== undefined && P[j].papel !== "faixa" && dentroCaixa(l, i, j))
+        .sort((a, b) => E[a].caixa[2] * E[a].caixa[3] - E[b].caixa[2] * E[b].caixa[3])[0];
+      if (caixa !== undefined) P[i].saiK = P[caixa].saiK;
+    });
 
   if (fam === "noticias") idx.forEach((i) => P[i].papel !== "fundo" && P[i].papel !== "mosca" && E[i].caixa[0] >= 900 && (P[i].papel = "oculto"));
 
@@ -416,8 +425,10 @@ const dyFaixa = (t: number, p: Plano, e: ElementoFigma) => (1 - tw(t, p.em, 18))
 
 /** Saída item a item: cada elemento sobe e sai pelo topo, de cima para baixo, com 2 quadros de defasagem. */
 const saiCurva = Easing.bezier(0.5, 0, 0.75, 0);
+/** Saída item a item: defasagem por item e duração de cada um. A tela inteira sai em até 8·1,2 + 14 ≈ 24 quadros. */
+export const SAI = { passo: 1.2, dur: 14, total: 24 };
 const dySai = (t: number, saiEm: number | undefined, p: Plano, e: ElementoFigma) =>
-  saiEm === undefined || p.saiK === undefined ? 0 : -tw(t, saiEm + Math.min(p.saiK, 10) * 2, 16, saiCurva) * (e.caixa[1] + e.caixa[3] + 120);
+  saiEm === undefined || p.saiK === undefined ? 0 : -tw(t, saiEm + Math.min(p.saiK, 8) * SAI.passo, SAI.dur, saiCurva) * (e.caixa[1] + e.caixa[3] + 120);
 
 const estado = (t: number, l: LayoutFigma, planos: Plano[], i: number, saiEm?: number) => {
   const e = l.elementos[i];
@@ -469,7 +480,7 @@ const MARCADOR = { w: 36, h: (36 * 100.41) / 104.25 };
 const ListaNoticias: React.FC<{ cards: CardLista[]; em: number; dur: number; saiEm?: number; abertos?: number[] }> = ({ cards, em, dur, saiEm, abertos }) => {
   const t = useT();
   const n = cards.length;
-  // quais cards abrem (46: 1º, 3º e 5º, intercalados); os outros ficam só com o logo
+  // todos os cards abrem, um por vez, dividindo o tempo de leitura da tela
   const ordem = abertos ?? cards.map((_, k) => k);
   const m = ordem.length;
   const S = em + n * 3 + 12;
@@ -477,7 +488,7 @@ const ListaNoticias: React.FC<{ cards: CardLista[]; em: number; dur: number; sai
   const per = Math.max(18, (fimLeitura - S) / m);
   const abreJ = (j: number) => tw(t, S + j * per, 12, morfa) - (j < m - 1 ? tw(t, S + (j + 1) * per, 12, morfa) : 0);
   const abre = (k: number) => (ordem.includes(k) ? abreJ(ordem.indexOf(k)) : 0);
-  const sai = (k: number) => (saiEm === undefined ? 0 : -tw(t, saiEm + 2 + k * 2, 16, saiCurva) * 1200);
+  const sai = (k: number) => (saiEm === undefined ? 0 : -tw(t, saiEm + Math.min(k, 8) * SAI.passo, SAI.dur, saiCurva) * 1200);
   const pesos = cards.map((_, k) => abre(k));
   const hs = cards.map((c, k) => LST.fechado + (c.h - LST.fechado) * pesos[k]);
   const H = hs.reduce((a, b) => a + b, 0) + LST.vao * (n - 1);
@@ -607,7 +618,7 @@ export const TelaFigmaAnimada: React.FC<{
             tit = tituloT(t, p, e);
             v += Math.abs(tit.Y - tituloT(t - 1, p, e).Y);
           }
-          const blur = Math.min(v * 0.45, 40);
+          const blur = Math.min(v * 0.22, 16); // rastro curto: o item sai, não vira fade
           const [x, y, w, h] = e.caixa;
           const idF = `mb-${id}-${i}`;
           const idC = `mk-${id}-${i}`;
@@ -693,7 +704,7 @@ export const TelaFigmaAnimada: React.FC<{
           );
         })}
       </svg>
-      {noticias ? <ListaNoticias cards={cards} em={emLista} dur={dur} saiEm={saiEm} abertos={id === "46" ? [0, 2, 4] : undefined} /> : null}
+      {noticias ? <ListaNoticias cards={cards} em={emLista} dur={dur} saiEm={saiEm}  /> : null}
       {children}
     </AbsoluteFill>
   );
