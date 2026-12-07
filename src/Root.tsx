@@ -33,6 +33,7 @@ const SVG_TELAS = [
 import { RetSincVS02, SINC_FRAMES } from "./retrospectiva/Sinc";
 import { MONTAGEM3, MotionVS03, SincVS03 } from "./retrospectiva/Sinc03";
 import { Colagem14, Colagem27, COLAGEM_FRAMES } from "./retrospectiva/Colagem";
+import { RAJADAS, Rajadas } from "./retrospectiva/Rajadas";
 import { ABERTURA_FRAMES, ASSINATURA_FRAMES, RetAberturaAgi, RetAssinaturaAgibank } from "./retrospectiva/LogoAnimado";
 
 const fps = tokens.video.fps;
@@ -290,6 +291,7 @@ export const RemotionRoot: React.FC = () => {
       ))}
       {/* VS03: prévia (montagem + motion) e a camada de motion sozinha (vira o .mov com alfa) */}
       <Composition id="RET-2026-Sinc-VS03" component={SincVS03} durationInFrames={MONTAGEM3.frames} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
+      <Composition id="RET-2026-Rajadas" component={Rajadas} durationInFrames={RAJADAS.length} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
       <Composition id="RET-2026-Colagem-14" component={Colagem14} durationInFrames={240} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
       <Composition id="RET-2026-Colagem-27" component={Colagem27} durationInFrames={COLAGEM_FRAMES} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
       <Composition id="RET-2026-Motion-VS03" component={MotionVS03} durationInFrames={MONTAGEM3.frames} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
