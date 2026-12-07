@@ -50,3 +50,12 @@ ficar sobre o branco); bordas levemente inclinadas, sem formas por cima do texto
 - R8: AgiFlow e AgêncIA na mesma tela. Sobre o azul, o AgêncIA usa a versão negativa (letras azuis em branco, "IA" verde).
 - 46 + 47: mosaico em pan (`Mosaico.tsx`), 4 matérias por vez, desfoque fora do centro; só logo, headline e
   veículo, como pede o roteiro ("miniatura das matérias, com a headline").
+
+## Rodada 7c · layouts ajustados pelo time (2026-12-07)
+
+- O time ajustou R1–R8 no Illustrator (`figma/rodada7-ajustado/*.svg`). Esses SVGs passam a ser o layout aprovado.
+- Importados com `node scripts/figma/importa-ai-svg.cjs projects/retrospectiva-2026/figma/rodada7-ajustado src/retrospectiva/rajadas-ajustadas R1 … R8`.
+  Formas e logos entram como saíram do arquivo; texto entra vivo, em Agibank Sans.
+- Composição `RET-2026-Rajadas-Ajustadas` (um quadro por tela). O storyboard (`storyboard/rajadas/`, `storyboard-rajadas.pdf`) foi refeito a partir dela.
+- R7 virou dois painéis arredondados com bordas inclinadas: azul com o 40% numa pílula verde, e cinza com o 100%.
+- O gerador em `src/retrospectiva/Rajadas.tsx` fica só como origem.

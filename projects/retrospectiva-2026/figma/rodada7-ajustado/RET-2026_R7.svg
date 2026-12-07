@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Camada_1" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 1920 1080">
+  <!-- Generator: Adobe Illustrator 31.0.0, SVG Export Plug-In . SVG Version: 2.1.5 Build 84)  -->
+  <defs>
+    <style>
+      .st0 {
+        font-size: 40.1px;
+      }
+
+      .st0, .st1, .st2, .st3 {
+        fill: #0064f5;
+      }
+
+      .st0, .st2, .st4, .st3, .st5, .st6, .st7 {
+        isolation: isolate;
+      }
+
+      .st0, .st3, .st5, .st6 {
+        font-family: AgibankSans-ExtraBold, 'Agibank Sans';
+        font-weight: 700;
+      }
+
+      .st8 {
+        fill: #77df40;
+      }
+
+      .st2, .st7 {
+        font-family: AgibankSans-Medium, 'Agibank Sans';
+        font-size: 48px;
+        font-weight: 500;
+      }
+
+      .st3 {
+        font-size: 77.9px;
+        letter-spacing: 0em;
+      }
+
+      .st5 {
+        font-size: 34.1px;
+      }
+
+      .st5, .st6 {
+        fill: #000f44;
+      }
+
+      .st9, .st7 {
+        fill: #fff;
+      }
+
+      .st6 {
+        font-size: 66.3px;
+        letter-spacing: 0em;
+      }
+
+      .st10 {
+        fill: #f3f3f3;
+      }
+    </style>
+  </defs>
+  <rect id="fundo" class="st9" width="1920" height="1080"/>
+  <path id="faixa" class="st10" d="M1802.4,986.8h-823.4c-10.1,0-18-8.8-16.9-18.9l96.2-850c1-8.6,8.2-15.1,16.9-15.1h727.2c9.4,0,17,7.6,17,17v850C1819.4,979.2,1811.8,986.8,1802.4,986.8Z"/>
+  <path id="faixa1" data-name="faixa" class="st1" d="M117.6,99.5h823.4c10.1,0,18,8.8,16.9,18.9l-96.2,850c-1,8.6-8.2,15.1-16.9,15.1H117.6c-9.4,0-17-7.6-17-17V116.5C100.6,107.1,108.2,99.5,117.6,99.5Z"/>
+  <g id="Hoje_x2C__mais_de" class="st4">
+    <text class="st7" transform="translate(140 524)"><tspan x="0" y="0">Hoje, mais de</tspan></text>
+  </g>
+  <rect class="st8" x="434.5" y="456.4" width="124" height="88.4" rx="17" ry="17"/>
+  <text class="st7" transform="translate(567.8 524.8)"><tspan x="0" y="0">dos nossos</tspan></text>
+  <text class="st7" transform="translate(140 600.9)"><tspan x="0" y="0">atendimentos já são feitos por IA</tspan></text>
+  <g id="Dados" class="st4">
+    <text class="st2" transform="translate(1100 538.0168)"><tspan x="0" y="0">Dados</tspan></text>
+  </g>
+  <g>
+    <g id="_x31_00" class="st4">
+      <text class="st3" transform="translate(1252.4504 538.0168)"><tspan x="0" y="0">100</tspan></text>
+    </g>
+    <g id="_x25_" class="st4">
+      <text class="st0" transform="translate(1378.1203 538.0168)"><tspan x="0" y="0">%</tspan></text>
+    </g>
+  </g>
+  <text class="st2" transform="translate(1432.5781 541.0016)"><tspan x="0" y="0">centralizados</tspan></text>
+  <text class="st2" transform="translate(1104.0322 596.6954)"><tspan x="0" y="0">e conversacionais no Databricks</tspan></text>
+  <g id="_x34_0" class="st4">
+    <text class="st6" transform="translate(444.2 523.9)"><tspan x="0" y="0">40</tspan></text>
+  </g>
+  <g id="_x25_1" data-name="_x25_" class="st4">
+    <text class="st5" transform="translate(515.9 523.9)"><tspan x="0" y="0">%</tspan></text>
+  </g>
+</svg>

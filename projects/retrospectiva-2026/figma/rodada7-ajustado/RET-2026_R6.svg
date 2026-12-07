@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="_ícone_arrow-right" data-name="ícone_arrow-right" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 1920 1080">
+  <!-- Generator: Adobe Illustrator 31.0.0, SVG Export Plug-In . SVG Version: 2.1.5 Build 84)  -->
+  <defs>
+    <style>
+      .st0 {
+        letter-spacing: 0em;
+      }
+
+      .st0, .st1, .st2, .st3, .st4, .st5, .st6, .st7, .st8, .st9, .st10, .st11 {
+        isolation: isolate;
+      }
+
+      .st0, .st4 {
+        font-family: AgibankSans-Light, 'Agibank Sans';
+        font-size: 97.5px;
+        font-weight: 300;
+      }
+
+      .st0, .st5, .st12, .st9, .st11 {
+        fill: #fff;
+      }
+
+      .st1, .st13, .st2, .st3, .st4, .st8, .st10 {
+        fill: #0064f5;
+      }
+
+      .st1, .st2, .st5, .st11 {
+        font-family: AgibankSans-Medium, 'Agibank Sans';
+        font-weight: 500;
+      }
+
+      .st1, .st5, .st6 {
+        font-size: 40px;
+      }
+
+      .st14, .st6 {
+        fill: #000f44;
+      }
+
+      .st2, .st8 {
+        font-size: 32px;
+      }
+
+      .st3 {
+        font-family: AgibankSans-Regular, 'Agibank Sans';
+        font-size: 20px;
+      }
+
+      .st4 {
+        letter-spacing: 0em;
+      }
+
+      .st15 {
+        fill: #77df40;
+      }
+
+      .st6, .st8 {
+        font-family: AgibankSans-Bold, 'Agibank Sans';
+      }
+
+      .st6, .st8, .st9, .st10 {
+        font-weight: 700;
+      }
+
+      .st9, .st10 {
+        font-family: AgibankSans-ExtraBold, 'Agibank Sans';
+        font-size: 130px;
+        letter-spacing: 0em;
+      }
+
+      .st16 {
+        fill: #f3f3f3;
+      }
+
+      .st11 {
+        font-size: 48px;
+      }
+
+      .st17 {
+        fill: #0033b0;
+      }
+    </style>
+  </defs>
+  <rect id="fundo" class="st16" width="1920" height="1080"/>
+  <path id="faixa" class="st12" d="M0,0h1920v340L0,372V0Z"/>
+  <g id="Lucro_líquido" class="st7">
+    <text class="st1" transform="translate(140 194)"><tspan x="0" y="0">Lucro líquido</tspan></text>
+  </g>
+  <g id="R_x24__210" class="st7">
+    <text class="st4" transform="translate(620 230.5)"><tspan x="0" y="0">R$ 210</tspan></text>
+  </g>
+  <g id="mi." class="st7">
+    <text class="st2" transform="translate(920.2 230.5)"><tspan x="0" y="0">mi.</tspan></text>
+  </g>
+  <g id="Camada_128">
+    <path class="st15" d="M1002.6,182.4l26.5-.9-4-4c-1.3-1.3-1.2-2.4-.2-3.6l1.3-1.5c.9-1.1,2.5-1.2,3.6,0l10.1,9.3c1.4,1.2,1.9,1.9,1.9,3.4s-.7,2.3-1.8,3.4l-9.7,9.6c-1.1,1.2-2.3,1-3.2,0l-1.2-1.1c-.9-.9-.7-2.2,0-3.3l3.3-5.1h-26.5c-1.6,0-2.5-.9-2.5-2.4v-1.4c0-1.5.8-2.3,2.4-2.4h0Z"/>
+  </g>
+  <g id="R_x24__276" class="st7">
+    <text class="st10" transform="translate(1077.83 226)"><tspan x="0" y="0">R$ 276</tspan></text>
+  </g>
+  <g id="mi.1" data-name="mi." class="st7">
+    <text class="st2" transform="translate(1484.92 226)"><tspan x="0" y="0">mi.</tspan></text>
+  </g>
+  <rect id="bloco" class="st15" x="1603.1" y="146" width="176.9" height="68" rx="14" ry="14"/>
+  <g id="Camada_125">
+    <path class="st14" d="M1642.6,195.9l-.8-22.9-3.4,3.5c-1.2,1.1-2.1,1-3.1.1l-1.4-1.1c-.9-.8-1-2.1,0-3.1l8.1-8.8c1-1.1,1.6-1.6,3-1.6s1.9.6,2.9,1.6l8.3,8.3c1,1,.8,2.1,0,2.9l-.9,1c-.8.8-2,.6-2.9,0l-4.4-2.9v23c0,1.3-.8,2.1-2.1,2.1h-1.2c-1.3,0-2-.7-2.1-2.1H1642.6Z"/>
+  </g>
+  <g id="_x33_1_x25_" class="st7">
+    <text class="st6" transform="translate(1675.05 194)"><tspan x="0" y="0">31%</tspan></text>
+  </g>
+  <g id="_x2A_3T25_vs._3T26" class="st7">
+    <text class="st3" transform="translate(1644.33 313)"><tspan x="0" y="0">*3T25 vs. 3T26</tspan></text>
+  </g>
+  <path id="faixa1" data-name="faixa" class="st13" d="M0,372l1920-32v388L0,712V372Z"/>
+  <g id="Crédito_consignado_INSS" class="st7">
+    <text class="st5" transform="translate(140 533)"><tspan x="0" y="0">Crédito</tspan></text>
+    <text class="st5" transform="translate(140 579)"><tspan x="0" y="0">consignado INSS</tspan></text>
+  </g>
+  <g id="_x31_0_x25_" class="st7">
+    <text class="st9" transform="translate(620 588)"><tspan x="0" y="0">10%</tspan></text>
+  </g>
+  <g id="de_market_share" class="st7">
+    <text class="st11" transform="translate(920.8 558.4)"><tspan x="0" y="0">de market share</tspan></text>
+  </g>
+  <path id="faixa2" data-name="faixa" class="st17" d="M0,712l1920,16v352H0V712Z"/>
+  <g id="Ratings" class="st7">
+    <text class="st5" transform="translate(140 918)"><tspan x="0" y="0">Ratings</tspan></text>
+  </g>
+  <g id="AA-" class="st7">
+    <text class="st0" transform="translate(620 954.5)"><tspan x="0" y="0">AA-</tspan></text>
+  </g>
+  <g id="Camada_1281" data-name="Camada_128">
+    <path class="st15" d="M827.5,906.4l26.5-.9-4-4c-1.3-1.3-1.2-2.4-.2-3.6l1.3-1.5c.9-1.2,2.5-1.2,3.6-.1l10.1,9.4c1.4,1.2,1.9,1.8,1.9,3.4s-.7,2.2-1.8,3.4l-9.7,9.6c-1.1,1.2-2.3.9-3.2,0l-1.2-1.1c-.9-.9-.7-2.2,0-3.3l3.3-5.1h-26.5c-1.6,0-2.5-.9-2.5-2.4v-1.4c0-1.5.8-2.4,2.4-2.4h0Z"/>
+  </g>
+  <g id="AA" class="st7">
+    <text class="st9" transform="translate(902.7 950)"><tspan x="0" y="0">AA</tspan></text>
+  </g>
+  <rect id="bloco1" data-name="bloco" class="st12" x="1480" y="810.4" width="300" height="54.4" rx="14" ry="14"/>
+  <g id="Fitch_Ratings" class="st7">
+    <text class="st8" transform="translate(1534.22 848.6)"><tspan x="0" y="0">Fitch Ratings</tspan></text>
+  </g>
+  <rect id="bloco2" data-name="bloco" class="st12" x="1480" y="876.8" width="300" height="54.4" rx="14" ry="14"/>
+  <g id="Moody_x27_s_Local" class="st7">
+    <text class="st8" transform="translate(1524.73 914.99)"><tspan x="0" y="0">Moody&apos;s Local</tspan></text>
+  </g>
+  <rect id="bloco3" data-name="bloco" class="st12" x="1480" y="943.2" width="300" height="54.4" rx="14" ry="14"/>
+  <g id="S_x26_P_Global" class="st7">
+    <text class="st8" transform="translate(1546.25 981.38)"><tspan x="0" y="0">S&amp;P Global</tspan></text>
+  </g>
+</svg>

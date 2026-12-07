@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="_ícone_arrow-up" data-name="ícone_arrow-up" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 1920 1080">
+  <!-- Generator: Adobe Illustrator 31.0.0, SVG Export Plug-In . SVG Version: 2.1.5 Build 84)  -->
+  <defs>
+    <style>
+      .st0, .st1, .st2, .st3, .st4, .st5, .st6, .st7 {
+        fill: #0064f5;
+      }
+
+      .st0, .st2, .st3, .st4, .st5, .st8, .st9, .st10, .st11, .st12, .st6, .st7, .st13 {
+        isolation: isolate;
+      }
+
+      .st0, .st3, .st8, .st9, .st7, .st13 {
+        font-family: AgibankSans-Medium, 'Agibank Sans';
+        font-weight: 500;
+      }
+
+      .st0, .st9, .st10 {
+        font-size: 40px;
+      }
+
+      .st2, .st10 {
+        font-family: AgibankSans-Bold, 'Agibank Sans';
+      }
+
+      .st2, .st10, .st12, .st6 {
+        font-weight: 700;
+      }
+
+      .st2, .st7 {
+        font-size: 30px;
+      }
+
+      .st14, .st10 {
+        fill: #000f44;
+      }
+
+      .st3 {
+        font-size: 32px;
+      }
+
+      .st4 {
+        font-family: AgibankSans-Regular, 'Agibank Sans';
+        font-size: 20px;
+      }
+
+      .st5 {
+        font-family: AgibankSans-Light, 'Agibank Sans';
+        font-size: 97.5px;
+        font-weight: 300;
+        letter-spacing: 0em;
+      }
+
+      .st15 {
+        fill: #77df40;
+      }
+
+      .st8 {
+        font-size: 59.1px;
+      }
+
+      .st8, .st9, .st16, .st12, .st13 {
+        fill: #fff;
+      }
+
+      .st12, .st6 {
+        font-family: AgibankSans-ExtraBold, 'Agibank Sans';
+        font-size: 130px;
+        letter-spacing: 0em;
+      }
+
+      .st17 {
+        fill: #f3f3f3;
+      }
+
+      .st13 {
+        font-size: 48px;
+      }
+    </style>
+  </defs>
+  <rect id="fundo" class="st17" width="1920" height="1080"/>
+  <path id="faixa" class="st16" d="M0,0h1920v520L0,560V0Z"/>
+  <g id="Funding" class="st11">
+    <text class="st0" transform="translate(140 284)"><tspan x="0" y="0">Funding</tspan></text>
+  </g>
+  <g id="R_x24__35_x2C_3" class="st11">
+    <text class="st5" transform="translate(482.8 320.5)"><tspan x="0" y="0">R$ 35,3</tspan></text>
+  </g>
+  <g id="bi." class="st11">
+    <text class="st3" transform="translate(809.3 320.5)"><tspan x="0" y="0">bi.</tspan></text>
+  </g>
+  <g id="_x32_025" class="st11">
+    <text class="st7" transform="translate(482.8 374)"><tspan x="0" y="0">2025</tspan></text>
+  </g>
+  <g id="Camada_128">
+    <path class="st15" d="M883.7,272.4l26.5-.9-4-4c-1.3-1.3-1.2-2.4-.1-3.6l1.2-1.5c.9-1.1,2.5-1.2,3.7,0l10.1,9.3c1.3,1.2,1.9,1.9,1.9,3.4s-.7,2.3-1.9,3.4l-9.6,9.6c-1.1,1.2-2.4,1-3.3,0l-1.1-1.1c-.9-.9-.7-2.2,0-3.3l3.3-5.1h-26.6c-1.5,0-2.4-.9-2.4-2.4v-1.4c0-1.5.7-2.3,2.3-2.4h0Z"/>
+  </g>
+  <g id="R_x24__40_x2C_8" class="st11">
+    <text class="st6" transform="translate(959 316)"><tspan x="0" y="0">R$ 40,8</tspan></text>
+  </g>
+  <g id="bi.1" data-name="bi." class="st11">
+    <text class="st3" transform="translate(1401.1403 316)"><tspan x="0" y="0">bi.</tspan></text>
+  </g>
+  <g id="_x32_026" class="st11">
+    <text class="st2" transform="translate(959 374)"><tspan x="0" y="0">2026</tspan></text>
+  </g>
+  <rect id="bloco" class="st15" x="1622.4" y="236" width="179.4" height="68" rx="14" ry="14"/>
+  <g id="Camada_125">
+    <path class="st14" d="M1662,285.9l-.8-22.9-3.4,3.5c-1.2,1.1-2.1,1-3.1.1l-1.4-1.1c-.9-.8-1-2.1,0-3.1l8.1-8.8c1-1.1,1.6-1.6,3-1.6s1.9.6,2.9,1.6l8.3,8.3c1,1,.8,2.1,0,2.9l-.9,1c-.8.8-2,.6-2.9,0l-4.4-2.9v23c0,1.3-.8,2.1-2.1,2.1h-1.2c-1.3,0-2-.7-2.1-2.1H1662Z"/>
+  </g>
+  <g id="_x31_5_x25_" class="st11">
+    <text class="st10" transform="translate(1694.45 284)"><tspan x="0" y="0">15%</tspan></text>
+  </g>
+  <g id="_x2A_3T25_vs._3T26" class="st11">
+    <text class="st4" transform="translate(1644.33 493)"><tspan x="0" y="0">*3T25 vs. 3T26</tspan></text>
+  </g>
+  <path id="faixa1" data-name="faixa" class="st1" d="M0,560l1920-40v560H0V560Z"/>
+  <g>
+    <g>
+      <text class="st8" transform="translate(538.7 811.2)"><tspan x="0" y="0">FIDC</tspan></text>
+      <text class="st9" transform="translate(538.7 861.9)"><tspan x="0" y="0">Agibank III</tspan></text>
+    </g>
+    <g id="R_x24__2_x2C_1" class="st11">
+      <text class="st12" transform="translate(1018.6855 855.1406)"><tspan x="0" y="0">R$ 2,1</tspan></text>
+    </g>
+    <g id="bilhões" class="st11">
+      <text class="st13" transform="translate(1027.947 926.6939)"><tspan x="0" y="0">bilhões</tspan></text>
+    </g>
+  </g>
+</svg>
