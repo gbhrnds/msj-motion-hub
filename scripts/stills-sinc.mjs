@@ -1,4 +1,5 @@
 // Quadros de conferência do sinc: node scripts/stills-sinc.mjs <composição> <saida> <seg> [seg...]
+import { navegador } from "./navegador.mjs";
 import { bundle } from "@remotion/bundler";
 import { renderStill, selectComposition } from "@remotion/renderer";
 import fs from "node:fs";
@@ -6,7 +7,7 @@ import path from "node:path";
 const [id, saida, ...segs] = process.argv.slice(2);
 fs.mkdirSync(saida, { recursive: true });
 const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts"), publicDir: path.resolve("."), rspack: true, ignoreRegisterRootWarning: true, onProgress: () => {} });
-const opts = { serveUrl, browserExecutable: "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome", chromeMode: "chrome-for-testing", logLevel: "error" };
+const opts = { serveUrl, ...navegador, logLevel: "error" };
 const composition = await selectComposition({ ...opts, id });
 for (const s of segs) {
   const frame = Math.round(Number(s) * 24000 / 1001);

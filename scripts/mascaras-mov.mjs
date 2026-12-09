@@ -3,6 +3,7 @@
 //   <id>_alpha.mov  → cinza com os painéis vazados + mosca (+ card na 27); vai na trilha de CIMA
 //   <id>_matte-N.mov → formato do painel N (branco opaco, resto transparente) para o Track Matte Key
 // Os .mov NÃO vão para o git (vídeos ficam fora do repositório).
+import { navegador } from "./navegador.mjs";
 import { bundle } from "@remotion/bundler";
 import { renderFrames, selectComposition } from "@remotion/renderer";
 import { execFileSync } from "node:child_process";
@@ -13,7 +14,7 @@ const [saida, ...ids] = process.argv.slice(2);
 if (!saida) throw new Error("informe a pasta de saída");
 fs.mkdirSync(saida, { recursive: true });
 const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts"), publicDir: path.resolve("."), rspack: true, ignoreRegisterRootWarning: true, onProgress: () => {} });
-const opts = { serveUrl, browserExecutable: "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome", chromeMode: "chrome-for-testing", logLevel: "error" };
+const opts = { serveUrl, ...navegador, logLevel: "error" };
 const MASC = { "14": 3, "27": 3, "50": 2 };
 
 for (const [id, n] of Object.entries(MASC)) {

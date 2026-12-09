@@ -2,6 +2,7 @@
 // Uso: node scripts/storyboard-motion.mjs [ids...]   (sem ids: todas as cenas)
 //   quadros → projects/retrospectiva-2026/storyboard/motion/<id>/fNNN.png (meia escala)
 //   PDF     → projects/retrospectiva-2026/storyboard-motion.pdf
+import { navegador } from "./navegador.mjs";
 import { bundle } from "@remotion/bundler";
 import { renderStill, selectComposition } from "@remotion/renderer";
 import { createRequire } from "node:module";
@@ -17,7 +18,7 @@ const Q = path.join(PROJ, "storyboard/motion");
 const FPS = 24000 / 1001;
 
 const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts"), publicDir: RAIZ, rspack: true, ignoreRegisterRootWarning: true, onProgress: () => {} });
-const opts = { serveUrl, browserExecutable: "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome", chromeMode: "chrome-for-testing", logLevel: "error" };
+const opts = { serveUrl, ...navegador, logLevel: "error" };
 const { cenas } = (await selectComposition({ ...opts, id: "RET-2026-M-Indice" })).props;
 
 for (const c of cenas) {

@@ -1,5 +1,6 @@
 // Key visuals das telas de conteúdo (sem abertura, assinatura, costura e fala) para a página de revisão.
 // Uso: node scripts/kv-revisao.mjs <saida>   → <saida>/img/<id>.jpg, <saida>/img/<id>-k<n>.jpg, <saida>/cenas.json
+import { navegador } from "./navegador.mjs";
 import { bundle } from "@remotion/bundler";
 import { renderStill, selectComposition } from "@remotion/renderer";
 import { execFileSync } from "node:child_process";
@@ -10,7 +11,7 @@ const out = path.resolve(process.argv[2]);
 fs.mkdirSync(path.join(out, "img"), { recursive: true });
 const FORA = ["00", "51", "C", "F"];
 const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts"), publicDir: path.resolve("."), rspack: true, ignoreRegisterRootWarning: true, onProgress: () => {} });
-const opts = { serveUrl, browserExecutable: "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome", chromeMode: "chrome-for-testing", logLevel: "error" };
+const opts = { serveUrl, ...navegador, logLevel: "error" };
 const { cenas } = (await selectComposition({ ...opts, id: "RET-2026-M-Indice" })).props;
 const lista = [];
 for (const c of cenas.filter((c) => !FORA.includes(c.id))) {
