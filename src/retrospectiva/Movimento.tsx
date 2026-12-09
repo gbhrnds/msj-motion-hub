@@ -19,6 +19,11 @@ export const Assentado: React.FC<{ children: React.ReactNode }> = ({ children })
 export const NoQuadro: React.FC<{ t: number; children: React.ReactNode }> = ({ t, children }) => (
   <TempoCtx.Provider value={t}>{children}</TempoCtx.Provider>
 );
+/** Cena num tempo acelerado (`k` vezes) e adiantado (`desde` quadros): encaixa uma transição num preto mais curto. */
+export const Acelera: React.FC<{ k: number; desde?: number; children: React.ReactNode }> = ({ k, desde = 0, children }) => {
+  const f = useCurrentFrame();
+  return <TempoCtx.Provider value={f * k + desde}>{children}</TempoCtx.Provider>;
+};
 /** Frame atual da cena (ou "assentado" nos quadros estáticos). */
 export const useT = () => {
   const f = useCurrentFrame();

@@ -30,15 +30,24 @@ const LUGAR = [
   { x: 365, y: 170 },
 ];
 
+/** Tempos da câmera para uma duração D: entra, segura no mosaico 1, desliza ao 2, segura e sai. */
+export const tempos = (D: number) => {
+  const ent = D >= 300 ? 24 : 16;
+  const mov = D >= 300 ? 48 : 26;
+  const sai = D >= 300 ? 24 : 16;
+  const seg = (D - ent - mov - sai) / 2;
+  return { ent, seg, mov, sai, a: ent + seg, b: ent + seg + mov, c: D - sai };
+};
 /** Câmera: entra pela direita, para no mosaico 1, desliza ao 2, para, e sai pela esquerda (curvas suaves). */
-const camera = (t: number) => {
+const camera = (t: number, D: number) => {
+  const { ent, a, b, c } = tempos(D);
   const e = Easing.bezier(0.65, 0, 0.35, 1);
   const deriva = (t0: number, t1: number) => interpolate(t, [t0, t1], [-40, 40], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  if (t < 24) return interpolate(t, [0, 24], [-1100, -40], { easing: Easing.out(Easing.cubic) });
-  if (t < 140) return deriva(24, 140);
-  if (t < 188) return 40 + interpolate(t, [140, 188], [0, DIST - 80], { easing: e });
-  if (t < 312) return DIST + deriva(188, 312);
-  return DIST + 40 + interpolate(t, [312, 336], [0, 1100], { easing: Easing.in(Easing.cubic) });
+  if (t < ent) return interpolate(t, [0, ent], [-1100, -40], { easing: Easing.out(Easing.cubic) });
+  if (t < a) return deriva(ent, a);
+  if (t < b) return 40 + interpolate(t, [a, b], [0, DIST - 80], { easing: e });
+  if (t < c) return DIST + deriva(b, c);
+  return DIST + 40 + interpolate(t, [c, D], [0, 1100], { easing: Easing.in(Easing.cubic), extrapolateRight: "clamp" });
 };
 
 const Card: React.FC<{ m: Materia }> = ({ m }) => (
@@ -51,10 +60,11 @@ const Card: React.FC<{ m: Materia }> = ({ m }) => (
   </div>
 );
 
-export const MosaicoMidia: React.FC<{ semFundo?: boolean }> = ({ semFundo }) => {
+export const MosaicoMidia: React.FC<{ semFundo?: boolean; dur?: number }> = ({ semFundo, dur = MOSAICO_QUADROS }) => {
   const t = useT();
   const { fps } = useVideoConfig();
-  const c = camera(t);
+  const c = camera(t, dur);
+  const T = tempos(dur);
   return (
     <AbsoluteFill style={{ backgroundColor: semFundo ? undefined : cor.cinzaClaro, overflow: "hidden" }}>
       {GRUPOS.flatMap((g, gi) =>
@@ -62,7 +72,7 @@ export const MosaicoMidia: React.FC<{ semFundo?: boolean }> = ({ semFundo }) => 
           const cx = 960 + gi * DIST + LUGAR[i].x - c;
           const cy = 540 + LUGAR[i].y;
           // entrada: cada card nasce com mola quando chega perto da tela, em cascata
-          const em = gi === 0 ? 4 + i * 4 : 150 + i * 4;
+          const em = gi === 0 ? 4 + i * (dur >= 300 ? 4 : 2) : T.a + 10 + i * (dur >= 300 ? 4 : 2);
           if (t < em) return null;
           const mola = spring({ frame: t - em, fps, config: { damping: 15, stiffness: 140, mass: 0.8 } });
           // desfoque pela distância ao centro da tela
