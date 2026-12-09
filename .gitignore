@@ -20,3 +20,5 @@ projects/*/montagem/*.mov
 # mídia bruta enviada pelo time (fica só local)
 projects/*/midia/campanhas/
 projects/*/midia/feiras/
+
+__pycache__/
