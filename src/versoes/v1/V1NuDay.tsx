@@ -14,7 +14,8 @@ import { Conteudo, LOGO_AGI, LOGO_MSJ, PROJETO_DEZ, Projeto } from "../../dados"
 import { TelaTextoV1 } from "./V1Texto";
 import { LogoMSJAnimado } from "../../motion/LogoMSJAnimado";
 import { clamp, easeEntra, Numero } from "../../components/contagem/base";
-import { RelogioProps, SEGUNDOS_FINAIS, TelaProps, VersaoBase } from "../VersaoBase";
+import { ATRASO_CONTEUDO, DUR_REVELA, RelogioProps, RevelaForma, SEGUNDOS_FINAIS, TelaProps, VersaoBase } from "../VersaoBase";
+import { Sequence } from "remotion";
 
 /*
  * VERSÃO 1 — inspirada no #NuDay (projetos_referencia/analise_nova).
@@ -405,11 +406,13 @@ const Campanha: React.FC<{ c: Extract<Conteudo, { tipo: "campanha" }> }> = ({ c 
   );
 };
 
-const TelaV1: React.FC<TelaProps> = ({ c, frames, inicio, total }) => {
+const TelaV1: React.FC<TelaProps> = ({ c, frames, inicio, total, atrasoConteudo = 0 }) => {
   const bg = fundoV1(c);
   const c1 = claro(c);
   return (
     <AbsoluteFill style={{ backgroundColor: bg }}>
+      {/* conteúdo começa no meio da transição; relógio e logo agi ficam de fora (contínuos) */}
+      <Sequence from={atrasoConteudo} name="conteúdo">
       {c.tipo === "abertura" && <Abertura />}
       {c.tipo === "respiro" && <Respiro c={c} />}
       {c.tipo === "destaques" && <Destaques c={c} frames={frames} />}
@@ -417,6 +420,7 @@ const TelaV1: React.FC<TelaProps> = ({ c, frames, inicio, total }) => {
       {c.tipo === "conteudo" && <ConteudoTela c={c} />}
       {c.tipo === "campanha" && <Campanha c={c} />}
       {c.tipo === "texto" && <TelaTextoV1 c={c} />}
+      </Sequence>
       <Selo claro={c1} />
       <RelogioFixo inicio={inicio} total={total} corTexto={c1 ? cor.azul : cor.branco} />
     </AbsoluteFill>
@@ -424,6 +428,21 @@ const TelaV1: React.FC<TelaProps> = ({ c, frames, inicio, total }) => {
 };
 
 /** Os 10s finais: o slot recebe o logo MSJ com a entrada montada letra a letra. */
+const PainelFinal: React.FC<{ frame: number; seg: number; atrasoLogo: number }> = ({ frame, seg, atrasoLogo }) => {
+  const { fps } = useVideoConfig();
+  return (
+    <AbsoluteFill style={{ backgroundColor: cor.azul }}>
+      <Sequence from={atrasoLogo} name="logo final">
+        <LogoComOutline altura={170} delay={4} />
+      </Sequence>
+      <Selo claro={false} />
+      <div style={{ position: "absolute", left: RELOGIO.x, top: 540, translate: "0 -50%" }}>
+        <Numero segundos={seg} noSegundo={frame - Math.ceil(Math.floor(frame / fps) * fps)} tamanho={RELOGIO.tam} cor={cor.branco} rolar />
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 const RelogioV1: React.FC<RelogioProps> = ({ segundosNoInicio }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -432,25 +451,37 @@ const RelogioV1: React.FC<RelogioProps> = ({ segundosNoInicio }) => {
   const seg = Math.max(0, segundosNoInicio - Math.floor(frame / fps));
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
-      {final && (
-        <AbsoluteFill style={{ backgroundColor: cor.azul }}>
-          <LogoComOutline altura={170} delay={4} />
-          <Selo claro={false} />
-          <div style={{ position: "absolute", left: RELOGIO.x, top: 540, translate: "0 -50%" }}>
-            <Numero segundos={seg} noSegundo={frame - Math.ceil(Math.floor(frame / fps) * fps)} tamanho={RELOGIO.tam} cor={cor.branco} rolar />
-          </div>
-        </AbsoluteFill>
-      )}
+      {final && <PainelFinal frame={frame} seg={seg} atrasoLogo={0} />}
     </AbsoluteFill>
   );
 };
 
-export const V1NuDay: React.FC<{ duracao?: number; projeto?: Projeto }> = ({ duracao, projeto }) => (
+/** Dez/2026: os 10s finais também entram por revelação, com o relógio contínuo. */
+const RelogioV1Revela: React.FC<RelogioProps> = ({ segundosNoInicio }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const inicioFinal = Math.ceil((segundosNoInicio - SEGUNDOS_FINAIS) * fps);
+  const de = inicioFinal - DUR_REVELA;
+  const seg = Math.max(0, segundosNoInicio - Math.floor(frame / fps));
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none" }}>
+      <Sequence from={de} name="10s finais">
+        <RevelaForma formas={["pentagon-06", "quadrilateral-05"]} rotacao={23}>
+          <PainelFinal frame={frame} seg={seg} atrasoLogo={ATRASO_CONTEUDO} />
+        </RevelaForma>
+      </Sequence>
+    </AbsoluteFill>
+  );
+};
+
+export const V1NuDay: React.FC<{ duracao?: number; projeto?: Projeto; revelar?: boolean }> = ({ duracao, projeto, revelar }) => (
   <VersaoBase
     duracao={duracao}
     projeto={projeto}
+    revelar={revelar}
+    durTransicao={revelar ? DUR_REVELA : undefined}
     Tela={TelaV1}
-    Relogio={RelogioV1}
+    Relogio={revelar ? RelogioV1Revela : RelogioV1}
     fundo={fundoV1}
     formasTransicao={[["pentagon-05", "quadrilateral-05"], ["quadrilateral-16", "pentagon-06"], ["pentagon-03", "triangle-02"]]}
   />
@@ -458,4 +489,4 @@ export const V1NuDay: React.FC<{ duracao?: number; projeto?: Projeto }> = ({ dur
 
 
 /** V1 com o roteiro de dezembro/2026. */
-export const V1Dezembro: React.FC<{ duracao?: number }> = ({ duracao }) => <V1NuDay duracao={duracao} projeto={PROJETO_DEZ} />;
+export const V1Dezembro: React.FC<{ duracao?: number }> = ({ duracao }) => <V1NuDay duracao={duracao} projeto={PROJETO_DEZ} revelar />;

@@ -3,11 +3,21 @@ import { AbsoluteFill, Easing, interpolate, Sequence, Series, useCurrentFrame, u
 import { motionTokens } from "../brand/theme";
 import type { ShapeName } from "../brand/BrandShape";
 import { Conteudo, PROJETO_NOV, Projeto } from "../dados";
-import { MorphForma } from "../motion/MorphForma";
+import { caminhoMorph, MorphForma } from "../motion/MorphForma";
 
 export const SEGUNDOS_FINAIS = 10;
 
-export type TelaProps = { c: Conteudo; frames: number; rep: number; /** frame global em que a tela começa (para o relógio). */ inicio: number; /** frames totais da contagem. */ total: number };
+export type TelaProps = {
+  c: Conteudo;
+  frames: number;
+  rep: number;
+  /** frame global em que a tela começa (para o relógio). */
+  inicio: number;
+  /** frames totais da contagem. */
+  total: number;
+  /** Frames até o conteúdo da tela começar (modo revelar: o fundo, o relógio e o logo já estão lá). */
+  atrasoConteudo?: number;
+};
 export type RelogioProps = {
   segundosNoInicio: number;
   ocultarAte: number;
@@ -73,6 +83,7 @@ export const montarCompleta = (fps: number, total: number, relogioApos?: string,
 
 const [m1, m2, m3, m4] = motionTokens.movimentoEmTela.easingBezier;
 const easeMove = Easing.bezier(m1, m2, m3, m4);
+const easeSai = Easing.bezier(0.33, 1, 0.68, 1);
 
 /**
  * Transição por forma: a cor de fundo da próxima tela chega como uma forma
@@ -96,6 +107,46 @@ const TransicaoForma: React.FC<{ cor: string; formas: ShapeName[]; dur: number; 
   );
 };
 
+/** Duração da transição por revelação (frames) e momento em que o conteúdo da próxima tela começa. */
+export const DUR_REVELA = 22;
+export const ATRASO_CONTEUDO = 2;
+
+/**
+ * Transição por revelação (ajuste do usuário, MSJ dez/2026): a próxima tela
+ * inteira (fundo, relógio, logo agi e conteúdo) aparece DENTRO de uma forma
+ * oficial que cresce do centro morfando, até cobrir 100% do quadro antes do
+ * fim da transição. Como a tela nova já traz o próprio relógio, ele nunca some:
+ * só muda de cor quando a forma passa por ele.
+ */
+export const RevelaForma: React.FC<{
+  children: React.ReactNode;
+  formas: ShapeName[];
+  rotacao: number;
+  dur?: number;
+  ativo?: boolean;
+}> = ({ children, formas, rotacao, dur = DUR_REVELA, ativo = true }) => {
+  const frame = useCurrentFrame();
+  const id = `revela-${React.useId().replace(/:/g, "")}`;
+  if (!ativo || frame >= dur) return <AbsoluteFill>{children}</AbsoluteFill>;
+  // ease-out forte: a forma cobre a maior parte do quadro logo no início e
+  // completa a tela aos 80% da transição (os últimos frames já são tela cheia)
+  const p = easeSai(interpolate(frame, [0, dur * 0.8], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
+  const lado = 6200 * p;
+  const d = caminhoMorph(formas[0], formas[1] ?? formas[0], p);
+  return (
+    <AbsoluteFill style={{ clipPath: `url(#${id})` }}>
+      <svg width={0} height={0} style={{ position: "absolute" }}>
+        <defs>
+          <clipPath id={id} clipPathUnits="userSpaceOnUse">
+            <path d={d} transform={`translate(960 540) rotate(${rotacao + p * 40}) scale(${lado / 100}) translate(-50 -50)`} />
+          </clipPath>
+        </defs>
+      </svg>
+      {children}
+    </AbsoluteFill>
+  );
+};
+
 type VersaoProps = {
   Tela: React.FC<TelaProps>;
   Relogio: React.FC<RelogioProps>;
@@ -110,6 +161,12 @@ type VersaoProps = {
   relogioApos?: string;
   /** Mês/projeto a montar (padrão: novembro/2025). */
   projeto?: Projeto;
+  /**
+   * Transição por revelação (a próxima tela aparece dentro da forma que cresce,
+   * com relógio contínuo e conteúdo entrando no meio da transição). Sem isso:
+   * forma na cor do próximo fundo por cima de tudo + corte (vinheta de novembro).
+   */
+  revelar?: boolean;
 };
 
 export const VersaoBase: React.FC<VersaoProps> = ({
@@ -121,6 +178,7 @@ export const VersaoBase: React.FC<VersaoProps> = ({
   duracao,
   relogioApos,
   projeto,
+  revelar,
 }) => {
   const { fps, durationInFrames: duracaoComp } = useVideoConfig();
   const durationInFrames = duracao ?? duracaoComp;
@@ -133,6 +191,34 @@ export const VersaoBase: React.FC<VersaoProps> = ({
     if (prox && fundo) cortes.push({ frame: acc, cor: fundo(prox.c) });
   });
   const inicios = seq.map((_, i) => seq.slice(0, i).reduce((a, x) => a + x.frames, 0));
+  const relogio = (
+    <Relogio
+      segundosNoInicio={Math.round(durationInFrames / fps)}
+      ocultarAte={abertura}
+      ocultar={seq.flatMap((s, i) => (s.c.tipo === "abertura" ? [[inicios[i], inicios[i] + s.frames] as [number, number]] : []))}
+    />
+  );
+  if (revelar) {
+    // cada tela entra DUR_REVELA frames antes do corte, revelada pela forma,
+    // e fica por baixo da seguinte até a seguinte cobrir o quadro
+    return (
+      <AbsoluteFill>
+        {seq.map((s, i) => {
+          const de = i === 0 ? 0 : inicios[i] - durTransicao;
+          const dur = s.frames + (i === 0 ? 0 : durTransicao);
+          const atraso = i === 0 ? 0 : ATRASO_CONTEUDO;
+          return (
+            <Sequence key={s.key} from={de} durationInFrames={dur} name={s.key}>
+              <RevelaForma ativo={i > 0} dur={durTransicao} formas={formasTransicao[(i - 1 + formasTransicao.length) % formasTransicao.length]} rotacao={i * 37}>
+                <Tela c={s.c} frames={dur - atraso} rep={s.rep} inicio={de} total={durationInFrames} atrasoConteudo={atraso} />
+              </RevelaForma>
+            </Sequence>
+          );
+        })}
+        {relogio}
+      </AbsoluteFill>
+    );
+  }
   return (
     <AbsoluteFill>
       <Series>
@@ -147,11 +233,7 @@ export const VersaoBase: React.FC<VersaoProps> = ({
           <TransicaoForma cor={k.cor} formas={formasTransicao[i % formasTransicao.length]} dur={durTransicao} rotacao={i * 37} />
         </Sequence>
       ))}
-      <Relogio
-        segundosNoInicio={Math.round(durationInFrames / fps)}
-        ocultarAte={abertura}
-        ocultar={seq.flatMap((s, i) => (s.c.tipo === "abertura" ? [[inicios[i], inicios[i] + s.frames] as [number, number]] : []))}
-      />
+      {relogio}
     </AbsoluteFill>
   );
 };
