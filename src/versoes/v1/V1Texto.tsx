@@ -29,11 +29,17 @@ type Estilo = { tamanho: number; peso: number; linha: number; cor?: string; espa
 const ESTILO: Record<string, Estilo> = {
   bold: { tamanho: 60, peso: 700, linha: 1.12, espaco: 40 },
   regular: { tamanho: 40, peso: 400, linha: 1.28, espaco: 40 },
-  fechamento: { tamanho: 128, peso: 400, linha: 1, cor: cor.verdeClaro, espaco: 56 },
+  // verde padrão #77DF40 a pedido do usuário (2026-12-15), em tamanho de título
+  fechamento: { tamanho: 128, peso: 400, linha: 1, cor: cor.verde, espaco: 56 },
+  cta: { tamanho: 36, peso: 400, linha: 1.28, espaco: 44 },
 };
 
+/** Centro vertical da grade = centro do relógio fixo. */
+const CENTRO_Y = 540;
+/** Zona do texto centrada no relógio (altura conservadora de cada layout). */
+const zonaCentrada = (largura: number, altura: number): ZonaLivre => ({ id: "texto", x: X, y: CENTRO_Y - altura / 2, largura, altura });
+
 type Layout = {
-  topo: number;
   largura: number;
   /** Retângulo ocupado pelo texto (para a checagem dos grafismos). */
   zona: ZonaLivre;
@@ -42,9 +48,8 @@ type Layout = {
 
 const LAYOUT: Record<string, Layout> = {
   minuto: {
-    topo: 268,
     largura: 860,
-    zona: { id: "texto", x: X, y: 268, largura: 860, altura: 520 },
+    zona: zonaCentrada(860, 520),
     formas: [
       { id: "outline-topo", nome: "quadrilateral-05", x: 1640, y: -150, largura: 420, cor: cor.verde, modo: "outline", rotacao: 18, sangra: true, delayFrames: 4 },
       { id: "base", nome: "pentagon-03", x: 1270, y: 880, largura: 620, cor: cor.azulMedio, rotacao: 141, sangra: true, delayFrames: 8 },
@@ -52,17 +57,15 @@ const LAYOUT: Record<string, Layout> = {
     ],
   },
   festas: {
-    topo: 236,
     largura: 820,
-    zona: { id: "texto", x: X, y: 236, largura: 820, altura: 640 },
+    zona: zonaCentrada(820, 560),
     formas: [],
   },
   cursos: {
-    topo: 300,
     largura: 900,
-    zona: { id: "texto", x: X, y: 300, largura: 900, altura: 470 },
+    zona: zonaCentrada(900, 540),
     formas: [
-      { id: "canto", nome: "quadrilateral-12", x: 1560, y: -260, largura: 560, cor: cor.azulMedio, rotacao: 200, sangra: true, delayFrames: 4 },
+      { id: "canto", nome: "quadrilateral-12", x: 1580, y: -330, largura: 560, cor: cor.azulMedio, rotacao: 200, sangra: true, delayFrames: 4 },
       { id: "outline-base", nome: "pentagon-06", x: 1500, y: 820, largura: 520, cor: cor.branco, modo: "outline", rotacao: 30, sangra: true, delayFrames: 8 },
       { id: "acento", nome: "quadrilateral-16", x: 1720, y: 520, largura: 90, cor: cor.verde, rotacao: 9, delayFrames: 14, fase: 0.6 },
     ],
@@ -88,6 +91,41 @@ const LogoPendente: React.FC<{ chave: string }> = ({ chave }) => (
     [ {chave} · pendente ]
   </div>
 );
+
+/**
+ * CTA (ajuste do usuário, 2026-12-15): box amarelo com o início da frase
+ * ("Acesse uni.agi.com.br") em azul escuro (contraste aprovado sobre amarelo);
+ * o resto da frase continua embaixo, na largura do box. Texto intacto.
+ */
+const Cta: React.FC<{ texto: string; cta: string; delay: number; e: Estilo }> = ({ texto, cta, delay, e }) => {
+  const f = useCurrentFrame();
+  const resto = texto.slice(cta.length).trim();
+  const v = easeEntra(interpolate(f, [delay, delay + 16], [0, 1], clamp));
+  return (
+    <div style={{ display: "inline-flex", flexDirection: "column" }}>
+      <div
+        style={{
+          backgroundColor: cor.amarelo,
+          color: cor.azulEscuro,
+          borderRadius: 14,
+          padding: "20px 34px 22px",
+          fontSize: 44,
+          fontWeight: 600,
+          lineHeight: 1.1,
+          whiteSpace: "nowrap",
+          clipPath: `inset(0 ${(1 - v) * 100}% 0 0 round 14px)`,
+        }}
+      >
+        <PalavrasReveal trechos={[{ texto: cta, peso: 600 }]} delay={delay + 6} passo={3} />
+      </div>
+      {resto && (
+        <div style={{ width: 0, minWidth: "100%", marginTop: 24, fontSize: e.tamanho, lineHeight: e.linha }}>
+          <PalavrasReveal trechos={[{ texto: resto, peso: e.peso }]} delay={delay + 18} passo={3} />
+        </div>
+      )}
+    </div>
+  );
+};
 
 // ---------------------------------------------------------------- celebração
 /**
@@ -167,10 +205,10 @@ export const TelaTextoV1: React.FC<{ c: C }> = ({ c }) => {
   return (
     <>
       {L.formas.length > 0 && <CamadaGrafismos tela={c.id} formas={L.formas} zonasLivres={[L.zona, ...ZONAS_FIXAS]} />}
-      <div style={{ position: "absolute", left: X, top: L.topo, width: L.largura, fontFamily, color: cor.branco }}>
+      <div style={{ position: "absolute", left: X, top: CENTRO_Y, translate: "0 -50%", width: L.largura, fontFamily, color: cor.branco }}>
         {(c.logo || c.logoPendente) && (
           <div style={{ marginBottom: 44 }}>
-            {c.logo ? <Logo arquivo={c.logo} versao="negativa" altura={96} /> : <LogoPendente chave={c.logoPendente} />}
+            {c.logo ? <Logo arquivo={c.logo} versao="negativa" altura={130} /> : <LogoPendente chave={c.logoPendente} />}
           </div>
         )}
         {blocos.map(({ b, e, inicio }, i) => (
@@ -184,11 +222,15 @@ export const TelaTextoV1: React.FC<{ c: C }> = ({ c }) => {
               letterSpacing: b.papel === "fechamento" ? "-0.01em" : undefined,
             }}
           >
-            <PalavrasReveal trechos={[{ texto: b.texto, peso: e.peso }]} delay={inicio} passo={b.papel === "fechamento" ? 6 : 3} />
+            {b.papel === "cta" && b.cta ? (
+              <Cta texto={b.texto} cta={b.cta} delay={inicio} e={e} />
+            ) : (
+              <PalavrasReveal trechos={[{ texto: b.texto, peso: e.peso }]} delay={inicio} passo={b.papel === "fechamento" ? 6 : 3} />
+            )}
           </div>
         ))}
       </div>
-      {c.celebracao && fechamento && <Celebracao origem={{ x: 1500, y: 760 }} delay={fechamento.inicio + 10} zona={L.zona} />}
+      {c.celebracao && fechamento && <Celebracao origem={{ x: 1500, y: 740 }} delay={fechamento.inicio + 10} zona={L.zona} />}
     </>
   );
 };

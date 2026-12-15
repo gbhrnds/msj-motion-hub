@@ -20,7 +20,7 @@ export type Tela = {
     corpo: string | null;
     bullets: string[];
     /** Texto na ordem da redação, com o negrito da redação (dez/2026 em diante). */
-    blocos?: { texto: string; enfase: "regular" | "bold"; papel?: "fechamento" }[];
+    blocos?: { texto: string; enfase: "regular" | "bold"; papel?: "fechamento" | "cta"; /** Início do texto que vai dentro do box de CTA. */ cta?: string }[];
   };
   midia: {
     foto?: string | null;
