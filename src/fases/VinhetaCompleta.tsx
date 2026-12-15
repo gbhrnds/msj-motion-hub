@@ -2,7 +2,7 @@ import React from "react";
 import { Series } from "remotion";
 import tokens from "../../brand/tokens.json";
 import { V3Refinado } from "../versoes/v3/V3Refinado";
-import { V1NuDay } from "../versoes/v1/V1NuDay";
+import { V1Dezembro, V1NuDay } from "../versoes/v1/V1NuDay";
 import { BufferLogo } from "./BufferLogo";
 
 /** Vinheta pré-live completa: Fase 1 (loop de 10 min) + Fase 2 (5 min só logo). */
@@ -25,3 +25,4 @@ const Completa: React.FC<{ Fase1: React.FC<{ duracao?: number }> }> = ({ Fase1 }
 
 export const VinhetaCompletaV3: React.FC = () => <Completa Fase1={V3Refinado} />;
 export const VinhetaCompletaV1: React.FC = () => <Completa Fase1={V1NuDay} />;
+export const VinhetaCompletaV1Dez: React.FC = () => <Completa Fase1={V1Dezembro} />;

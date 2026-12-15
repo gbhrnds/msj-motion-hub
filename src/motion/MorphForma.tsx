@@ -28,6 +28,9 @@ const interpolador = (a: ShapeName, b: ShapeName) => {
   return cache.get(chave)!;
 };
 
+/** Path do morph entre duas formas oficiais na caixa 100×100 (t de 0 a 1). */
+export const caminhoMorph = (de: ShapeName, para: ShapeName, t: number): string => interpolador(de, para)(Math.min(1, Math.max(0, t)));
+
 type Props = {
   /** Sequência de formas oficiais. A forma fica parada (oficial) e só morfa na troca. */
   formas: ShapeName[];

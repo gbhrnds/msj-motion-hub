@@ -1,0 +1,249 @@
+{
+  "projeto": "2026-12_abertura",
+  "geradoEm": "2026-12-15T12:00:00Z",
+  "versaoVisual": "V1 (V1NuDay)",
+  "fasePreLive": {
+    "contentLoopMinutes": 10,
+    "bufferOnlyLogoMinutes": 5
+  },
+  "telas": [
+    {
+      "id": "tela_00",
+      "tipo": "tela_inicio_contagem",
+      "duracaoSegundos": 10,
+      "exibicao": "uma_vez",
+      "textos": {
+        "titulo": null,
+        "corpo": null,
+        "bullets": []
+      },
+      "midia": {
+        "foto": null,
+        "logo": "logo_msj_negativo",
+        "gridNomes": null
+      },
+      "flags": {
+        "midiaPendente": false,
+        "dadoPendente": false,
+        "requerComposicaoExtra": false
+      },
+      "fundoHex": "#0064F5",
+      "observacoesOriginais": "Não está na redação de dezembro: é a abertura estrutural da V1 (logo MSJ + relógio a partir de 10:00, exibida 1x antes do loop), mantida porque o usuário pediu para seguir a V1. Sem nenhum texto. Confirmar no storyboard."
+    },
+    {
+      "id": "tela_01",
+      "tipo": "tela_aguarde",
+      "duracaoSegundos": 10,
+      "textos": {
+        "titulo": "O Momento Sempre Juntos começa já já...",
+        "corpo": null,
+        "bullets": []
+      },
+      "midia": {
+        "foto": null,
+        "logo": null,
+        "gridNomes": null
+      },
+      "flags": {
+        "midiaPendente": false,
+        "dadoPendente": false,
+        "requerComposicaoExtra": false
+      },
+      "fundoHex": "#F3F3F3",
+      "observacoesOriginais": "(Tela de aguarde) — sem logo na redação",
+      "layout": {
+        "destaque": "Momento Sempre Juntos",
+        "origem": "mesmo padrão de respiro da V1 aprovado em novembro"
+      }
+    },
+    {
+      "id": "tela_02",
+      "tipo": "tela_campanha",
+      "duracaoSegundos": 11,
+      "textos": {
+        "titulo": "Tem uma história emocionante que se conecte à nossa cultura?",
+        "corpo": "Grave um vídeo contando e apareça no próximo Momento Sempre Juntos!",
+        "bullets": [],
+        "blocos": [
+          {
+            "texto": "Tem uma história emocionante que se conecte à nossa cultura?",
+            "enfase": "bold"
+          },
+          {
+            "texto": "Grave um vídeo contando e apareça no próximo Momento Sempre Juntos!",
+            "enfase": "regular"
+          }
+        ]
+      },
+      "midia": {
+        "foto": null,
+        "logo": "logo_minuto",
+        "gridNomes": null
+      },
+      "flags": {
+        "midiaPendente": false,
+        "dadoPendente": false,
+        "requerComposicaoExtra": true
+      },
+      "layout": {
+        "variante": "minuto"
+      },
+      "observacoesOriginais": "(Minuto Jeito Agi) 'Artes feitas aqui' (link) [ logo minuto ] — logo enviado pelo usuário em 2026-12-15 (brand/logos/minuto-jeito-agi-*.svg). Duração: 10s + 1s (12 palavras no corpo)."
+    },
+    {
+      "id": "tela_03",
+      "tipo": "tela_aguarde",
+      "duracaoSegundos": 10,
+      "textos": {
+        "titulo": "Falta pouco para estarmos juntos...",
+        "corpo": null,
+        "bullets": []
+      },
+      "midia": {
+        "foto": null,
+        "logo": "logo_msj_positivo",
+        "gridNomes": null
+      },
+      "flags": {
+        "midiaPendente": false,
+        "dadoPendente": false,
+        "requerComposicaoExtra": false
+      },
+      "fundoHex": "#F3F3F3",
+      "observacoesOriginais": "(Tela de aguarde) [ logo MSJ ]",
+      "layout": {
+        "destaque": "estarmos juntos...",
+        "origem": "mesmo padrão de respiro da V1 aprovado em novembro"
+      }
+    },
+    {
+      "id": "tela_04",
+      "tipo": "tela_campanha",
+      "duracaoSegundos": 11,
+      "textos": {
+        "titulo": "Que tal relembrar suas conquistas e listar o que pode ser melhor em 2027?",
+        "corpo": "A gente piscou, e o final de ano chegou!\n\nBoas festas!",
+        "bullets": [],
+        "blocos": [
+          {
+            "texto": "A gente piscou, e o final de ano chegou!",
+            "enfase": "regular"
+          },
+          {
+            "texto": "Que tal relembrar suas conquistas e listar o que pode ser melhor em 2027?",
+            "enfase": "bold"
+          },
+          {
+            "texto": "Boas festas!",
+            "enfase": "regular",
+            "papel": "fechamento"
+          }
+        ]
+      },
+      "midia": {
+        "foto": null,
+        "logo": null,
+        "gridNomes": null
+      },
+      "flags": {
+        "midiaPendente": false,
+        "dadoPendente": false,
+        "requerComposicaoExtra": true
+      },
+      "layout": {
+        "variante": "festas",
+        "celebracao": true,
+        "corFechamento": "verde"
+      },
+      "observacoesOriginais": "(Boas festas) [ animaçãozinha de algo celebrativo, tipo emoji de celebração explodindo 🎉 ] — sem emoji (fora da marca): a 'explosão' é feita com formas oficiais pequenas saindo de trás do 'Boas festas!' e assentando à direita. Duração: 10s + 1s (11 palavras fora do título). Ajuste do usuário (2026-12-15): 'Boas festas!' no verde padrão #77DF40."
+    },
+    {
+      "id": "tela_05",
+      "tipo": "tela_aguarde",
+      "duracaoSegundos": 10,
+      "textos": {
+        "titulo": "O Momento Sempre Juntos começa daqui a pouco...",
+        "corpo": null,
+        "bullets": []
+      },
+      "midia": {
+        "foto": null,
+        "logo": null,
+        "gridNomes": null
+      },
+      "flags": {
+        "midiaPendente": false,
+        "dadoPendente": false,
+        "requerComposicaoExtra": false
+      },
+      "fundoHex": "#F3F3F3",
+      "observacoesOriginais": "(Tela de aguarde) — sem logo na redação",
+      "layout": {
+        "destaque": "Momento Sempre Juntos",
+        "origem": "mesmo padrão de respiro da V1 aprovado em novembro"
+      }
+    },
+    {
+      "id": "tela_06",
+      "tipo": "tela_conteudo",
+      "duracaoSegundos": 11,
+      "textos": {
+        "titulo": "E o prazo para concluir os novos cursos obrigatórios é dia 12 de janeiro!",
+        "corpo": "2027 tá chegando...\n\nAcesse uni.agi.com.br e agiliza pra não sofrer impactos no PPR.",
+        "bullets": [],
+        "blocos": [
+          {
+            "texto": "2027 tá chegando...",
+            "enfase": "regular"
+          },
+          {
+            "texto": "E o prazo para concluir os novos cursos obrigatórios é dia 12 de janeiro!",
+            "enfase": "bold"
+          },
+          {
+            "texto": "Acesse uni.agi.com.br e agiliza pra não sofrer impactos no PPR.",
+            "enfase": "regular",
+            "papel": "cta",
+            "cta": "Acesse uni.agi.com.br"
+          }
+        ]
+      },
+      "midia": {
+        "foto": null,
+        "logo": null,
+        "gridNomes": null
+      },
+      "flags": {
+        "midiaPendente": false,
+        "dadoPendente": false,
+        "requerComposicaoExtra": true
+      },
+      "layout": {
+        "variante": "cursos"
+      },
+      "observacoesOriginais": "(Cursos obrigatórios) 'Artes feitas aqui' (link) — sem pedido de logo na redação (logo Uni Agi existe em brand/logos, não usado). Duração: 10s + 1s (14 palavras fora do título). Ajuste do usuário (2026-12-15): CTA em box amarelo (#FFD600) com 'Acesse uni.agi.com.br'; o resto da frase vai embaixo do box, na largura do box."
+    }
+  ],
+  "resumoParaRevisao": {
+    "midiasPendentes": [],
+    "dadosPendentes": [],
+    "telasQueRequerComposicaoExtra": [
+      "tela_02: 'Artes feitas aqui' (link no .docx não acessível pelo PDF)",
+      "tela_04: animação celebrativa",
+      "tela_06: 'Artes feitas aqui' (link no .docx não acessível pelo PDF)"
+    ],
+    "telasAcimaDe20Segundos": [],
+    "assuncoesParaConfirmar": [
+      "tela_00 (abertura com logo MSJ + relógio) mantida da estrutura da V1, sem estar na redação",
+      "tela_04: celebração com formas oficiais em vez de emoji",
+      "tela_06: sem logo Uni Agi (a redação não pede)"
+    ],
+    "loop": "6 telas = 63s por volta; ~9,5 voltas nos 10 min de conteúdo",
+    "ajustesStoryboard": [
+      "2026-12-15: logo Minuto Jeito Agi recebido",
+      "2026-12-15: 'Boas festas!' em verde #77DF40 (pedido do usuário; tabela de contraste não lista verde sobre azul, exceção aprovada)",
+      "2026-12-15: textos das telas 02/04/06 centralizados verticalmente com o relógio",
+      "2026-12-15: tela_06 com CTA em box amarelo"
+    ]
+  }
+}
