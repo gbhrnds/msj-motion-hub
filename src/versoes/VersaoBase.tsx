@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, Easing, interpolate, Sequence, Series, useCurrentFrame, useVideoConfig } from "remotion";
 import { motionTokens } from "../brand/theme";
 import type { ShapeName } from "../brand/BrandShape";
-import { Conteudo, conteudoDe, roteiro } from "../dados";
+import { Conteudo, PROJETO_NOV, Projeto } from "../dados";
 import { MorphForma } from "../motion/MorphForma";
 
 export const SEGUNDOS_FINAIS = 10;
@@ -22,8 +22,8 @@ type Montagem = { key: string; c: Conteudo; frames: number; rep: number };
  * Telas do loop. Com `relogioApos`, a tela só do relógio (a mesma da abertura)
  * também entra no loop, logo depois da tela indicada.
  */
-const telasDoLoop = (relogioApos?: string) => {
-  const telas = roteiro.telas;
+const telasDoLoop = (relogioApos?: string, projeto: Projeto = PROJETO_NOV) => {
+  const telas = projeto.telas;
   const loop = telas.filter((t) => t.exibicao !== "uma_vez");
   const relogio = telas.find((t) => t.tipo === "tela_inicio_contagem");
   if (!relogioApos || !relogio) return loop;
@@ -31,27 +31,29 @@ const telasDoLoop = (relogioApos?: string) => {
   return i < 0 ? loop : [...loop.slice(0, i + 1), relogio, ...loop.slice(i + 1)];
 };
 
-export const montarReview = (fps: number, relogioApos?: string) => {
-  const telas = roteiro.telas;
+export const montarReview = (fps: number, relogioApos?: string, projeto: Projeto = PROJETO_NOV) => {
+  const telas = projeto.telas;
+  const conteudoDe = projeto.conteudoDe;
   const seq: Montagem[] = [];
   const add = (t: (typeof telas)[number], rep: number) =>
     seq.push({ key: `${t.id}-${rep}${seq.some((s) => s.key === `${t.id}-${rep}`) ? "b" : ""}`, c: conteudoDe(t), frames: Math.round(t.duracaoSegundos * fps), rep });
   telas.filter((t) => t.exibicao === "uma_vez").forEach((t) => add(t, 0));
   const abertura = seq.reduce((a, s) => a + s.frames, 0);
-  telasDoLoop(relogioApos).forEach((t) => add(t, 0));
+  telasDoLoop(relogioApos, projeto).forEach((t) => add(t, 0));
   const conteudo = seq.reduce((a, s) => a + s.frames, 0);
   const final = Math.round(SEGUNDOS_FINAIS * fps);
   return { seq, abertura, total: conteudo + final };
 };
 
-export const duracaoReview = (fps: number, relogioApos?: string) => montarReview(fps, relogioApos).total;
+export const duracaoReview = (fps: number, relogioApos?: string, projeto?: Projeto) => montarReview(fps, relogioApos, projeto).total;
 
 /**
  * Fase 1 completa: abertura (1x) + o loop repetido até preencher `total` frames.
  * A última tela é cortada no fim, por baixo do painel dos 10s finais.
  */
-export const montarCompleta = (fps: number, total: number, relogioApos?: string) => {
-  const telas = roteiro.telas;
+export const montarCompleta = (fps: number, total: number, relogioApos?: string, projeto: Projeto = PROJETO_NOV) => {
+  const telas = projeto.telas;
+  const conteudoDe = projeto.conteudoDe;
   const seq: Montagem[] = [];
   let acc = 0;
   const add = (t: (typeof telas)[number], rep: number) => {
@@ -64,7 +66,7 @@ export const montarCompleta = (fps: number, total: number, relogioApos?: string)
   };
   telas.filter((t) => t.exibicao === "uma_vez").forEach((t) => add(t, 0));
   const abertura = acc;
-  const loop = telasDoLoop(relogioApos);
+  const loop = telasDoLoop(relogioApos, projeto);
   for (let rep = 0; acc < total && loop.length > 0; rep++) loop.forEach((t) => add(t, rep));
   return { seq, abertura, total };
 };
@@ -106,6 +108,8 @@ type VersaoProps = {
   duracao?: number;
   /** Id da tela depois da qual a tela do relógio entra no loop (sem isso, ela só aparece na abertura). */
   relogioApos?: string;
+  /** Mês/projeto a montar (padrão: novembro/2025). */
+  projeto?: Projeto;
 };
 
 export const VersaoBase: React.FC<VersaoProps> = ({
@@ -116,10 +120,11 @@ export const VersaoBase: React.FC<VersaoProps> = ({
   durTransicao = 20,
   duracao,
   relogioApos,
+  projeto,
 }) => {
   const { fps, durationInFrames: duracaoComp } = useVideoConfig();
   const durationInFrames = duracao ?? duracaoComp;
-  const { seq, abertura } = duracao ? montarCompleta(fps, duracao, relogioApos) : montarReview(fps, relogioApos);
+  const { seq, abertura } = duracao ? montarCompleta(fps, duracao, relogioApos, projeto) : montarReview(fps, relogioApos, projeto);
   const cortes: { frame: number; cor: string }[] = [];
   let acc = 0;
   seq.forEach((s, i) => {

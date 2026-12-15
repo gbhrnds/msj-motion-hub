@@ -25,6 +25,7 @@ const FUNDO: Record<Conteudo["tipo"], string> = {
   indicacao: cor.azul,
   conteudo: cor.branco,
   campanha: cor.azul,
+  texto: cor.azul,
 };
 
 const TelaV3: React.FC<TelaProps> = ({ c, frames, rep, total, inicio }) => {

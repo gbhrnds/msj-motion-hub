@@ -10,7 +10,8 @@ import { quebraBoa } from "../../brand/quebraDeLinha";
 import { MorphForma } from "../../motion/MorphForma";
 import { parceiras } from "../../brand/grafismos";
 import { comDestaque, PalavrasReveal } from "../../motion/PalavrasReveal";
-import { Conteudo, LOGO_AGI, LOGO_MSJ } from "../../dados";
+import { Conteudo, LOGO_AGI, LOGO_MSJ, PROJETO_DEZ, Projeto } from "../../dados";
+import { TelaTextoV1 } from "./V1Texto";
 import { LogoMSJAnimado } from "../../motion/LogoMSJAnimado";
 import { clamp, easeEntra, Numero } from "../../components/contagem/base";
 import { RelogioProps, SEGUNDOS_FINAIS, TelaProps, VersaoBase } from "../VersaoBase";
@@ -182,7 +183,16 @@ const RESPIRO = [
 ];
 
 const Respiro: React.FC<{ c: Extract<Conteudo, { tipo: "respiro" }> }> = ({ c }) => {
-  const r = RESPIRO[c.comLogo ? 1 : 0];
+  const base = RESPIRO[c.comLogo ? 1 : 0];
+  // frase longa (dez/2026: "...começa daqui a pouco..."): 3 linhas. A máscara
+  // cresce uma linha e o outline desce meia linha, para continuar em volta do
+  // texto sem cruzá-lo.
+  const linhaExtra = c.titulo.length > 42 ? 66 : 0;
+  const r = {
+    ...base,
+    outline: { ...base.outline, y: base.outline.y + linhaExtra / 2 },
+    mascara: { ...base.mascara, h: base.mascara.h + linhaExtra },
+  };
   return (
     <>
       <FormaNaCaixa caixa={r.outline} cor={r.cores[0]} cores={r.cores} outras={r.outras} modo="outline" delay={4} segurar={60} />
@@ -406,6 +416,7 @@ const TelaV1: React.FC<TelaProps> = ({ c, frames, inicio, total }) => {
       {c.tipo === "indicacao" && <Indicacao c={c} />}
       {c.tipo === "conteudo" && <ConteudoTela c={c} />}
       {c.tipo === "campanha" && <Campanha c={c} />}
+      {c.tipo === "texto" && <TelaTextoV1 c={c} />}
       <Selo claro={c1} />
       <RelogioFixo inicio={inicio} total={total} corTexto={c1 ? cor.azul : cor.branco} />
     </AbsoluteFill>
@@ -434,9 +445,10 @@ const RelogioV1: React.FC<RelogioProps> = ({ segundosNoInicio }) => {
   );
 };
 
-export const V1NuDay: React.FC<{ duracao?: number }> = ({ duracao }) => (
+export const V1NuDay: React.FC<{ duracao?: number; projeto?: Projeto }> = ({ duracao, projeto }) => (
   <VersaoBase
     duracao={duracao}
+    projeto={projeto}
     Tela={TelaV1}
     Relogio={RelogioV1}
     fundo={fundoV1}
@@ -444,3 +456,6 @@ export const V1NuDay: React.FC<{ duracao?: number }> = ({ duracao }) => (
   />
 );
 
+
+/** V1 com o roteiro de dezembro/2026. */
+export const V1Dezembro: React.FC<{ duracao?: number }> = ({ duracao }) => <V1NuDay duracao={duracao} projeto={PROJETO_DEZ} />;

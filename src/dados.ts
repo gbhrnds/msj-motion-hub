@@ -1,6 +1,8 @@
 import { cor } from "./brand/theme";
 import roteiroData from "../projects/2025-11_abertura/roteiro.json";
 import manifestData from "../projects/2025-11_abertura/manifest.json";
+import roteiroDez from "../projects/2026-12_abertura/roteiro.json";
+import manifestDez from "../projects/2026-12_abertura/manifest.json";
 
 export type Tela = {
   id: string;
@@ -13,7 +15,13 @@ export type Tela = {
     | "tela_indicacao_metricas";
   duracaoSegundos: number;
   exibicao?: "uma_vez";
-  textos: { titulo: string | null; corpo: string | null; bullets: string[] };
+  textos: {
+    titulo: string | null;
+    corpo: string | null;
+    bullets: string[];
+    /** Texto na ordem da redação, com o negrito da redação (dez/2026 em diante). */
+    blocos?: { texto: string; enfase: "regular" | "bold"; papel?: "fechamento" }[];
+  };
   midia: {
     foto?: string | null;
     logo?: string | string[] | null;
@@ -21,15 +29,16 @@ export type Tela = {
     gridNomes?: string[] | null;
   };
   fundoHex?: string;
-  layout?: { corOutline?: keyof typeof cor; destaque?: string };
+  layout?: { corOutline?: keyof typeof cor; destaque?: string; variante?: string; celebracao?: boolean };
 };
 
 export const roteiro = roteiroData as unknown as { telas: Tela[] };
-const manifest = manifestData as unknown as Record<string, Record<string, string>>;
+type Manifest = Record<string, Record<string, string>>;
+const manifest = manifestData as unknown as Manifest;
 
 /** Chave do roteiro → caminho do arquivo (manifest da tela, depois "geral"). */
-export const midia = (chave: string, telaId: string): string =>
-  manifest[telaId]?.[chave] ?? manifest.geral?.[chave] ?? "";
+export const midia = (chave: string, telaId: string, m: Manifest = manifest): string =>
+  m[telaId]?.[chave] ?? m.geral?.[chave] ?? "";
 
 /** Separa os parágrafos do campo "corpo" (texto intacto, só dividido). */
 export const paragrafos = (corpo: string | null) => (corpo ?? "").split("\n\n");
@@ -61,9 +70,33 @@ export type Conteudo =
     }
   | { tipo: "indicacao"; id: string; corpo: string; bullets: string[]; foto: string; recorte: string; logo: string }
   | { tipo: "conteudo"; id: string; corpo: string; chamadaLista: string; bullets: string[]; logo: string }
-  | { tipo: "campanha"; id: string; chamada: string; corpo: string };
+  | { tipo: "campanha"; id: string; chamada: string; corpo: string }
+  | {
+      /** Tela só de texto + grafismos (dez/2026): blocos na ordem e no peso da redação. */
+      tipo: "texto";
+      id: string;
+      variante: string;
+      blocos: NonNullable<Tela["textos"]["blocos"]>;
+      /** Arquivo do logo; vazio com `logoPendente` = placeholder no storyboard. */
+      logo: string;
+      logoPendente: string;
+      celebracao: boolean;
+    };
 
-export const conteudoDe = (t: Tela): Conteudo => {
+export const conteudoDe = (t: Tela, m: Manifest = manifest): Conteudo => {
+  if (t.textos.blocos && t.tipo !== "tela_aguarde") {
+    const chave = typeof t.midia.logo === "string" ? t.midia.logo : "";
+    const arq = chave ? midia(chave, t.id, m) : "";
+    return {
+      tipo: "texto",
+      id: t.id,
+      variante: t.layout?.variante ?? "",
+      blocos: t.textos.blocos,
+      logo: arq,
+      logoPendente: chave && !arq ? chave : "",
+      celebracao: Boolean(t.layout?.celebracao),
+    };
+  }
   switch (t.tipo) {
     case "tela_inicio_contagem":
       return { tipo: "abertura", id: t.id };
@@ -116,4 +149,14 @@ export const conteudoDe = (t: Tela): Conteudo => {
       return { tipo: "campanha", id: t.id, chamada, corpo: corpo ?? "" };
     }
   }
+};
+
+/** Um projeto (mês) que as versões sabem montar: telas do roteiro + resolução de mídia. */
+export type Projeto = { id: string; telas: Tela[]; conteudoDe: (t: Tela) => Conteudo };
+
+export const PROJETO_NOV: Projeto = { id: "2025-11_abertura", telas: roteiro.telas, conteudoDe: (t) => conteudoDe(t) };
+export const PROJETO_DEZ: Projeto = {
+  id: "2026-12_abertura",
+  telas: (roteiroDez as unknown as { telas: Tela[] }).telas,
+  conteudoDe: (t) => conteudoDe(t, manifestDez as unknown as Manifest),
 };
