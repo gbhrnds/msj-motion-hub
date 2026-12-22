@@ -35,6 +35,7 @@ const SVG_TELAS = [
 ];
 import { RetSincVS02, SINC_FRAMES } from "./retrospectiva/Sinc";
 import { MONTAGEM3, MotionVS03, SincVS03 } from "./retrospectiva/Sinc03";
+import { TROCA_FRAMES, TROCAS } from "./retrospectiva/Trocas";
 import { MONTAGEM6, MotionVS06, SincVS06 } from "./retrospectiva/Sinc06";
 import { Colagem14, Colagem27, COLAGEM_FRAMES } from "./retrospectiva/Colagem";
 import { RAJADAS, Rajadas, TelaRajada } from "./retrospectiva/Rajadas";
@@ -298,6 +299,9 @@ export const RemotionRoot: React.FC = () => {
         />
       ))}
       {/* VS03: prévia (montagem + motion) e a camada de motion sozinha (vira o .mov com alfa) */}
+      {TROCAS.map((c) => (
+        <Composition key={c.id} id={`RET-2026-Troca-${c.id}`} component={c.C} durationInFrames={TROCA_FRAMES} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
+      ))}
       <Composition id="RET-2026-Sinc-VS06" component={SincVS06} durationInFrames={MONTAGEM6.frames} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
       <Composition id="RET-2026-Motion-VS06" component={MotionVS06} durationInFrames={MONTAGEM6.frames} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
       <Composition id="RET-2026-Sinc-VS03" component={SincVS03} durationInFrames={MONTAGEM3.frames} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />

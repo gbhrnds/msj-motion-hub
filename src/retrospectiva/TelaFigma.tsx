@@ -339,7 +339,7 @@ export const coreografia = (id: string, l: LayoutFigma, inicio: number): Plano[]
         .filter((i) => !letras.includes(i))
         .forEach((i) => {
           P[i].em = f;
-          if (E[i].tipo === "texto" && digitos(i) && fs(i) >= 90) P[i].conta = true;
+          if (E[i].tipo === "texto" && digitos(i) && fs(i) >= 90) P[i].conta = !(id === "39" && txt(i) === "90"); // "de 90" é o ponto de partida: não conta
           f += E[i].tipo === "texto" && fs(i) >= 90 ? 8 : 5;
         });
     }
@@ -357,6 +357,13 @@ export const coreografia = (id: string, l: LayoutFigma, inicio: number): Plano[]
         P[i].em = f;
         if (E[i].tipo === "texto" && digitos(i) && fs(i) >= 90) P[i].conta = true;
         f += 5;
+      });
+    // a caixa verde nasce antes do número dela (nunca número solto no cinza)
+    conteudo
+      .filter((i) => E[i].tipo === "svg" && !letras.includes(i))
+      .forEach((c) => {
+        const n = conteudo.find((i) => E[i].tipo === "texto" && P[i].conta && dentroCaixa(l, i, c));
+        if (n !== undefined) P[c].em = P[n].em - 3;
       });
   }
 

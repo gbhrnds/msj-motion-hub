@@ -180,7 +180,7 @@ const SaidaJanela: React.FC<{ desde: number; pretoAte?: number }> = ({ desde, pr
 };
 
 /** Uma tela dentro do bloco: entra empurrando (de baixo) e sai empurrada (para cima). */
-const CamadaTela: React.FC<{ t: Tela; entra: "empurra" | "fixa"; sai: "empurra" | "fica" | "itens"; dur: number; saiEm?: number }> = ({ t, entra, sai, dur, saiEm }) => {
+export const CamadaTela: React.FC<{ t: Tela; entra: "empurra" | "fixa"; sai: "empurra" | "fica" | "itens"; dur: number; saiEm?: number }> = ({ t, entra, sai, dur, saiEm }) => {
   const f = useCurrentFrame();
   const yEm = (g: number) => (entra === "empurra" ? (1 - tw(g, 0, EMPURRA, empurra)) * 1080 : 0);
   const ySai = (g: number) => (sai === "empurra" ? -tw(g, dur - EMPURRA - VOLTA_ANTES, EMPURRA, empurra) * 1080 : 0);
