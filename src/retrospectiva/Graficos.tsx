@@ -128,13 +128,13 @@ const P = "*3T25 vs. 3T26";
 export const GRAFICOS: Grafico[] = [
   { cena: "08", titulo: "Total NPS", de: { valor: 72, texto: "72" }, para: { valor: 77, texto: "77" }, cresc: "7%", rodape: "*Janeiro/25 a novembro/26" },
   { cena: "09", titulo: "Ranking de reclamações|BCB", de: { valor: 8, texto: "8ª", unidade: "posição" }, para: { valor: 27, texto: "27ª", unidade: "posição" }, cresc: "19", sufixo: "posições", desce: true, rodape: P },
-  { cena: "11", titulo: "Clientes ativos", de: { valor: 6.3, texto: "6,3", unidade: "mi." }, para: { valor: 8.3, texto: "8,3", unidade: "mi." }, cresc: "29%", rodape: P },
-  { cena: "13", titulo: "Carteira de crédito", de: { valor: 34.4, texto: "R$ 34,4", unidade: "bilhões" }, para: { valor: 38.8, texto: "R$ 38,8", unidade: "bilhões" }, cresc: "12%", rodape: P },
+  { cena: "11", titulo: "Clientes ativos", de: { valor: 6.4, texto: "6,4", unidade: "mi." }, para: { valor: 8.3, texto: "8,3", unidade: "mi." }, cresc: "29%", rodape: P },
+  { cena: "13", titulo: "Carteira de crédito", de: { valor: 34.5, texto: "R$ 34,5", unidade: "bilhões" }, para: { valor: 38.8, texto: "R$ 38,8", unidade: "bilhões" }, cresc: "12%", rodape: P },
   { cena: "17", titulo: "Funding", de: { valor: 35.3, texto: "R$ 35,3", unidade: "bi.", junto: true }, para: { valor: 40.8, texto: "R$ 40,8", unidade: "bi.", junto: true }, cresc: "15%", rodape: P },
   { cena: "21", titulo: "eNPS", de: { valor: 54, texto: "54" }, para: { valor: 68, texto: "68" }, cresc: "26%" },
   { cena: "22", titulo: "Inscritos no|Programa de Estágio", de: { valor: 4437, texto: "4.437" }, para: { valor: 5540, texto: "5.540" }, cresc: "25%" },
   { cena: "23", titulo: "Treinamentos", de: { valor: 176, texto: "176" }, para: { valor: 442, texto: "442" }, cresc: "150%" },
-  { cena: "25", titulo: "Pessoas reconhecidas", de: { valor: 1726, texto: "1.726" }, para: { valor: 2133, texto: "2.133" }, cresc: "23,6%" },
+  { cena: "25", titulo: "Pessoas reconhecidas", de: { valor: 1726, texto: "1.726" }, para: { valor: 2133, texto: "2.133" }, cresc: "24%" },
   { cena: "26", titulo: "Promoções", de: { valor: 377, texto: "377" }, para: { valor: 557, texto: "557" }, cresc: "47%" },
   { cena: "30", titulo: "Lucro líquido", de: { valor: 210, texto: "R$ 210", unidade: "mi." }, para: { valor: 276, texto: "R$ 276", unidade: "mi." }, cresc: "31%", rodape: P },
 ];

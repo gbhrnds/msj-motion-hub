@@ -105,9 +105,9 @@ no mesmo lugar, em Regular 24px. Aparece nas cenas 07, 08, 09, 11, 12, 13, 17 e 
 | 08 | comparativo | Total NPS · 2025 72 · 2026 77 · ⭡ 7% · *Janeiro/25 a novembro/26 | T3 |
 | 09 | gráfico | Ranking de reclamações BCB · 8ª posição → 27ª posição · ↓ 19 posições · *3T25 vs. 3T26 | T4b |
 | 10 | Marina | — | T2 → T1 |
-| 11 | comparativo | Clientes ativos · 2025 6,3 mi. · 2026 8,3 mi. · ⭡ 29% · *3T25 vs. 3T26 | T2 → T3 |
+| 11 | comparativo | Clientes ativos · 2025 6,4 mi. · 2026 8,3 mi. · ⭡ 29% · *3T25 vs. 3T26 | T2 → T3 |
 | 12 | lettering | 77% a mais de originação bruta · *3T25 vs. 3T26 | T5 |
-| 13 | gráfico | Carteira de crédito · R$ 34,4 bilhões → R$ 38,8 bilhões · ⭡ 12% · *3T25 vs. 3T26 | T4 |
+| 13 | gráfico | Carteira de crédito · R$ 34,5 bilhões → R$ 38,8 bilhões · ⭡ 12% · *3T25 vs. 3T26 | T4 |
 | 14 | tela dividida | — (campanhas Simone, SJ da Thay e Santos) | T8 |
 | 15 | gráfico | Agi+ (gráfico do relatório de resultados) | T4c |
 | 16 | lettering | Open finance, CDB e carteiras digitais para todos os clientes | T6 |
@@ -119,7 +119,7 @@ no mesmo lugar, em Regular 24px. Aparece nas cenas 07, 08, 09, 11, 12, 13, 17 e 
 | 22 | comparativo | Inscritos no Programa de Estágio · 2025 4.437 · 2026 5.540 · ⭡ 25% | T3 |
 | 23 | gráfico | Treinamentos · 176 → 442 · ⭡ 150% | T4 |
 | 24 | lettering | Tô de Dono · 421 contemplados em 2026 | T5 |
-| 25 | comparativo | Pessoas reconhecidas · 2025 1.726 · 2026 2.133 · ⭡ 23,6% | T3 |
+| 25 | comparativo | Pessoas reconhecidas · 2025 1.726 · 2026 2.133 · ⭡ 24% | T3 |
 | 26 | gráfico | Promoções · 377 → 557 · ⭡ 47% | T4 |
 | 27 | tela dividida | manchete simulada (texto a receber) | T8 + painel de manchete |
 | 28 | transição | — (mapa-múndi com países acendendo) | T9 |

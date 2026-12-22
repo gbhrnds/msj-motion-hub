@@ -206,7 +206,8 @@ const SaidaJanela: React.FC<{ desde: number; pretoAte?: number }> = ({ desde, pr
   const dy = (1 - p) * (1080 - J.y + 40);
   return (
     <AbsoluteFill>
-      {e2 < 1 ? <AbsoluteFill style={{ backgroundColor: cor.cinzaClaro }} /> : null}
+      {/* até a janela assentar, quem dá o cinza é o fundo do bloco: um fundo aqui apagaria os últimos itens no meio da saída */}
+      {f >= EMPURRA && e2 < 1 ? <AbsoluteFill style={{ backgroundColor: cor.cinzaClaro }} /> : null}
       <BlurY v={(p - pAntes) * (1080 - J.y)} id={`bs-${desde}`}>
         <JanelaVideo x={c.x} y={c.y + dy} w={c.w} h={c.h} r={c.r} desde={desde} congela={f < pretoAte ? pretoAte : undefined} />
       </BlurY>
@@ -218,7 +219,7 @@ const SaidaJanela: React.FC<{ desde: number; pretoAte?: number }> = ({ desde, pr
 const CamadaTela: React.FC<{ t: Tela; entra: "empurra" | "fixa"; sai: "empurra" | "fica" | "itens"; dur: number; saiEm?: number }> = ({ t, entra, sai, dur, saiEm }) => {
   const f = useCurrentFrame();
   const yEm = (g: number) => (entra === "empurra" ? (1 - tw(g, 0, EMPURRA, empurra)) * 1080 : 0);
-  const ySai = (g: number) => (sai === "empurra" ? -tw(g, dur - EMPURRA / 2, EMPURRA, empurra) * 1080 : 0);
+  const ySai = (g: number) => (sai === "empurra" ? -tw(g, dur - EMPURRA - VOLTA_ANTES, EMPURRA, empurra) * 1080 : 0);
   const y = yEm(f) + ySai(f);
   const v = y - (yEm(f - 1) + ySai(f - 1));
   return (
@@ -239,22 +240,23 @@ const BlocoSinc: React.FC<{ b: Bloco }> = ({ b }) => {
   const SAI_ANTES = 20; // a tela começa a sair 20 quadros antes da próxima e termina quando os primeiros itens da outra já sobem
   return (
     <>
-      <Sequence from={comeco} durationInFrames={PRE + 2} name={`${b.nome} · janela entra`}>
-        <EntradaJanela desde={comeco} pretoEm={q(b.preto[0]) - comeco} />
-      </Sequence>
-      {/* fundo cinza único do bloco: as telas são transparentes, então a seguinte sobe por baixo da que sai */}
+      {/* fundo cinza único do bloco, por baixo da janela (senão ela some em vez de ser empurrada): as telas são transparentes, então a seguinte sobe por baixo da que sai */}
       <Sequence from={empurrao} durationInFrames={fim - empurrao + EMPURRA + 2} name={`${b.nome} · fundo`}>
         <AbsoluteFill style={{ backgroundColor: cor.cinzaClaro }} />
+      </Sequence>
+      <Sequence from={comeco} durationInFrames={PRE + 2} name={`${b.nome} · janela entra`}>
+        <EntradaJanela desde={comeco} pretoEm={q(b.preto[0]) - comeco} />
       </Sequence>
       {b.telas.map((t, k) => {
         const prox = b.telas[k + 1];
         // a primeira tela nasce no empurrão (os itens dela empurram a janela; uma ilustração sobe inteira); as outras, 2 quadros antes
         // tela em faixas depois de outra: nasce 10 quadros antes, para as faixas novas subirem enquanto as antigas saem
-        const a = k === 0 ? empurrao - 4 : q(t.de) - 2 - (ehRajada(t.id) ? 10 : 0);
+        // (itens soltos esperam a janela sair, para nenhum texto ou logo nascer em cima da imagem)
+        const a = k === 0 ? empurrao + (t.id === "MID" ? 5 : saiPorItens(t.id) && !ehRajada(t.id) ? 2 : -4) : q(t.de) - 2 - (ehRajada(t.id) ? 10 : 0);
         const fimTela = prox ? q(prox.de) : fim;
         const itens = saiPorItens(t.id);
         const saiEm = fimTela - SAI_ANTES - a;
-        const z = itens ? fimTela + SAI_ANTES : fimTela + (prox ? 4 : EMPURRA);
+        const z = itens ? fimTela + SAI_ANTES : fimTela + EMPURRA;
         return (
           <Sequence key={t.id} from={a} durationInFrames={z - a} name={`${t.id}`}>
             <CamadaTela t={t} entra={k === 0 && !itens ? "empurra" : "fixa"} sai={itens ? "itens" : "empurra"} dur={z - a} saiEm={saiEm} />
@@ -270,7 +272,7 @@ const BlocoSinc: React.FC<{ b: Bloco }> = ({ b }) => {
   );
 };
 
-/** Abertura: agi letra por letra, pingo com bounce; a janela com a montagem sobe empurrando o logo e cresce. */
+/** Abertura: o agi sobe inteiro e o pingo pulsa; a janela com a montagem sobe empurrando o logo e cresce. */
 const AberturaVS06: React.FC = () => {
   const f = useCurrentFrame();
   const fimPreto = q(ABERTURA_FIM);
@@ -284,7 +286,7 @@ const AberturaVS06: React.FC = () => {
       {c < 1 ? <AbsoluteFill style={{ backgroundColor: cor.cinzaClaro }} /> : null}
       {p < 1 ? (
         <BlurY v={-(p - tw(f - 1, sobeEm, EMPURRA, empurra)) * 700} id="ab-logo" style={{ transform: `translateY(${logoY}px)` }}>
-          <LogoLetras em={6} altura={200} cx={960} cy={540} passo={4} />
+          <LogoLetras em={6} altura={200} cx={960} cy={540} />
         </BlurY>
       ) : null}
       {f >= sobeEm ? (
@@ -302,7 +304,7 @@ const AberturaVS06: React.FC = () => {
   );
 };
 
-/** Assinatura: a tela dividida encolhe para a janela, o Agibank sobe letra por letra e empurra a janela; pingo com bounce. */
+/** Assinatura: a tela dividida encolhe para a janela, a camada cinza empurra a janela e o Agibank sobe inteiro; o pingo pulsa no fim. */
 const AssinaturaVS06: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
   const ini = PRE - EMPURRA;
@@ -314,7 +316,7 @@ const AssinaturaVS06: React.FC<{ dur: number }> = ({ dur }) => {
         <div style={{ position: "absolute", inset: 0, transform: `translateY(${(1 - p) * 1080}px)` }}>
           <AbsoluteFill style={{ backgroundColor: cor.cinzaClaro }} />
           <Sequence from={ini}>
-            <LogoLetras em={8} altura={190} cx={960} cy={540} bank passo={3} />
+            <LogoLetras em={EMPURRA - 4} altura={190} cx={960} cy={540} bank />
           </Sequence>
         </div>
       ) : null}

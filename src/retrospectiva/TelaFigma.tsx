@@ -132,6 +132,8 @@ type Plano = {
   saiK?: number;
   /** traço que se desenha: duração em quadros */
   desenha?: number;
+  /** logo formado por várias formas: caixa do conjunto, para todas se moverem como uma peça só */
+  conjunto?: number[];
   /** pulso de destaque (quadro) depois de assentar */
   pulso?: number;
 };
@@ -199,6 +201,17 @@ const FAMILIA: Record<string, Familia> = {
   "39": "marca", "40": "marca",
   "16": "pilulas",
   "34": "noticias", "46": "noticias", "47": "noticias",
+};
+
+/** Logo em várias formas (AgiFlow, AgêncIA, "tô de dono."): entra e sai inteiro, em um único movimento. */
+const logoInteiro = (P: Plano[], E: ElementoFigma[], partes: number[], em: number) => {
+  const x0 = Math.min(...partes.map((i) => E[i].caixa[0]));
+  const x1 = Math.max(...partes.map((i) => E[i].caixa[0] + E[i].caixa[2]));
+  const y0 = Math.min(...partes.map((i) => E[i].caixa[1]));
+  const y1 = Math.max(...partes.map((i) => E[i].caixa[1] + E[i].caixa[3]));
+  partes.forEach((i) => {
+    P[i] = { ...P[i], papel: "coluna", em, corte: [x0 - 40, x1 - x0 + 80, y1 + 4], sobe: (y1 - y0) * 1.1, dentroDe: undefined, conjunto: [x0, y0, x1 - x0, y1 - y0] };
+  });
 };
 
 /** Coreografia por família (hierarquia da referência) sobre a ordem base. */
@@ -315,17 +328,13 @@ export const coreografia = (id: string, l: LayoutFigma, inicio: number): Plano[]
   }
 
   if (fam === "marca") {
-    // wordmark (AgiFlow, AgêncIA): letra por letra da esquerda para a direita, subindo da linha de base; depois a frase
+    // wordmark (AgiFlow, AgêncIA): o logo sobe inteiro da linha de base; depois a frase
     const letras = conteudo
       .filter((i) => E[i].tipo === "svg" && E[i].caixa[3] >= 80 && E[i].caixa[1] < 540 && E[i].caixa[2] > 0)
       .sort((a, b) => E[a].caixa[0] - E[b].caixa[0]);
     if (letras.length) {
-      const base = Math.max(...letras.map((i) => E[i].caixa[1] + E[i].caixa[3]));
-      const topo = Math.min(...letras.map((i) => E[i].caixa[1]));
-      letras.forEach((i, k) => {
-        P[i] = { ...P[i], papel: "coluna", em: inicio + 2 + k * 3, corte: [E[i].caixa[0] - 40, E[i].caixa[2] + 80, base + 4], sobe: (base - topo) * 1.1 };
-      });
-      let f = inicio + 2 + letras.length * 3 + 12;
+      logoInteiro(P, E, letras, inicio + 2);
+      let f = inicio + 18;
       conteudo
         .filter((i) => !letras.includes(i))
         .forEach((i) => {
@@ -337,23 +346,10 @@ export const coreografia = (id: string, l: LayoutFigma, inicio: number): Plano[]
   }
 
   if (id === "24") {
-    // rodada 5: o logo "tô de dono." se escreve inteiro (linha a linha, letra a letra) antes do número e da frase
+    // rodada 5: o logo "tô de dono." sobe inteiro, em um único movimento, antes do número e da frase
     const letras = conteudo.filter((i) => E[i].tipo === "svg" && E[i].caixa[0] + E[i].caixa[2] < 600 && E[i].caixa[1] > 300);
-    const linhas: number[][] = [];
-    [...letras].sort((a, b) => E[a].caixa[1] + E[a].caixa[3] - (E[b].caixa[1] + E[b].caixa[3])).forEach((i) => {
-      const bi = E[i].caixa[1] + E[i].caixa[3];
-      const l0 = linhas.find((ln) => Math.abs(E[ln[0]].caixa[1] + E[ln[0]].caixa[3] - bi) < 40);
-      if (l0) l0.push(i); else linhas.push([i]);
-    });
-    let k = 0;
-    linhas.forEach((ln) => {
-      const base = Math.max(...ln.map((i) => E[i].caixa[1] + E[i].caixa[3]));
-      const topo = Math.min(...ln.map((i) => E[i].caixa[1]));
-      ln.sort((a, b) => E[a].caixa[0] - E[b].caixa[0]).forEach((i) => {
-        P[i] = { ...P[i], papel: "coluna", em: inicio + 2 + k++ * 3, corte: [E[i].caixa[0] - 30, E[i].caixa[2] + 60, base + 4], sobe: (base - topo) * 1.1 };
-      });
-    });
-    let f = inicio + 2 + k * 3 + 14;
+    logoInteiro(P, E, letras, inicio + 2);
+    let f = inicio + 18;
     conteudo
       .filter((i) => !letras.includes(i))
       .sort((a, b) => P[a].em - P[b].em)
@@ -435,6 +431,10 @@ export const coreografia = (id: string, l: LayoutFigma, inicio: number): Plano[]
     .filter((i) => P[i].papel !== "fundo" && P[i].papel !== "mosca" && P[i].papel !== "oculto")
     .sort((a, b) => E[a].caixa[1] - E[b].caixa[1])
     .forEach((i, k) => (P[i].saiK = k));
+  // as partes de um logo saem juntas
+  const partes = idx.filter((i) => P[i].conjunto && P[i].saiK !== undefined);
+  const saiLogo = Math.min(...partes.map((i) => P[i].saiK!));
+  partes.forEach((i) => (P[i].saiK = saiLogo));
   // texto dentro de um módulo sai junto com ele (o texto nunca descola da caixa)
   idx
     .filter((i) => E[i].tipo === "texto" && P[i].saiK !== undefined)
@@ -458,7 +458,7 @@ const saiCurva = Easing.bezier(0.5, 0, 0.75, 0);
 /** Saída item a item: defasagem por item e duração de cada um. A tela inteira sai em até 8·1,2 + 14 ≈ 24 quadros. */
 export const SAI = { passo: 1.2, dur: 14, total: 24 };
 const dySai = (t: number, saiEm: number | undefined, p: Plano, e: ElementoFigma) =>
-  saiEm === undefined || p.saiK === undefined ? 0 : -tw(t, saiEm + Math.min(p.saiK, 8) * SAI.passo, SAI.dur, saiCurva) * (e.caixa[1] + e.caixa[3] + 120);
+  saiEm === undefined || p.saiK === undefined ? 0 : -tw(t, saiEm + Math.min(p.saiK, 8) * SAI.passo, SAI.dur, saiCurva) * ((p.conjunto ?? e.caixa)[1] + (p.conjunto ?? e.caixa)[3] + 120);
 
 const estado = (t: number, l: LayoutFigma, planos: Plano[], i: number, saiEm?: number) => {
   const e = l.elementos[i];

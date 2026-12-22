@@ -88,8 +88,8 @@ export const planoRajada = (l: LayoutAjustado, inicio = 0): Plano[] => {
     P[s].grupo = s;
     idx.filter((j) => j !== s && E[j].caixa[2] < E[s].caixa[2] && dentro(E[j], E[s])).forEach((j) => (P[j].grupo = s));
   });
-  // setas "→" entre os valores (grupos ~40–60 px de largura)
-  idx.filter((i) => P[i].papel === "forma" && P[i].grupo === undefined && E[i].caixa[2] >= 40 && E[i].caixa[2] <= 64 && E[i].caixa[3] <= 40).forEach((i) => (P[i].papel = "seta"));
+  // setas "→" entre os valores (grupos ~33–60 px de largura)
+  idx.filter((i) => P[i].papel === "forma" && P[i].grupo === undefined && E[i].caixa[2] >= 30 && E[i].caixa[2] <= 64 && E[i].caixa[3] <= 40).forEach((i) => (P[i].papel = "seta"));
   idx.filter((i) => P[i].papel === "forma" && P[i].grupo === undefined).forEach((i) => (P[i].papel = "marca"));
 
   faixas.forEach((f, k) => {
@@ -97,8 +97,7 @@ export const planoRajada = (l: LayoutAjustado, inicio = 0): Plano[] => {
     P[f].em = em0;
     const base = em0 + 7;
     const meus = idx.filter((i) => P[i].faixa === f);
-    // marcas (wordmarks, "tô de dono"): letra por letra da esquerda para a direita
-    meus.filter((i) => P[i].papel === "marca").sort((a, b) => E[a].caixa[0] - E[b].caixa[0]).forEach((i, n) => (P[i].em = base + n * 1.5));
+    // marcas (AgiFlow, AgêncIA, "tô de dono"): o logo nunca se desmonta; chega inteiro, preso à faixa dele
     const numeros = meus.filter((i) => ehNumero(E[i]) && P[i].grupo === undefined);
     const heroi = [...numeros].sort((a, b) => (E[b].tipo === "texto" ? E[b].fs : 0) - (E[a].tipo === "texto" ? E[a].fs : 0))[0];
     const setas = meus.filter((i) => P[i].papel === "seta");
@@ -197,7 +196,7 @@ export const RajadaAnimada: React.FC<{ id: string; inicio?: number; saiEm?: numb
   );
 };
 
-/** Um item dentro da faixa: sobe da própria máscara (texto/marca), abre da esquerda (seta) ou nasce com mola (selo). */
+/** Um item dentro da faixa: sobe da própria máscara (texto), vem inteiro com a faixa (marca), abre da esquerda (seta) ou nasce com mola (selo). */
 const Item: React.FC<{ i: number; e: E; p: Plano; P: Plano[]; E: E[]; t: number; id: string }> = ({ i, e, p, P, E, t, id }) => {
   const [x, y, w, h] = e.caixa;
   const idC = `rc-${id}-${i}`;
@@ -233,10 +232,11 @@ const Item: React.FC<{ i: number; e: E; p: Plano; P: Plano[]; E: E[]; t: number;
       </g>
     );
   }
-  // texto e marcas: sobem de dentro da própria máscara
+  if (p.papel === "marca") return <g dangerouslySetInnerHTML={{ __html: e.tipo === "svg" ? e.markup : "" }} />;
+  // texto: sobe de dentro da própria máscara
   const fs = e.tipo === "texto" ? e.fs : h;
   const reveal = (1 - tw(t, p.em, 14)) * h * 1.3;
-  const s = e.tipo === "texto" && p.conta ? contaDe(e.s, p.de, tw(t, p.em, 26, Easing.bezier(0.65, 0, 0.35, 1))) : undefined;
+  const s = e.tipo === "texto" && p.conta ? contaDe(e.s, p.de, tw(t, p.em + 7, 21, Easing.bezier(0.65, 0, 0.35, 1))) : undefined;
   return (
     <g>
       <defs>
