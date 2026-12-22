@@ -5,9 +5,9 @@ import { MARCA } from "./marcas";
 
 /*
  * Logo agi / Agibank montado LETRA POR LETRA (abertura e assinatura da Retrospectiva 2026).
- * Cada letra sobe de dentro de uma máscara na linha de base, no próprio lugar; o pingo verde sobe da mesma
- * máscara logo atrás do "i" e quica no lugar (spring). No Agibank, o agi se monta primeiro e o bank completa. Nada de rotação, distorção ou letra fora do lugar no estado final: a animação é só
- * deslocamento vertical de cada letra dentro da máscara + escala do pingo no próprio centro.
+ * Cada letra sobe um pouco e acende, inteira, no próprio lugar (22/12: sem máscara na linha de base, que cortava as
+ * letras e fazia o "g" parecer um "a"); o pingo verde sai da ponta do "i" e quica no lugar. No Agibank, o agi se monta primeiro e o bank completa. Nada de rotação, distorção ou letra fora do lugar no estado final: a animação é só
+ * deslocamento vertical e opacidade de cada letra + escala do pingo no próprio centro.
  * Sem filtro SVG de motion blur (rodada 15/12): no render paralelo o Chrome headless deixava de desenhar letras
  * e o pingo em quadros soltos.
  */
@@ -56,8 +56,7 @@ export const LogoLetras: React.FC<{
   const vb = bank ? MARCA.agibank : MARCA.agi;
   const k = altura / MARCA.agi.h;
   const letras = bank ? [...LETRAS_AGI, ...LETRAS_BANK] : LETRAS_AGI;
-  const base = MARCA.agi.y + MARCA.agi.h; // pé do g: a máscara corta abaixo do desenho inteiro
-  const sobe = MARCA.agi.h * 1.1;
+  const sobe = MARCA.agi.h * 0.4;
   // agi primeiro; o bank completa depois de uma pausa curta
   const desliza = em + 2 * passo + 34; // o pingo já assentou: o agi fica um instante inteiro e parado no centro
   const pausaBank = agiNoCentro ? desliza + 4 - (em + LETRAS_AGI.length * passo) : pausa;
@@ -80,18 +79,15 @@ export const LogoLetras: React.FC<{
       style={{ position: "absolute", left: cx - (vb.w * k) / 2, top: cy - altura / 2, width: vb.w * k, height: altura, overflow: "visible", transform: `scale(${escala})`, transformOrigin: "50% 50%" }}
     >
       <defs>
-        <clipPath id="ll-mascara">
-          <rect x={vb.x - 50} y={vb.y - 400} width={vb.w + 100 + folga} height={base - vb.y + 400} />
-        </clipPath>
         {/* máscara do pingo: só acima da ponta do i */}
         <clipPath id="ll-pingo">
           <rect x={vb.x - 50} y={vb.y - 600} width={vb.w + 100 + folga} height={TOPO_I - 2 - (vb.y - 600)} />
         </clipPath>
       </defs>
       <g transform={`translate(${xEm(f)} 0)`}>
-      <g clipPath="url(#ll-mascara)">
+      <g>
         {letras.map((d, i) => {
-          return <path key={i} d={d} fill={cor.azul} transform={`translate(0 ${vel(i, f)})`} />;
+          return <path key={i} d={d} fill={cor.azul} opacity={interpolate(f, [inicio(i), inicio(i) + 6], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })} transform={`translate(0 ${vel(i, f)})`} />;
         })}
       </g>
       {f >= emPingo ? (

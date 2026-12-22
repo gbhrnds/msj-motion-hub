@@ -4,9 +4,10 @@ import { quebraBoa } from "../brand/quebraDeLinha";
 import { cor } from "../brand/theme";
 import { fontFamily } from "../fonts";
 import { MoscaF } from "./Familias";
-import { prog, useT } from "./Movimento";
+import { useT } from "./Movimento";
 import type { Materia } from "./Familias";
 import { Card } from "./Mosaico";
+import { FraseVez } from "./TextoVez";
 
 /*
  * Cenas 14 e 27 · colagem (referência: colagem de imprensa do "Welcome to Nu").
@@ -36,17 +37,14 @@ const plano = (j: Janela) => (texto(j) ? 1.06 + j.z / 100 : j.z);
 
 const Noticia: React.FC<{ j: Extract<Janela, { tipo: "noticia" }>; t: number; em: number }> = ({ j, t, em }) => {
   const tam = j.tam ?? 40;
-  const linha = (atraso: number) => {
-    const p = prog(t, em + atraso, 14);
-    return { transform: `translateY(${(1 - p) * 110}%)` };
-  };
+  // 22/12: veículo e manchete entram palavra por palavra (letra por letra quando for uma palavra só)
   return (
     <div style={{ width: j.w, padding: "40px 44px 46px", boxSizing: "border-box", backgroundColor: cor.branco, borderRadius: 16 }}>
-      <div style={{ overflow: "hidden" }}>
-        <div style={{ ...linha(5), fontFamily, fontSize: 28, fontWeight: 800, color: cor.azul, lineHeight: 1.2 }}>{j.veiculo}</div>
+      <div>
+        <div style={{ fontFamily, fontSize: 28, fontWeight: 800, color: cor.azul, lineHeight: 1.2 }}><FraseVez s={j.veiculo} t={t} em={em + 5} /></div>
       </div>
-      <div style={{ overflow: "hidden", marginTop: 18, paddingBottom: 6 }}>
-        <div style={{ ...linha(9), fontFamily, fontSize: tam, fontWeight: 700, color: cor.azulEscuro, lineHeight: 1.14 }}>{quebraBoa(j.manchete)}</div>
+      <div style={{ marginTop: 18, paddingBottom: 6 }}>
+        <div style={{ fontFamily, fontSize: tam, fontWeight: 700, color: cor.azulEscuro, lineHeight: 1.14 }}><FraseVez s={quebraBoa(j.manchete)} t={t} em={em + 9} /></div>
       </div>
     </div>
   );

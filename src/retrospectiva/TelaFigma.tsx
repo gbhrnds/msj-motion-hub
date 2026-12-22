@@ -1,5 +1,5 @@
 import React from "react";
-import { OBTURADOR } from "./Rastro";
+import { amostras, Media, OBTURADOR } from "./Rastro";
 import { AbsoluteFill, Easing, interpolate } from "remotion";
 import { cor } from "../brand/theme";
 import { BrandShape } from "../brand/BrandShape";
@@ -11,6 +11,7 @@ import { Painel, ret } from "./Hibrida";
 import { VAO } from "./Modulo";
 import { contar, Surge, useT } from "./Movimento";
 import { panCurva, PASSO, VIAGEM } from "./AnimaP02";
+import { nPalavras, palavraSolta, TextoVez } from "./TextoVez";
 
 /*
  * Retrospectiva 2026 · telas com o layout ajustado à mão no Figma (TUDO.zip, 2026-12-05).
@@ -675,18 +676,16 @@ export const TelaFigmaAnimada: React.FC<{
           const idC = `mk-${id}-${i}`;
           const rastro = (no: React.ReactNode) => {
             const dist = Math.hypot(ddx, ddy);
-            const n = dist < 2.5 ? 1 : Math.min(14, Math.ceil(dist / 8) + 1);
+            const n = amostras(dist, 25);
             if (n === 1) return no;
-            return Array.from({ length: n }, (_, j) => {
-              const s = (j / (n - 1)) * OBTURADOR;
-              return (
-                <g key={j} opacity={1 / (j + 1)} transform={`translate(${(-ddx * s).toFixed(2)} ${(-ddy * s).toFixed(2)})`}>
-                  {no}
-                </g>
-              );
-            });
+            // média certa também nas bordas: soma de cópias num grupo isolado (ver Rastro.tsx)
+            return (
+              <g style={{ isolation: "isolate", filter: `blur(${Math.min(8, (dist * OBTURADOR) / (n - 1) / 2).toFixed(1)}px)` }}>
+                <Media n={n} Tag="g" copia={(q) => <g transform={`translate(${(-ddx * q).toFixed(2)} ${(-ddy * q).toFixed(2)})`}>{no}</g>} />
+              </g>
+            );
           };
-          const s = e.tipo === "texto" && p.conta ? contar(e.s, tw(t, p.em, 26, Easing.bezier(0.65, 0, 0.35, 1))) : undefined;
+          const s = e.tipo === "texto" && p.conta ? contar(e.s, tw(t, p.em, 26, Easing.bezier(0.65, 0, 0.35, 1)), true) : undefined;
 
           // coluna: sobe de trás da própria linha de base (o bloco "cresce" com o número junto)
           if (p.papel === "coluna" && p.corte) {
@@ -750,9 +749,34 @@ export const TelaFigmaAnimada: React.FC<{
               </g>
             );
           }
-          const grupo = tit
-            ? `translate(${agora.dx} ${agora.dy}) translate(${tit.X} ${tit.Y}) scale(${tit.S}) translate(${-tit.cx} ${-tit.cy})`
-            : `translate(${agora.dx} ${agora.dy})`;
+          // 22/12: texto palavra por palavra; palavra única, letra por letra (números continuam contando)
+          if (!tit && !p.conta && !/^~?\d+[%x]?$/.test(e.s.trim()) && (nPalavras(e.s) > 1 || palavraSolta(l.elementos, i))) {
+            if (t < p.em) return null;
+            return (
+              <g key={i}>
+                {rastro(
+                  <g transform={`translate(${agora.dx} ${agora.dy})`}>
+                    <TextoVez e={e} t={t} p0={p.em} />
+                  </g>,
+                )}
+              </g>
+            );
+          }
+          // números: sobem e acendem inteiros enquanto contam (sem máscara: ela cortava o número ao meio)
+          if (!tit) {
+            if (t < p.em) return null;
+            const k = tw(t, p.em, 12);
+            return (
+              <g key={i} opacity={tw(t, p.em, 5, Easing.linear)}>
+                {rastro(
+                  <g transform={`translate(${agora.dx} ${agora.dy})`}>
+                    <Texto e={e} s={s} dy={(1 - k) * e.fs * 0.35} />
+                  </g>,
+                )}
+              </g>
+            );
+          }
+          const grupo = `translate(${agora.dx} ${agora.dy}) translate(${tit.X} ${tit.Y}) scale(${tit.S}) translate(${-tit.cx} ${-tit.cy})`;
           return (
             <g key={i}>
               <defs>

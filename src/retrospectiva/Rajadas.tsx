@@ -55,9 +55,9 @@ export const RAJADAS: Rajada[] = [
     origem: "11 + 12 + 13",
     tam: 104,
     linhas: [
-      { rotulo: "Clientes ativos", de: { n: "6,3", u: "mi.", ano: "2025" }, para: { n: "8,3", u: "mi.", ano: "2026" }, tag: { txt: "29%", seta: SETA_CIMA }, nota: P },
+      { rotulo: "Clientes ativos", de: { n: "6,4", u: "mi.", ano: "2025" }, para: { n: "8,3", u: "mi.", ano: "2026" }, tag: { txt: "29%", seta: SETA_CIMA }, nota: P },
       { para: { n: "77%" }, comp: "a mais de originação bruta", nota: P },
-      { rotulo: "Carteira de crédito", de: { n: "R$ 34,4", u: "bilhões" }, para: { n: "R$ 38,8", u: "bilhões" }, tag: { txt: "12%", seta: SETA_CIMA }, nota: P },
+      { rotulo: "Carteira de crédito", de: { n: "R$ 34,5", u: "bilhões" }, para: { n: "R$ 38,8", u: "bilhões" }, tag: { txt: "12%", seta: SETA_CIMA }, nota: P },
     ],
   },
   {
@@ -88,7 +88,7 @@ export const RAJADAS: Rajada[] = [
     tam: 150,
     linhas: [
       { marca: { id: "24", caixa: [186, 405, 358, 268], w: 250 }, para: { n: "421" }, comp: "contemplados em 2026" },
-      { rotulo: "Pessoas reconhecidas", de: { n: "1.726", ano: "2025" }, para: { n: "2.133", ano: "2026" }, tag: { txt: "23,6%", seta: SETA_CIMA } },
+      { rotulo: "Pessoas reconhecidas", de: { n: "1.726", ano: "2025" }, para: { n: "2.133", ano: "2026" }, tag: { txt: "24%", seta: SETA_CIMA } },
       { rotulo: "Promoções", de: { n: "377" }, para: { n: "557" }, tag: { txt: "47%", seta: SETA_CIMA } },
     ],
   },

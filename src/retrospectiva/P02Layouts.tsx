@@ -27,8 +27,8 @@ import { TelaAjustada } from "./rajadas-ajustadas";
 const COLUNAS: Record<string, { variante: "A" | "B"; ajuste?: Partial<Grafico> }> = {
   "08": { variante: "A" },
   "09": { variante: "B" },
-  "11": { variante: "A", ajuste: { de: { valor: 6.3, texto: "6,3", unidade: "mi", junto: true }, para: { valor: 8.3, texto: "8,3", unidade: "mi", junto: true } } },
-  "13": { variante: "B", ajuste: { de: { valor: 34.4, texto: "R$ 34,4", unidade: "bi", junto: true }, para: { valor: 38.8, texto: "R$ 38,8", unidade: "bi", junto: true } } },
+  "11": { variante: "A", ajuste: { de: { valor: 6.4, texto: "6,4", unidade: "mi", junto: true }, para: { valor: 8.3, texto: "8,3", unidade: "mi", junto: true } } },
+  "13": { variante: "B", ajuste: { de: { valor: 34.5, texto: "R$ 34,5", unidade: "bi", junto: true }, para: { valor: 38.8, texto: "R$ 38,8", unidade: "bi", junto: true } } },
   "17": { variante: "A" },
   "21": { variante: "A" },
   "22": { variante: "B" },

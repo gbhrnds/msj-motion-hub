@@ -11,6 +11,7 @@ import { Marca } from "./Marca";
 import { caixa, fileira, hDiag, hReta, linhaVao, modulo, VAO, vReta } from "./Modulo";
 import { AReceber, Fundo, SETA_DIR, T, X } from "./Storyboard";
 import { Assentado, Desliza, EM_TELA, Entra, est, prog, Surge, useT } from "./Movimento";
+import { FraseVez } from "./TextoVez";
 import { roundedPolygon } from "../brand/roundedPolygon";
 
 /*
@@ -59,13 +60,13 @@ export const GCS = {
   grazi: { nome: "Graziella Rigotti", cargo: "Gerente de Cultura e Workplace" },
 };
 
-/** GC: só texto (nome Bold + cargo Regular), sem barra. */
+/** GC: só texto (nome Bold + cargo Regular), sem barra. Nome, sobrenome e cargo entram palavra por palavra. */
 export const GCF: React.FC<{ nome: string; cargo?: string; dy?: number; em?: number }> = ({ nome, cargo, dy = 0, em = 12 }) => {
   const t = useT();
   return (
     <div style={{ position: "absolute", left: X, top: 890 + dy, fontFamily, color: cor.branco, textShadow: "0 1px 16px rgba(0,15,68,.5)" }}>
-      <div style={{ fontSize: 46, fontWeight: 700, lineHeight: 1.1, ...est(t, em, 24) }}>{nome}</div>
-      <div style={{ fontSize: 32, fontWeight: 400, lineHeight: 1.3, ...est(t, em + 4, 16), opacity: (cargo ? 1 : 0.75) * prog(t, em + 4) }}>{cargo ?? "[cargo a receber]"}</div>
+      <div style={{ fontSize: 46, fontWeight: 700, lineHeight: 1.1 }}><FraseVez s={nome} t={t} em={em} /></div>
+      <div style={{ fontSize: 32, fontWeight: 400, lineHeight: 1.3 }}><FraseVez s={cargo ?? "[cargo a receber]"} t={t} em={em + 6} dist={16} /></div>
     </div>
   );
 };

@@ -5,6 +5,7 @@ import { fontFamily } from "../fonts";
 import { contar, useT } from "./Movimento";
 import type { LayoutAjustado } from "./rajadas-ajustadas";
 import { layoutP02 } from "./figma-p02";
+import { nPalavras, palavraSolta, SOBE_PALAVRA, tempoDe, TextoVez } from "./TextoVez";
 
 /*
  * Retrospectiva 2026 · proposta 02 · animação dos layouts ajustados pelo time no Illustrator (2026-12-10, rodada 2026-12-11).
@@ -100,14 +101,19 @@ const dentro = (a: E, b: E) => {
 type Item = { i: number; em: number; tipo: "texto" | "corpo" | "base" | "seta" | "marca" | "faixa"; conta?: boolean; mola?: boolean; dono?: number };
 type Plano = { ordem: Item[]; porI: Map<number, Item> };
 
+/** Quadros que o texto ocupa antes de o próximo começar (pedaço de frase conta como palavra). */
+const tempoEm = (E: E[], i: number) => (palavraSolta(E, i) || nPalavras((E[i] as Txt).s) > 1 ? tempoDe((E[i] as Txt).s) : 2);
+
 /** Coreografia derivada do próprio layout. */
-export const planoP02 = (l: LayoutAjustado, inicio = 4): Plano => {
+/** `espera`: quadros que o conteúdo aguarda a faixa de fundo subir (22/12: o texto branco aparecia sobre o cinza). */
+export const planoP02 = (l: LayoutAjustado, inicio0 = 4, espera = 0): Plano => {
+  const inicio = inicio0 + espera;
   const E = l.elementos;
   const idx = E.map((_, i) => i);
   const ordem: Item[] = [];
   const add = (it: Item) => ordem.push(it);
   const fundo = idx.find((i) => ehFundo(E[i]));
-  if (fundo !== undefined && !fundoCinza(E[fundo])) add({ i: fundo, em: inicio - 4, tipo: "faixa" });
+  if (fundo !== undefined && !fundoCinza(E[fundo])) add({ i: fundo, em: inicio0 - 4, tipo: "faixa" });
   const colunas = colunasDe(E);
   if (colunas.length) {
     // ------------------------------------------------------------ colunas
@@ -127,7 +133,7 @@ export const planoP02 = (l: LayoutAjustado, inicio = 4): Plano => {
     // rodada 12/11 (tempo de leitura): mesma ordem, mas cada etapa começa antes de a anterior terminar
     titulo.forEach((i) => {
       add({ i, em: t, tipo: "texto" });
-      t += 2;
+      t += titulo.length > 1 ? tempoEm(E, i) : 2; // a segunda linha só começa quando a primeira terminou de ser dita
     });
     t += 2;
     // 2025 inteiro (base → barra), depois 2026
@@ -155,7 +161,7 @@ export const planoP02 = (l: LayoutAjustado, inicio = 4): Plano => {
     const entra = (i: number) => {
       const grande = (E[i] as Txt).fs >= 150;
       add({ i, em: t, tipo: "texto", conta: grande && ehNumero(E[i]), mola: grande });
-      t += grande ? 6 : Math.max(4, PASSO_PALAVRA * nPalavras((E[i] as Txt).s));
+      t += grande ? 6 : Math.max(4, tempoEm(E, i));
     };
     // VS06 · tela dividida (Cybersegurança): título, o fio do meio, a coluna da esquerda inteira e depois a da direita
     const div = idx.find((i) => E[i].tipo === "svg" && (E[i] as { nome?: string }).nome === "divisor");
@@ -184,38 +190,18 @@ export const planoP02 = (l: LayoutAjustado, inicio = 4): Plano => {
     ordenados.forEach((i) => {
       const grande = (E[i] as Txt).fs >= 150;
       add({ i, em: t, tipo: "texto", conta: grande && ehNumero(E[i]), mola: grande });
-      t += grande ? 6 : Math.max(4, PASSO_PALAVRA * nPalavras((E[i] as Txt).s));
+      t += grande ? 6 : Math.max(4, tempoEm(E, i));
     });
     idx.filter((i) => ehNota(E[i])).forEach((i) => add({ i, em: t + 8, tipo: "texto" }));
   }
   return { ordem, porI: new Map(ordem.map((o) => [o.i, o])) };
 };
 
-/** Texto palavra por palavra: cada palavra sobe e acende na sua vez (tspans, sem medir nada). `p0`: quadro da 1ª palavra. */
-export const PASSO_PALAVRA = 2;
-const SOBE_PALAVRA = 10;
-const TextoPalavras: React.FC<{ e: Txt; t: number; p0: number }> = ({ e, t, p0 }) => {
-  const ws = e.s.split(/(?<= )/); // mantém o espaço grudado na palavra
-  let antes = 0;
-  return (
-    <text x={e.x} y={e.y} fontFamily={fontFamily} fontWeight={e.peso} fontSize={e.fs} letterSpacing={e.ls} fill={e.cor} xmlSpace="preserve">
-      {ws.map((w, k) => {
-        const em = p0 + k * PASSO_PALAVRA;
-        const o = (1 - tw(t, em, SOBE_PALAVRA, sobeCurva)) * e.fs * 0.55;
-        const dy = o - antes;
-        antes = o;
-        return (
-          <tspan key={k} dy={dy} fillOpacity={interpolate(t, [em, em + 5], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })}>
-            {w}
-          </tspan>
-        );
-      })}
-    </text>
-  );
+/** texto que entra palavra por palavra ou letra por letra (sem deslocamento do item inteiro: não leva rastro) */
+const palavras0 = (it: Item, E: E[]) => {
+  const e = E[it.i];
+  return e.tipo === "texto" && !it.conta && !/^\d+[%x]?$/.test(e.s.trim()) && (nPalavras(e.s) > 1 || palavraSolta(E, it.i));
 };
-/** texto que entra palavra por palavra (sem deslocamento do item inteiro: não leva rastro) */
-const palavras0 = (it: Item, e: E) => e.tipo === "texto" && it.tipo !== "faixa" && !it.mola && !it.conta && nPalavras((e as Txt).s) > 1;
-export const nPalavras = (s: string) => s.trim().split(/\s+/).length;
 
 /** `ancora`: o número que conta fica preso pela direita (quando vem "bi"/"mi" depois) ou pelo centro da barra,
  *  para não abrir vão nem andar enquanto os dígitos mudam de largura. */
@@ -280,11 +266,12 @@ export const TelaP02: React.FC<{ id: string; dur: number; saiEm?: number; inicio
   const { fps } = useVideoConfig();
   const l = React.useMemo(() => ajusta(layoutP02(id)), [id]);
   const O = React.useMemo(() => ordensP02(l), [l]);
-  const P = React.useMemo(() => planoP02(l, inicio), [l, inicio]);
   const E = l.elementos;
   // duas telas seguidas com a mesma faixa de fundo: a faixa fica parada (só os itens trocam)
   const minha = faixaP02(`P${id}`);
   const faixaChegou = minha !== null && faixaP02(antes) === minha;
+  const espera = minha !== null && !fundoFixo && !faixaChegou ? 9 : 0;
+  const P = React.useMemo(() => planoP02(l, inicio, espera), [l, inicio, espera]);
   const faixaFica = minha !== null && faixaP02(depois) === minha;
   void dur;
   const pan = (it: Item, tt: number) => {
@@ -314,7 +301,8 @@ export const TelaP02: React.FC<{ id: string; dur: number; saiEm?: number; inicio
           const p = fixa ? 1 : tw(t, it.em, 16, panCurva);
           dyE = (1 - p) * 1080;
           vy = fixa ? 0 : dyE - (1 - tw(t - 1, it.em, 16, panCurva)) * 1080;
-          corpo = <g dangerouslySetInnerHTML={{ __html: e.tipo === "svg" ? e.markup : "" }} />;
+          // sangra para os lados: o blur do movimento não clareia as laterais do quadro
+          corpo = <g transform="translate(960 0) scale(1.2 1) translate(-960 0)" dangerouslySetInnerHTML={{ __html: e.tipo === "svg" ? e.markup : "" }} />;
         } else if (it.tipo === "corpo" || it.tipo === "base") {
           if (t < it.em) return null;
           const dur = it.tipo === "corpo" ? 15 : 9;
@@ -327,17 +315,17 @@ export const TelaP02: React.FC<{ id: string; dur: number; saiEm?: number; inicio
         } else {
           if (t < it.em) return null;
           // texto, seta e marcas: sobem com blur e acendem; o número grande entra com mola e conta (tipografia cinética)
-          const palavras = e.tipo === "texto" && !it.mola && !it.conta && nPalavras((e as Txt).s) > 1;
+          const palavras = palavras0(it, E);
           const dist = palavras ? 0 : it.tipo === "seta" ? 110 : it.mola ? 60 : 80;
           const p = tw(t, it.em, it.mola ? 14 : 11, sobeCurva);
           dyE = (1 - p) * dist;
           vy = dyE - (1 - tw(t - 1, it.em, it.mola ? 14 : 11, sobeCurva)) * dist;
           op = palavras ? 1 : interpolate(t, [it.em, it.em + 5], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
           if (palavras) {
-            const fimP = it.em + PASSO_PALAVRA * nPalavras((e as Txt).s) + SOBE_PALAVRA;
+            const fimP = it.em + tempoDe((e as Txt).s) + SOBE_PALAVRA;
             vy = t < fimP ? (e as Txt).fs * 0.04 : 0; // blur leve enquanto as palavras sobem
           }
-          if (it.mola) sc = 0.72 + 0.28 * spring({ frame: t - it.em, fps, config: { damping: 12, stiffness: 140, mass: 0.8 } });
+          if (it.mola && !palavras) sc = 0.72 + 0.28 * spring({ frame: t - it.em, fps, config: { damping: 12, stiffness: 140, mass: 0.8 } });
           if (it.tipo === "marca" && w * h > 800000) sc = 0.6 + 0.4 * spring({ frame: t - it.em, fps, config: { damping: 16, stiffness: 90 } });
           const ft = e as Txt;
           // pedido 16/12: o fio da Cybersegurança é desenhado de baixo para cima (caminho), sem posição nem opacidade
@@ -358,7 +346,7 @@ export const TelaP02: React.FC<{ id: string; dur: number; saiEm?: number; inicio
           } else
           corpo =
             e.tipo === "texto" && palavras ? (
-              <TextoPalavras e={ft} t={t} p0={it.em} />
+              <TextoVez e={ft} t={t} p0={it.em} />
             ) : e.tipo === "texto" ? (
               <TextoVivo e={ft} s={it.conta ? contar(ft.s, tw(t, it.em + 1, 18, Easing.bezier(0.33, 0, 0.2, 1)), true) : undefined} />
             ) : (
@@ -368,7 +356,7 @@ export const TelaP02: React.FC<{ id: string; dur: number; saiEm?: number; inicio
         const cx = x + w / 2;
         const cy = y + h / 2;
         // rastro sem filtro SVG (ver Rastro.tsx): cópias ao longo do último quadro de movimento
-        const rastroDy = palavras0(it, e) ? 0 : vy;
+        const rastroDy = palavras0(it, E) ? 0 : vy;
         return (
           <div
             key={it.i}
