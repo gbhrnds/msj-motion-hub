@@ -27,7 +27,11 @@ export const palavraSolta = (E: readonly Elem[], i: number) => {
   const a = E[i];
   if (a.tipo !== "texto" || !a.s?.trim() || nPalavras(a.s) > 1 || /\d/.test(a.s)) return false;
   return !E.some((b, j) => {
-    if (j === i || b.tipo !== "texto" || !b.s?.trim() || Math.abs((b.y ?? 0) - (a.y ?? 0)) > 30) return false;
+    if (j === i || b.tipo !== "texto" || !b.s?.trim()) return false;
+    const desce = (b.y ?? 0) - (a.y ?? 0);
+    // a frase continua na linha de baixo ("Ranking" / "de reclamações BCB"): também é palavra por palavra
+    if (desce > 30 && desce < a.caixa[3] && b.caixa[0] < a.caixa[0] + a.caixa[2] && a.caixa[0] < b.caixa[0] + b.caixa[2] && /^[a-zà-ú]/.test(b.s.trim())) return true;
+    if (Math.abs(desce) > 30) return false;
     const vao = Math.max(b.caixa[0] - (a.caixa[0] + a.caixa[2]), a.caixa[0] - (b.caixa[0] + b.caixa[2]));
     return vao < 60;
   });
