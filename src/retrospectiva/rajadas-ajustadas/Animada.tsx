@@ -88,8 +88,8 @@ export const planoRajada = (l: LayoutAjustado, inicio = 0): Plano[] => {
     P[s].grupo = s;
     idx.filter((j) => j !== s && E[j].caixa[2] < E[s].caixa[2] && dentro(E[j], E[s])).forEach((j) => (P[j].grupo = s));
   });
-  // setas "→" entre os valores (grupos ~33–60 px de largura)
-  idx.filter((i) => P[i].papel === "forma" && P[i].grupo === undefined && E[i].caixa[2] >= 30 && E[i].caixa[2] <= 64 && E[i].caixa[3] <= 40).forEach((i) => (P[i].papel = "seta"));
+  // setas "→" entre os valores (grupos ~40–60 px de largura)
+  idx.filter((i) => P[i].papel === "forma" && P[i].grupo === undefined && E[i].caixa[2] >= 40 && E[i].caixa[2] <= 64 && E[i].caixa[3] <= 40).forEach((i) => (P[i].papel = "seta"));
   idx.filter((i) => P[i].papel === "forma" && P[i].grupo === undefined).forEach((i) => (P[i].papel = "marca"));
 
   faixas.forEach((f, k) => {
@@ -97,7 +97,8 @@ export const planoRajada = (l: LayoutAjustado, inicio = 0): Plano[] => {
     P[f].em = em0;
     const base = em0 + 7;
     const meus = idx.filter((i) => P[i].faixa === f);
-    // marcas (AgiFlow, AgêncIA, "tô de dono"): o logo nunca se desmonta; chega inteiro, preso à faixa dele
+    // marcas (wordmarks, "tô de dono"): letra por letra da esquerda para a direita
+    meus.filter((i) => P[i].papel === "marca").sort((a, b) => E[a].caixa[0] - E[b].caixa[0]).forEach((i, n) => (P[i].em = base + n * 1.5));
     const numeros = meus.filter((i) => ehNumero(E[i]) && P[i].grupo === undefined);
     const heroi = [...numeros].sort((a, b) => (E[b].tipo === "texto" ? E[b].fs : 0) - (E[a].tipo === "texto" ? E[a].fs : 0))[0];
     const setas = meus.filter((i) => P[i].papel === "seta");
@@ -137,7 +138,45 @@ export const planoRajada = (l: LayoutAjustado, inicio = 0): Plano[] => {
       });
     });
   });
+  if (l.id === "R7") planoR7(E, P, faixas, idx);
   return P;
+};
+
+/**
+ * R7 (rodada 9, pedido do time): um painel de cada vez, em ordem de leitura.
+ * Entra o painel azul → o texto dele anima, trecho por trecho (o número conta na vez dele) → só então entra o
+ * painel cinza → o texto dele anima. Dentro do painel: linha a linha, da esquerda para a direita.
+ */
+const planoR7 = (E: E[], P: Plano[], faixas: number[], idx: number[]) => {
+  const fundo = faixas.find((f) => E[f].caixa[2] >= 1900);
+  const paineis = faixas.filter((f) => f !== fundo).sort((a, b) => E[a].caixa[0] - E[b].caixa[0]);
+  let em = fundo !== undefined ? P[fundo].em + 5 : P[paineis[0]].em;
+  const linha = (i: number) => Math.round(cy(E[i]) / 40);
+  paineis.forEach((f) => {
+    P[f].em = em;
+    let t = em + 12; // o painel assenta antes do texto
+    const meus = idx.filter((i) => P[i].faixa === f && (P[i].papel === "selo" || (P[i].papel === "texto" && P[i].grupo === undefined)));
+    meus
+      .sort((a, b) => linha(a) - linha(b) || E[a].caixa[0] - E[b].caixa[0])
+      .forEach((i) => {
+        const unidade = E[i].tipo === "texto" && /^%+$/.test(txt(E[i]).trim());
+        if (unidade) {
+          P[i].em = t - 3; // o "%" acompanha o número
+          return;
+        }
+        const destaque = P[i].papel === "selo" || ehNumero(E[i]);
+        P[i].em = t;
+        if (P[i].papel === "selo") {
+          P[i].pulso = t + 28;
+          idx.filter((j) => P[j].grupo === i).forEach((j) => {
+            P[j].em = t + 2;
+            if (ehNumero(E[j])) P[j].conta = true;
+          });
+        } else if (destaque) P[i].conta = true;
+        t += destaque ? 14 : 6; // o número tem tempo de contar antes do trecho seguinte
+      });
+    em = t + 10; // o próximo painel só entra depois que o texto deste terminou
+  });
 };
 
 /** Deslocamento de cada faixa: sobe da borda de baixo (entrada) e sai pelo topo (saída), em cascata. */
@@ -196,7 +235,7 @@ export const RajadaAnimada: React.FC<{ id: string; inicio?: number; saiEm?: numb
   );
 };
 
-/** Um item dentro da faixa: sobe da própria máscara (texto), vem inteiro com a faixa (marca), abre da esquerda (seta) ou nasce com mola (selo). */
+/** Um item dentro da faixa: sobe da própria máscara (texto/marca), abre da esquerda (seta) ou nasce com mola (selo). */
 const Item: React.FC<{ i: number; e: E; p: Plano; P: Plano[]; E: E[]; t: number; id: string }> = ({ i, e, p, P, E, t, id }) => {
   const [x, y, w, h] = e.caixa;
   const idC = `rc-${id}-${i}`;
@@ -232,11 +271,10 @@ const Item: React.FC<{ i: number; e: E; p: Plano; P: Plano[]; E: E[]; t: number;
       </g>
     );
   }
-  if (p.papel === "marca") return <g dangerouslySetInnerHTML={{ __html: e.tipo === "svg" ? e.markup : "" }} />;
-  // texto: sobe de dentro da própria máscara
+  // texto e marcas: sobem de dentro da própria máscara
   const fs = e.tipo === "texto" ? e.fs : h;
   const reveal = (1 - tw(t, p.em, 14)) * h * 1.3;
-  const s = e.tipo === "texto" && p.conta ? contaDe(e.s, p.de, tw(t, p.em + 7, 21, Easing.bezier(0.65, 0, 0.35, 1))) : undefined;
+  const s = e.tipo === "texto" && p.conta ? contaDe(e.s, p.de, tw(t, p.em, 26, Easing.bezier(0.65, 0, 0.35, 1))) : undefined;
   return (
     <g>
       <defs>

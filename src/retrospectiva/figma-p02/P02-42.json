@@ -1,0 +1,145 @@
+{
+ "id": "P02-42",
+ "defs": "",
+ "elementos": [
+  {
+   "tipo": "svg",
+   "nome": "fundo",
+   "markup": "<rect width=\"1920\" height=\"1080\" fill=\"#0064f5\"></rect>",
+   "caixa": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  {
+   "tipo": "texto",
+   "s": "Projeto Themis",
+   "peso": 700,
+   "fs": 64,
+   "ls": 0,
+   "cor": "#ffffff",
+   "x": 736.5,
+   "y": 330,
+   "caixa": [
+    736,
+    269,
+    447,
+    77
+   ]
+  },
+  {
+   "tipo": "texto",
+   "s": "Entrega de defesas jurídicas",
+   "peso": 300,
+   "fs": 76,
+   "ls": 0,
+   "cor": "#ffffff",
+   "x": 498.7,
+   "y": 450,
+   "caixa": [
+    499,
+    378,
+    923,
+    91
+   ]
+  },
+  {
+   "tipo": "texto",
+   "s": "92x",
+   "peso": 800,
+   "fs": 230,
+   "ls": 0,
+   "cor": "#77df40",
+   "x": 535.1,
+   "y": 670,
+   "caixa": [
+    535,
+    451,
+    390,
+    275
+   ]
+  },
+  {
+   "tipo": "texto",
+   "s": " mais rápida",
+   "peso": 500,
+   "fs": 86,
+   "ls": 0,
+   "cor": "#ffffff",
+   "x": 924.6,
+   "y": 670,
+   "caixa": [
+    925,
+    588,
+    460,
+    103
+   ]
+  },
+  {
+   "tipo": "texto",
+   "s": "De ",
+   "peso": 500,
+   "fs": 56,
+   "ls": 0,
+   "cor": "#ffffff",
+   "x": 631.5,
+   "y": 780,
+   "caixa": [
+    631,
+    727,
+    85,
+    67
+   ]
+  },
+  {
+   "tipo": "texto",
+   "s": "5 dias",
+   "peso": 700,
+   "fs": 56,
+   "ls": 0,
+   "cor": "#ffffff",
+   "x": 716.5,
+   "y": 780,
+   "caixa": [
+    716,
+    727,
+    149,
+    67
+   ]
+  },
+  {
+   "tipo": "texto",
+   "s": " para ",
+   "peso": 500,
+   "fs": 56,
+   "ls": 0,
+   "cor": "#ffffff",
+   "x": 865.1,
+   "y": 780,
+   "caixa": [
+    865,
+    727,
+    138,
+    67
+   ]
+  },
+  {
+   "tipo": "texto",
+   "s": "26 minutos",
+   "peso": 700,
+   "fs": 56,
+   "ls": 0,
+   "cor": "#ffffff",
+   "x": 1003.4,
+   "y": 780,
+   "caixa": [
+    1003,
+    727,
+    285,
+    67
+   ]
+  }
+ ]
+}

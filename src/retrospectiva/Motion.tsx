@@ -238,7 +238,7 @@ const M14: React.FC<{ modo?: ModoMascara }> = ({ modo }) => (
 );
 
 /** Cena 27: feiras na tela dividida + manchete simulada no mesmo card das matérias (cenas 46/47). */
-const MANCHETE = "Agibank é a empresa mais desejada para se trabalhar entre os estudantes da FACAMP.";
+const MANCHETE = "Agibank é a empresa mais desejada para se trabalhar entre os estudantes de Campinas.";
 const VEICULO_27 = "Ranking FACAMP 2026";
 const M27: React.FC<{ modo?: ModoMascara }> = ({ modo }) => {
   const c = { x: 460, y: 330, w: 1000, h: 420 };
@@ -418,9 +418,9 @@ export const CENAS_M: CenaM[] = [
   { id: "07", cena: "07", nome: "Reclame AQUI · 90%", familia: "Lettering · faixa", C: L07, dur: 84, chaves: C_FAIXA, tela: "Reclame AQUI · 90% dos problemas resolvidos · *Novembro/25 a outubro/26", audio: "[ OFF Grazi ] Tá no cafezinho, no bolo", passos: P_FAIXA(true, false, true), elenco: E_FAIXA },
   { id: "08", cena: "08", nome: "Total NPS", familia: "Gráfico", C: Graf("08"), dur: 96, chaves: C_GRAF, tela: "Total NPS · 2025 72 · 2026 77 · ⭡ 7% · *Janeiro/25 a novembro/26", audio: "[ OFF Grazi ] e nas pessoas que conversam e conhecem o cliente pelo nome.", passos: P_GRAF, elenco: E_GRAF },
   { id: "09", cena: "09", nome: "Ranking de reclamações BCB", familia: "Gráfico", C: Graf("09"), dur: 96, chaves: C_GRAF, tela: "Ranking de reclamações BCB · 8ª posição → 27ª posição · ↓ 19 posições · *3T25 vs. 3T26", audio: "[ OFF Grazi ] e conhecem o cliente pelo nome.", passos: P_GRAF, elenco: E_GRAF, obs: "Seta para baixo: cair no ranking de reclamações é bom." },
-  { id: "11", cena: "11", nome: "Clientes ativos", familia: "Gráfico", C: Graf("11"), dur: 96, chaves: C_GRAF, tela: "Clientes ativos · 6,4 mi. → 8,3 mi. · ⭡ 29% · *3T25 vs. 3T26", audio: "[ OFF Marina ] alcançando resultados", passos: P_GRAF, elenco: E_GRAF },
+  { id: "11", cena: "11", nome: "Clientes ativos", familia: "Gráfico", C: Graf("11"), dur: 96, chaves: C_GRAF, tela: "Clientes ativos · 6,3 mi. → 8,3 mi. · ⭡ 29% · *3T25 vs. 3T26", audio: "[ OFF Marina ] alcançando resultados", passos: P_GRAF, elenco: E_GRAF },
   { id: "12", cena: "12", nome: "77% de originação bruta", familia: "Lettering · faixa", C: L12, dur: 84, chaves: C_FAIXA, tela: "77% a mais de originação bruta · *3T25 vs. 3T26", audio: "[ OFF Marina ] e marcos históricos,", passos: P_FAIXA(false, false, true), elenco: E_FAIXA },
-  { id: "13", cena: "13", nome: "Carteira de crédito", familia: "Gráfico", C: Graf("13"), dur: 96, chaves: C_GRAF, tela: "Carteira de crédito · R$ 34,5 bilhões → R$ 38,8 bilhões · ⭡ 12% · *3T25 vs. 3T26", audio: "[ Só trilha ]", passos: P_GRAF, elenco: E_GRAF },
+  { id: "13", cena: "13", nome: "Carteira de crédito", familia: "Gráfico", C: Graf("13"), dur: 96, chaves: C_GRAF, tela: "Carteira de crédito · R$ 34,4 bilhões → R$ 38,8 bilhões · ⭡ 12% · *3T25 vs. 3T26", audio: "[ Só trilha ]", passos: P_GRAF, elenco: E_GRAF },
   {
     id: "14", cena: "14", nome: "Tela dividida · campanhas", familia: "Tela dividida", C: M14, dur: 72, chaves: [6, 14, 30, 71],
     tela: "cortes das campanhas da Simone, SJ da Thay e Santos (takes e mídia)", audio: "[ OFF Grazi ] chegando a milhares de casas por todo o país",
@@ -441,11 +441,11 @@ export const CENAS_M: CenaM[] = [
   { id: "22", cena: "22", nome: "Inscritos no Programa de Estágio", familia: "Gráfico", C: Graf("22"), dur: 96, chaves: C_GRAF, tela: "Inscritos no Programa de Estágio · 4.437 → 5.540 · ⭡ 25%", audio: "[ OFF Marina ] e que se permitem superar desafios", passos: P_GRAF, elenco: E_GRAF },
   { id: "23", cena: "23", nome: "Treinamentos", familia: "Gráfico", C: Graf("23"), dur: 96, chaves: C_GRAF, tela: "Treinamentos · 176 → 442 · ⭡ 150%", audio: "[ OFF Marina ] para crescer na jornada", passos: P_GRAF, elenco: E_GRAF },
   { id: "24", cena: "24", nome: "Tô de Dono · 421", familia: "Lettering · programa", C: L24, dur: 84, chaves: [8, 18, 32, 83], tela: "Tô de Dono · 421 contemplados em 2026", audio: "[ OFF Marina ] ao lado dos nossos clientes…", passos: [[0, "Logo Tô de Dono sobe de uma máscara (sem distorcer)."], [14, "Box surge; o 421 conta."], [28, "Complemento sobe."]], elenco: "Lead: número. Support: logo do programa e complemento. Static: fundo e mosca.", obs: "Logo positivo derivado; aguarda o oficial." },
-  { id: "25", cena: "25", nome: "Pessoas reconhecidas", familia: "Gráfico", C: Graf("25"), dur: 96, chaves: C_GRAF, tela: "Pessoas reconhecidas · 1.726 → 2.133 · ⭡ 24%", audio: "[ OFF Juliano ] Porque, aqui, a fórmula é simples:", passos: P_GRAF, elenco: E_GRAF },
+  { id: "25", cena: "25", nome: "Pessoas reconhecidas", familia: "Gráfico", C: Graf("25"), dur: 96, chaves: C_GRAF, tela: "Pessoas reconhecidas · 1.726 → 2.133 · ⭡ 23,6%", audio: "[ OFF Juliano ] Porque, aqui, a fórmula é simples:", passos: P_GRAF, elenco: E_GRAF },
   { id: "26", cena: "26", nome: "Promoções", familia: "Gráfico", C: Graf("26"), dur: 96, chaves: C_GRAF, tela: "Promoções · 377 → 557 · ⭡ 47%", audio: "[ OFF Juliano ] você cresce, o Agibank cresce com você.", passos: P_GRAF, elenco: E_GRAF },
   {
     id: "27", cena: "27", nome: "Feiras + manchete simulada", familia: "Tela dividida", C: M27, dur: 96, chaves: [6, 24, 40, 95],
-    tela: "Agibank é a empresa mais desejada para se trabalhar entre os estudantes da FACAMP. (manchete simulada)", audio: "[ Só trilha ]",
+    tela: "Agibank é a empresa mais desejada para se trabalhar entre os estudantes de Campinas. (manchete simulada)", audio: "[ Só trilha ]",
     passos: [[0, "Painéis das feiras entram alternando cima/baixo; cortes rápidos."], [30, "Card da manchete (formato das matérias) surge por cima, no centro."]],
     elenco: "Lead: manchete. Support: vídeos das feiras. Static: mosca.", obs: "Card no mesmo formato das matérias (46/47); veículo: Ranking FACAMP 2026. Máscara: os vídeos das feiras entram no Premiere, por baixo do .mov com alfa.",
   },

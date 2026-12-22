@@ -100,14 +100,17 @@ export const Varre: React.FC<{ em: number; x0?: number; x1?: number; dur?: numbe
  * Contagem: troca o primeiro número do texto pelo valor interpolado, mantendo o formato
  * pt-BR (milhar com ponto, decimais com vírgula) e tudo o que vem antes/depois ("R$ ", "%", "ª").
  */
-export const contar = (texto: string, p: number) => {
+/** `fixo`: conta sem mudar a quantidade de dígitos (450 vai de 100 a 450), para o número não encolher e abrir vão
+ *  ao lado do texto vizinho enquanto conta (os dígitos da Agibank Sans têm largura igual). */
+export const contar = (texto: string, p: number, fixo = false) => {
   const m = texto.match(/\d{1,3}(?:\.\d{3})+|\d+(?:,\d+)?/);
   if (!m || p >= 1) return texto;
   const bruto = m[0];
   const milhar = bruto.includes(".");
   const dec = bruto.includes(",") ? bruto.split(",")[1].length : 0;
   const alvo = Number(bruto.replace(/\./g, "").replace(",", "."));
-  const v = alvo * p;
+  const piso = fixo ? Math.pow(10, Math.max(0, Math.floor(alvo).toString().length - 1)) : 0;
+  const v = piso + (alvo - piso) * p;
   let s = dec ? v.toFixed(dec).replace(".", ",") : String(Math.round(v));
   if (milhar) s = s.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   return texto.replace(bruto, s);

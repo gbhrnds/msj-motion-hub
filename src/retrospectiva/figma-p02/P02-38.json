@@ -1,0 +1,129 @@
+{
+ "id": "P02-38",
+ "defs": "",
+ "elementos": [
+  {
+   "tipo": "svg",
+   "nome": "fundo",
+   "markup": "<rect width=\"1920\" height=\"1080\" fill=\"#0064f5\"></rect>",
+   "caixa": [
+    0,
+    0,
+    1920,
+    1080
+   ]
+  },
+  {
+   "tipo": "texto",
+   "s": "Dados ",
+   "peso": 300,
+   "fs": 76,
+   "ls": 0,
+   "cor": "#ffffff",
+   "x": 502.9,
+   "y": 473.4,
+   "caixa": [
+    503,
+    401,
+    229,
+    91
+   ]
+  },
+  {
+   "tipo": "texto",
+   "s": "100%",
+   "peso": 700,
+   "fs": 85,
+   "ls": 0,
+   "cor": "#77df40",
+   "x": 731.7,
+   "y": 473.4,
+   "caixa": [
+    732,
+    392,
+    226,
+    102
+   ]
+  },
+  {
+   "tipo": "texto",
+   "s": " centralizados",
+   "peso": 300,
+   "fs": 76,
+   "ls": 0,
+   "cor": "#ffffff",
+   "x": 957.5,
+   "y": 473.4,
+   "caixa": [
+    957,
+    401,
+    460,
+    91
+   ]
+  },
+  {
+   "tipo": "texto",
+   "s": "e conversacionais no ",
+   "peso": 300,
+   "fs": 60.3,
+   "ls": 0,
+   "cor": "#ffffff",
+   "x": 506.5,
+   "y": 571.9,
+   "caixa": [
+    507,
+    514,
+    555,
+    72
+   ]
+  },
+  {
+   "tipo": "texto",
+   "s": "Databricks",
+   "peso": 700,
+   "fs": 70.9,
+   "ls": 0,
+   "cor": "#77df40",
+   "x": 1061.8,
+   "y": 571.9,
+   "caixa": [
+    1062,
+    504,
+    352,
+    85
+   ]
+  },
+  {
+   "tipo": "texto",
+   "s": "via ",
+   "peso": 300,
+   "fs": 60.3,
+   "ls": 0,
+   "cor": "#ffffff",
+   "x": 821.7,
+   "y": 670,
+   "caixa": [
+    822,
+    613,
+    88,
+    72
+   ]
+  },
+  {
+   "tipo": "texto",
+   "s": "Genie",
+   "peso": 700,
+   "fs": 70.9,
+   "ls": 0,
+   "cor": "#77df40",
+   "x": 910.0,
+   "y": 670,
+   "caixa": [
+    910,
+    602,
+    188,
+    85
+   ]
+  }
+ ]
+}

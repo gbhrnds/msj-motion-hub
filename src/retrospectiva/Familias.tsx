@@ -321,11 +321,11 @@ const LG = "projects/retrospectiva-2026/midia/logos/";
 export const MATERIAS: Record<string, Materia> = {
   g1: { veiculo: "G1", headline: "Agibank precifica IPO nos EUA a US$ 12 por ação e estreia na Bolsa de Nova York nesta quarta-feira", logo: LG + "g1.svg", logoH: 64, logoFundo: "#C4170C" },
   bloombergNyse: { veiculo: "Bloomberg Línea", headline: "Agibank estreia após primeiro IPO de empresa brasileira na NYSE desde o Nubank", logo: LG + "bloomberg-linea.png", logoH: 34 },
-  finsiders: { veiculo: "Finsiders Brasil", headline: "Agibank capta US$ 240 milhões e estreia na Nyse valendo US$ 1,9 bi" },
+  finsiders: { veiculo: "Finsiders Brasil", headline: "Agibank capta US$ 240 milhões e estreia na Nyse valendo US$ 1,9 bi", logo: LG + "finsiders-brasil.svg", logoH: 44 },
   forbes: { veiculo: "Forbes Brasil", headline: "Agibank Movimenta US$ 276 Milhões em Sua Estreia na Bolsa de NY", logo: LG + "forbes-brasil.svg", logoH: 46 },
   infomoney: { veiculo: "InfoMoney", headline: "Agibank lança IPO nos EUA que pode levantar US$ 830 milhões", logo: LG + "infomoney.svg", logoH: 40 },
   bloombergConsignado: { veiculo: "Bloomberg Línea", headline: "Agibank supera turbulência no consignado e volta a crescer com aumento nos empréstimos", logo: LG + "bloomberg-linea.png", logoH: 34 },
-  brazilJournal: { veiculo: "Brazil Journal", headline: "Em “founder mode”, Marciano volta ao comando do Agibank" },
+  brazilJournal: { veiculo: "Brazil Journal", headline: "Em “founder mode”, Marciano volta ao comando do Agibank", logo: LG + "brazil-journal.png", logoH: 30 },
   neofeed: { veiculo: "NeoFeed", headline: "Agibank vai além do consignado e busca receita recorrente com assinatura para a baixa renda", logo: LG + "neofeed.png", logoH: 30 },
 };
 

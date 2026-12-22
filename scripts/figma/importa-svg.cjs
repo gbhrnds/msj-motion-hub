@@ -4,7 +4,7 @@
 //     ordem de camadas) e volta como <text> vivo em Agibank Sans, com corpo e posição recalculados
 //     para a tinta cair exatamente onde está no Figma.
 // Uso: node scripts/figma/importa-svg.cjs <pasta-figma> <pasta-svg-original> <saida-json> [ajustes.json] ids...
-const { chromium } = require('playwright');
+const { chromium } = (() => { try { return require("playwright"); } catch { return require("./playwright-chrome.cjs"); } })();
 const fs = require('fs');
 const path = require('path');
 const [dirFig, dirOrig, dirOut, ajustesArq, ...ids] = process.argv.slice(2);

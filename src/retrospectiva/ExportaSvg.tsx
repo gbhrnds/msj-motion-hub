@@ -77,6 +77,18 @@ async function exporta(raiz: HTMLElement): Promise<string> {
 
     if (el instanceof SVGSVGElement) {
       const nome = el.getAttribute("data-camada") ?? "logo";
+      // formas giradas/espelhadas (CSS rotate/scale): exporta no tamanho real e gira no SVG, sem esticar para a caixa
+      const ang = parseFloat(cs.rotate) || 0;
+      const esp = /^-1\b/.test(cs.scale);
+      if (ang || esp) {
+        const w0 = el.width.baseVal.value;
+        const h0 = el.height.baseVal.value;
+        const cx = x + w / 2;
+        const cy = y + h / 2;
+        const tr = `rotate(${r(ang)} ${r(cx)} ${r(cy)})${esp ? ` translate(${r(2 * cx)} 0) scale(-1 1)` : ""}`;
+        partes.push(`<g id="${esc(nome)}" transform="${tr}">${aninha(el.outerHTML, cx - w0 / 2, cy - h0 / 2, w0, h0, nome + " forma", opa)}</g>`);
+        return;
+      }
       partes.push(aninha(el.outerHTML, x, y, w, h, nome, opa));
       return;
     }

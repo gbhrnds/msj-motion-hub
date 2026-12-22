@@ -5,6 +5,7 @@ import { cor } from "../brand/theme";
 import { fontFamily } from "../fonts";
 import { LogoVeiculo, MATERIAS, type Materia } from "./Familias";
 import { useT } from "./Movimento";
+import { RECORTES_34 } from "./TelaFigma";
 
 /*
  * Cenas 46 + 47 · mídia em mosaico (rodada 7). Mesma linguagem da colagem das campanhas (14) e das feiras (27):
@@ -50,15 +51,27 @@ const camera = (t: number, D: number) => {
   return DIST + 40 + interpolate(t, [c, D], [0, 1100], { easing: Easing.in(Easing.cubic), extrapolateRight: "clamp" });
 };
 
-const Card: React.FC<{ m: Materia }> = ({ m }) => (
-  <div style={{ width: CW, padding: "36px 40px 34px", boxSizing: "border-box", backgroundColor: cor.branco, borderRadius: 16 }}>
-    <div style={{ height: 56, display: "flex", alignItems: "center" }}>
+/** Card do veículo. `k`: quadros desde que o card nasceu: o card entra, depois o logo, depois a manchete palavra por palavra. */
+export const Card: React.FC<{ m: Materia; k?: number; w?: number; fs?: number }> = ({ m, k = 999, w = CW, fs = 38 }) => {
+  const sobe = (em: number, dist: number) => {
+    const p = interpolate(k, [em, em + 12], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.16, 1, 0.3, 1) });
+    return { opacity: interpolate(k, [em, em + 5], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }), transform: `translateY(${(1 - p) * dist}px)` };
+  };
+  const palavras = quebraBoa(m.headline).split(/(?<=[ \u00a0])/);
+  return (
+  <div style={{ width: w, padding: "36px 40px 34px", boxSizing: "border-box", backgroundColor: cor.branco, borderRadius: 16 }}>
+    <div style={{ height: 56, display: "flex", alignItems: "center", ...sobe(5, 24) }}>
       <LogoVeiculo m={m} max={48} />
     </div>
-    <div style={{ marginTop: 22, fontFamily, fontSize: 38, fontWeight: 700, lineHeight: 1.14, color: cor.azulEscuro }}>{quebraBoa(m.headline)}</div>
-    <div style={{ marginTop: 22, fontFamily, fontSize: 24, fontWeight: 500, color: cor.azul }}>{m.veiculo}</div>
+    <div style={{ marginTop: 22, fontFamily, fontSize: fs, fontWeight: 700, lineHeight: 1.14, color: cor.azulEscuro }}>
+      {palavras.map((w, j) => (
+        <span key={j} style={{ display: "inline-block", whiteSpace: "pre", ...sobe(10 + j * 2, 26) }}>{w}</span>
+      ))}
+    </div>
+    {/* rodada P02: só o logo identifica o veículo (sem o nome escrito embaixo) */}
   </div>
-);
+  );
+};
 
 export const MosaicoMidia: React.FC<{ semFundo?: boolean; dur?: number }> = ({ semFundo, dur = MOSAICO_QUADROS }) => {
   const t = useT();
@@ -70,7 +83,8 @@ export const MosaicoMidia: React.FC<{ semFundo?: boolean; dur?: number }> = ({ s
       {GRUPOS.flatMap((g, gi) =>
         g.map((m, i) => {
           const cx = 960 + gi * DIST + LUGAR[i].x - c;
-          const cy = 540 + LUGAR[i].y;
+          // saída (proposta 02): os cards sobem enquanto a câmera faz o pan para sair, em cascata
+          const cy = 540 + LUGAR[i].y - interpolate(t, [T.c + i * 3, dur], [0, 1150], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.55, 0, 0.75, 0) });
           // entrada: cada card nasce com mola quando chega perto da tela, em cascata
           const em = gi === 0 ? 4 + i * (dur >= 300 ? 4 : 2) : T.a + 10 + i * (dur >= 300 ? 4 : 2);
           if (t < em) return null;
@@ -88,11 +102,48 @@ export const MosaicoMidia: React.FC<{ semFundo?: boolean; dur?: number }> = ({ s
                 filter: blur > 0.3 ? `blur(${blur.toFixed(1)}px)` : undefined,
               }}
             >
-              <Card m={m} />
+              <Card m={m} k={t - em} />
             </div>
           );
         }),
       )}
+    </AbsoluteFill>
+  );
+};
+
+/**
+ * Cena 34 · rodada 8 (pedido do time): só as notícias, sem o lettering, no mesmo card do mosaico de mídia.
+ * Entra por cima da fala ("que se conquista, evolui e fica marcado ao redor do mundo") e sai antes do mascote.
+ * As duas matérias nascem uma depois da outra, com mola, e a câmera desliza devagar para a esquerda.
+ */
+export const MosaicoRecortes: React.FC<{ dur: number; saiEm?: number }> = ({ dur, saiEm }) => {
+  const t = useT();
+  const { fps } = useVideoConfig();
+  const pan = interpolate(t, [0, dur], [40, -40], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) - (saiEm === undefined ? 0 : interpolate(t, [saiEm, saiEm + 24], [0, 260], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.in(Easing.cubic) }));
+  const sobe = (i: number) => (saiEm === undefined ? 0 : interpolate(t, [saiEm + i * 3, saiEm + i * 3 + 20], [0, 1100], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.55, 0, 0.75, 0) }));
+  const LUGAR_34 = [
+    { x: -340, y: -40 },
+    { x: 340, y: 40 },
+  ];
+  return (
+    <AbsoluteFill>
+      {RECORTES_34.map((m, i) => {
+        const em = 2 + i * 7;
+        if (t < em) return null;
+        const mola = spring({ frame: t - em, fps, config: { damping: 15, stiffness: 140, mass: 0.8 } });
+        return (
+          <div
+            key={m.veiculo}
+            style={{
+              position: "absolute", left: 960 + LUGAR_34[i].x + pan - CW / 2, top: 540 + LUGAR_34[i].y,
+              // saída (proposta 02): cada card sobe enquanto a câmera continua o pan
+              transform: `translateY(-50%) translateY(${(1 - mola) * 90 - sobe(i)}px) scale(${0.6 + 0.4 * mola})`,
+            }}
+          >
+            <Card m={m} k={t - em} />
+          </div>
+        );
+      })}
     </AbsoluteFill>
   );
 };

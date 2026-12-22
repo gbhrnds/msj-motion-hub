@@ -1,5 +1,5 @@
 import React from "react";
-import { Composition } from "remotion";
+import { Composition, Sequence } from "remotion";
 import { MSJComposition } from "./Composition";
 import { CatalogoFormas } from "./components/CatalogoFormas";
 import { ChecaFormas } from "./components/ChecaFormas";
@@ -16,7 +16,7 @@ import { FRAMES_MJA, MinutoJeitoAgi } from "./minuto-jeito-agi/MinutoJeitoAgi";
 import { QUADRO, QUADROS, RetrospectivaStoryboard } from "./retrospectiva/Storyboard";
 import { QUADRO_H, QUADROS_H, RetrospectivaHibrida } from "./retrospectiva/Hibrida";
 import { RetTransicaoQuadrado, TRANSICAO_FRAMES } from "./retrospectiva/Transicao";
-import { QUADRO_F, QUADROS_F, RetrospectivaFamilias } from "./retrospectiva/Familias";
+import { QUADRO_F, QUADROS_F, RetrospectivaFamilias, SemMosca } from "./retrospectiva/Familias";
 import { QUADRO_G, QUADROS_G, RetrospectivaGraficos } from "./retrospectiva/Graficos";
 import { QUADRO_L, QUADROS_L, RetrospectivaLetterings } from "./retrospectiva/Letterings";
 import { CENAS_M, INDICE_M, IndiceM, MASCARAS } from "./retrospectiva/Motion";
@@ -35,8 +35,13 @@ const SVG_TELAS = [
 ];
 import { RetSincVS02, SINC_FRAMES } from "./retrospectiva/Sinc";
 import { MONTAGEM3, MotionVS03, SincVS03 } from "./retrospectiva/Sinc03";
-import { TROCA_FRAMES, TROCAS } from "./retrospectiva/Trocas";
 import { MONTAGEM6, MotionVS06, SincVS06 } from "./retrospectiva/Sinc06";
+import { MONTAGEM_P02, MotionP02, SincP02 } from "./retrospectiva/SincP02";
+import { MONTAGEM_P02V3, MONTAGEM_P02V5, MotionP02V3, MotionP02V5, MONTAGEM_P02V6, MotionP02V6, SincP02V3, SincP02V5, SincP02V6 } from "./retrospectiva/SincP02V3";
+import { CONFERE_QUADROS, ConfereP02 } from "./retrospectiva/ConfereP02";
+import { Colagem34, ColagemIPO } from "./retrospectiva/ColagensMidia";
+import { ABERTURA_P02V2_QUADROS, AberturaP02V2, MONTAGEM_P02V2, MotionP02V2, SincP02V2 } from "./retrospectiva/SincP02V2";
+import { LayoutsP02, LayoutsP02Ajustados, P02_LAYOUTS_N, TELAS_P02 } from "./retrospectiva/P02Layouts";
 import { Colagem14, Colagem27, COLAGEM_FRAMES } from "./retrospectiva/Colagem";
 import { RAJADAS, Rajadas, TelaRajada } from "./retrospectiva/Rajadas";
 import { MOSAICO_QUADROS, MosaicoMidia } from "./retrospectiva/Mosaico";
@@ -270,6 +275,25 @@ export const RemotionRoot: React.FC = () => {
         />
       ))}
       {/* Exportação para o Figma: a tela parada no último quadro vira SVG editável (scripts/figma-svg.mjs) */}
+      {TELAS_P02.map((c) => (
+        <Composition
+          key={`p02-${c.id}`}
+          id={`RET-2026-SVG-P02-${c.id}`}
+          component={() => (
+            <ExportaSvg>
+              <SemMosca.Provider value>
+                <Sequence from={-(c.t ?? 300)} layout="none">
+                  <c.C />
+                </Sequence>
+              </SemMosca.Provider>
+            </ExportaSvg>
+          )}
+          durationInFrames={1}
+          fps={fps}
+          width={tokens.video.resolution.width}
+          height={tokens.video.resolution.height}
+        />
+      ))}
       {SVG_TELAS.map((c) => (
         <Composition
           key={c.id}
@@ -299,11 +323,25 @@ export const RemotionRoot: React.FC = () => {
         />
       ))}
       {/* VS03: prévia (montagem + motion) e a camada de motion sozinha (vira o .mov com alfa) */}
-      {TROCAS.map((c) => (
-        <Composition key={c.id} id={`RET-2026-Troca-${c.id}`} component={c.C} durationInFrames={TROCA_FRAMES} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
-      ))}
       <Composition id="RET-2026-Sinc-VS06" component={SincVS06} durationInFrames={MONTAGEM6.frames} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
       <Composition id="RET-2026-Motion-VS06" component={MotionVS06} durationInFrames={MONTAGEM6.frames} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
+      {/* proposta 02 de montagem (por blocos, cenas individuais) */}
+      <Composition id="RET-2026-Sinc-P02" component={SincP02} durationInFrames={MONTAGEM_P02.frames} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
+      <Composition id="RET-2026-Motion-P02V5" component={MotionP02V5} durationInFrames={MONTAGEM_P02V5.frames} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
+      <Composition id="RET-2026-Sinc-P02V5" component={SincP02V5} durationInFrames={MONTAGEM_P02V5.frames} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
+      <Composition id="RET-2026-Motion-P02V6" component={MotionP02V6} durationInFrames={MONTAGEM_P02V6.frames} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
+      <Composition id="RET-2026-Sinc-P02V6" component={SincP02V6} durationInFrames={MONTAGEM_P02V6.frames} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
+      <Composition id="RET-2026-Motion-P02V3" component={MotionP02V3} durationInFrames={MONTAGEM_P02V3.frames} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
+      <Composition id="RET-2026-Colagem-34" component={Colagem34} durationInFrames={144} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
+      <Composition id="RET-2026-Colagem-IPO" component={ColagemIPO} durationInFrames={174} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
+      <Composition id="RET-2026-Confere-P02" component={ConfereP02} durationInFrames={CONFERE_QUADROS} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} defaultProps={{ id: "08" }} />
+      <Composition id="RET-2026-Sinc-P02V3" component={SincP02V3} durationInFrames={MONTAGEM_P02V3.frames} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
+      <Composition id="RET-2026-Motion-P02V2" component={MotionP02V2} durationInFrames={MONTAGEM_P02V2.frames} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
+      <Composition id="RET-2026-Sinc-P02V2" component={SincP02V2} durationInFrames={MONTAGEM_P02V2.frames} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
+      <Composition id="RET-2026-Motion-P02V2-Abertura" component={AberturaP02V2} durationInFrames={ABERTURA_P02V2_QUADROS} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
+      <Composition id="RET-2026-P02-Ajustados" component={LayoutsP02Ajustados} durationInFrames={P02_LAYOUTS_N} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
+      <Composition id="RET-2026-P02-Layouts" component={LayoutsP02} durationInFrames={P02_LAYOUTS_N} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
+      <Composition id="RET-2026-Motion-P02" component={MotionP02} durationInFrames={MONTAGEM_P02.frames} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
       <Composition id="RET-2026-Sinc-VS03" component={SincVS03} durationInFrames={MONTAGEM3.frames} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
       <Composition id="RET-2026-Rajadas" component={Rajadas} durationInFrames={RAJADAS.length} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />
       <Composition id="RET-2026-Mosaico-Midia" component={MosaicoMidia} durationInFrames={MOSAICO_QUADROS} fps={fps} width={tokens.video.resolution.width} height={tokens.video.resolution.height} />

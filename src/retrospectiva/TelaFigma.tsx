@@ -1,4 +1,5 @@
 import React from "react";
+import { OBTURADOR } from "./Rastro";
 import { AbsoluteFill, Easing, interpolate } from "remotion";
 import { cor } from "../brand/theme";
 import { BrandShape } from "../brand/BrandShape";
@@ -9,6 +10,7 @@ import { LogoVeiculo, Materia } from "./Familias";
 import { Painel, ret } from "./Hibrida";
 import { VAO } from "./Modulo";
 import { contar, Surge, useT } from "./Movimento";
+import { panCurva, PASSO, VIAGEM } from "./AnimaP02";
 
 /*
  * Retrospectiva 2026 · telas com o layout ajustado à mão no Figma (TUDO.zip, 2026-12-05).
@@ -58,8 +60,9 @@ export const TelaFigma: React.FC<{ id: string; children?: React.ReactNode }> = (
 /** Recorte 01: manchete enviada pelo time (2026-12-05). Recorte 02: título da matéria do Finsiders Brasil.
  *  Logos em texto até chegarem os arquivos (os sites não abrem daqui). */
 export const RECORTES_34: Materia[] = [
-  { veiculo: "Revista Fator Brasil", headline: "Agibank é reconhecido como uma das principais fintechs do mundo na lista The World’s Top Fintech Companies" },
-  { veiculo: "Finsiders Brasil", headline: "Ranking global de fintechs tem cinco brasileiros e apenas sete mulheres" },
+  { veiculo: "Revista Fator Brasil", headline: "Agibank é reconhecido como uma das principais fintechs do mundo na lista The World’s Top Fintech Companies", logo: "projects/retrospectiva-2026/midia/logos/fator-brasil.png", logoH: 34 },
+  // manchete ajustada pelo time (2026-12-10)
+  { veiculo: "Finsiders Brasil", headline: "Ranking global de fintechs tem apenas cinco brasileiros, incluindo Marciano Testa.", logo: "projects/retrospectiva-2026/midia/logos/finsiders-brasil.svg", logoH: 44 },
 ];
 
 const COL = { x: 960, w: 820 };
@@ -132,8 +135,6 @@ type Plano = {
   saiK?: number;
   /** traço que se desenha: duração em quadros */
   desenha?: number;
-  /** logo formado por várias formas: caixa do conjunto, para todas se moverem como uma peça só */
-  conjunto?: number[];
   /** pulso de destaque (quadro) depois de assentar */
   pulso?: number;
 };
@@ -201,17 +202,6 @@ const FAMILIA: Record<string, Familia> = {
   "39": "marca", "40": "marca",
   "16": "pilulas",
   "34": "noticias", "46": "noticias", "47": "noticias",
-};
-
-/** Logo em várias formas (AgiFlow, AgêncIA, "tô de dono."): entra e sai inteiro, em um único movimento. */
-const logoInteiro = (P: Plano[], E: ElementoFigma[], partes: number[], em: number) => {
-  const x0 = Math.min(...partes.map((i) => E[i].caixa[0]));
-  const x1 = Math.max(...partes.map((i) => E[i].caixa[0] + E[i].caixa[2]));
-  const y0 = Math.min(...partes.map((i) => E[i].caixa[1]));
-  const y1 = Math.max(...partes.map((i) => E[i].caixa[1] + E[i].caixa[3]));
-  partes.forEach((i) => {
-    P[i] = { ...P[i], papel: "coluna", em, corte: [x0 - 40, x1 - x0 + 80, y1 + 4], sobe: (y1 - y0) * 1.1, dentroDe: undefined, conjunto: [x0, y0, x1 - x0, y1 - y0] };
-  });
 };
 
 /** Coreografia por família (hierarquia da referência) sobre a ordem base. */
@@ -328,28 +318,45 @@ export const coreografia = (id: string, l: LayoutFigma, inicio: number): Plano[]
   }
 
   if (fam === "marca") {
-    // wordmark (AgiFlow, AgêncIA): o logo sobe inteiro da linha de base; depois a frase
+    // wordmark (AgiFlow, AgêncIA): letra por letra da esquerda para a direita, subindo da linha de base; depois a frase
     const letras = conteudo
       .filter((i) => E[i].tipo === "svg" && E[i].caixa[3] >= 80 && E[i].caixa[1] < 540 && E[i].caixa[2] > 0)
       .sort((a, b) => E[a].caixa[0] - E[b].caixa[0]);
     if (letras.length) {
-      logoInteiro(P, E, letras, inicio + 2);
-      let f = inicio + 18;
+      const base = Math.max(...letras.map((i) => E[i].caixa[1] + E[i].caixa[3]));
+      const topo = Math.min(...letras.map((i) => E[i].caixa[1]));
+      letras.forEach((i, k) => {
+        P[i] = { ...P[i], papel: "coluna", em: inicio + 2 + k * 3, corte: [E[i].caixa[0] - 40, E[i].caixa[2] + 80, base + 4], sobe: (base - topo) * 1.1 };
+      });
+      let f = inicio + 2 + letras.length * 3 + 12;
       conteudo
         .filter((i) => !letras.includes(i))
         .forEach((i) => {
           P[i].em = f;
-          if (E[i].tipo === "texto" && digitos(i) && fs(i) >= 90) P[i].conta = !(id === "39" && txt(i) === "90"); // "de 90" é o ponto de partida: não conta
+          if (E[i].tipo === "texto" && digitos(i) && fs(i) >= 90) P[i].conta = true;
           f += E[i].tipo === "texto" && fs(i) >= 90 ? 8 : 5;
         });
     }
   }
 
   if (id === "24") {
-    // rodada 5: o logo "tô de dono." sobe inteiro, em um único movimento, antes do número e da frase
+    // rodada 5: o logo "tô de dono." se escreve inteiro (linha a linha, letra a letra) antes do número e da frase
     const letras = conteudo.filter((i) => E[i].tipo === "svg" && E[i].caixa[0] + E[i].caixa[2] < 600 && E[i].caixa[1] > 300);
-    logoInteiro(P, E, letras, inicio + 2);
-    let f = inicio + 18;
+    const linhas: number[][] = [];
+    [...letras].sort((a, b) => E[a].caixa[1] + E[a].caixa[3] - (E[b].caixa[1] + E[b].caixa[3])).forEach((i) => {
+      const bi = E[i].caixa[1] + E[i].caixa[3];
+      const l0 = linhas.find((ln) => Math.abs(E[ln[0]].caixa[1] + E[ln[0]].caixa[3] - bi) < 40);
+      if (l0) l0.push(i); else linhas.push([i]);
+    });
+    let k = 0;
+    linhas.forEach((ln) => {
+      const base = Math.max(...ln.map((i) => E[i].caixa[1] + E[i].caixa[3]));
+      const topo = Math.min(...ln.map((i) => E[i].caixa[1]));
+      ln.sort((a, b) => E[a].caixa[0] - E[b].caixa[0]).forEach((i) => {
+        P[i] = { ...P[i], papel: "coluna", em: inicio + 2 + k++ * 3, corte: [E[i].caixa[0] - 30, E[i].caixa[2] + 60, base + 4], sobe: (base - topo) * 1.1 };
+      });
+    });
+    let f = inicio + 2 + k * 3 + 14;
     conteudo
       .filter((i) => !letras.includes(i))
       .sort((a, b) => P[a].em - P[b].em)
@@ -357,13 +364,6 @@ export const coreografia = (id: string, l: LayoutFigma, inicio: number): Plano[]
         P[i].em = f;
         if (E[i].tipo === "texto" && digitos(i) && fs(i) >= 90) P[i].conta = true;
         f += 5;
-      });
-    // a caixa verde nasce antes do número dela (nunca número solto no cinza)
-    conteudo
-      .filter((i) => E[i].tipo === "svg" && !letras.includes(i))
-      .forEach((c) => {
-        const n = conteudo.find((i) => E[i].tipo === "texto" && P[i].conta && dentroCaixa(l, i, c));
-        if (n !== undefined) P[c].em = P[n].em - 3;
       });
   }
 
@@ -434,23 +434,27 @@ export const coreografia = (id: string, l: LayoutFigma, inicio: number): Plano[]
     });
   }
 
-  idx
-    .filter((i) => P[i].papel !== "fundo" && P[i].papel !== "mosca" && P[i].papel !== "oculto")
-    .sort((a, b) => E[a].caixa[1] - E[b].caixa[1])
-    .forEach((i, k) => (P[i].saiK = k));
-  // as partes de um logo saem juntas
-  const partes = idx.filter((i) => P[i].conjunto && P[i].saiK !== undefined);
-  const saiLogo = Math.min(...partes.map((i) => P[i].saiK!));
-  partes.forEach((i) => (P[i].saiK = saiLogo));
-  // texto dentro de um módulo sai junto com ele (o texto nunca descola da caixa)
-  idx
-    .filter((i) => E[i].tipo === "texto" && P[i].saiK !== undefined)
-    .forEach((i) => {
-      const caixa = idx
-        .filter((j) => E[j].tipo === "svg" && P[j].saiK !== undefined && P[j].papel !== "faixa" && dentroCaixa(l, i, j))
-        .sort((a, b) => E[a].caixa[2] * E[a].caixa[3] - E[b].caixa[2] * E[b].caixa[3])[0];
-      if (caixa !== undefined) P[i].saiK = P[caixa].saiK;
-    });
+  // saída (rodada 14/12): pan de câmera como nas telas Pxx, da esquerda para a direita. Itens que se tocam no layout
+  // (curva + ponta da seta + caixa verde, título + logo agi+, texto + módulo) formam um grupo e saem juntos:
+  // assim nada cruza por cima de nada nem se solta na saída.
+  const saem = idx.filter((i) => P[i].papel !== "fundo" && P[i].papel !== "mosca" && P[i].papel !== "oculto");
+  const pai = new Map(saem.map((i) => [i, i]));
+  const raiz = (i: number): number => (pai.get(i) === i ? i : raiz(pai.get(i)!));
+  const toca = (a: number, b: number, m = 14) => {
+    const [x, y, w, h] = E[a].caixa;
+    const [X, Y, W, H] = E[b].caixa;
+    return x - m < X + W && X - m < x + w && y - m < Y + H && Y - m < y + h;
+  };
+  // folga maior para peças pequenas (ponta da seta) e para logo/texto na mesma linha (título + agi+)
+  const pequeno = (i: number) => E[i].caixa[2] < 80 && E[i].caixa[3] < 80;
+  const folga = (a: number, b: number) => (pequeno(a) || pequeno(b) ? 70 : E[a].tipo !== E[b].tipo && mesmaLinha(E[a], E[b]) ? 50 : 14);
+  saem.forEach((a) => saem.forEach((b) => a < b && P[a].papel !== "faixa" && P[b].papel !== "faixa" && toca(a, b, folga(a, b)) && pai.set(raiz(b), raiz(a))));
+  const grupos = [...new Set(saem.map(raiz))];
+  const xMin = (g: number) => Math.min(...saem.filter((i) => raiz(i) === g).map((i) => E[i].caixa[0]));
+  const faixa = (g: number) => saem.some((i) => raiz(i) === g && P[i].papel === "faixa");
+  grupos
+    .sort((a, b) => Number(faixa(a)) - Number(faixa(b)) || xMin(a) - xMin(b))
+    .forEach((g, k) => saem.filter((i) => raiz(i) === g).forEach((i) => (P[i].saiK = k)));
 
   if (fam === "noticias") idx.forEach((i) => P[i].papel !== "fundo" && P[i].papel !== "mosca" && E[i].caixa[0] >= 900 && (P[i].papel = "oculto"));
 
@@ -464,8 +468,9 @@ const dyFaixa = (t: number, p: Plano, e: ElementoFigma) => (1 - tw(t, p.em, 18))
 const saiCurva = Easing.bezier(0.5, 0, 0.75, 0);
 /** Saída item a item: defasagem por item e duração de cada um. A tela inteira sai em até 8·1,2 + 14 ≈ 24 quadros. */
 export const SAI = { passo: 1.2, dur: 14, total: 24 };
-const dySai = (t: number, saiEm: number | undefined, p: Plano, e: ElementoFigma) =>
-  saiEm === undefined || p.saiK === undefined ? 0 : -tw(t, saiEm + Math.min(p.saiK, 8) * SAI.passo, SAI.dur, saiCurva) * ((p.conjunto ?? e.caixa)[1] + (p.conjunto ?? e.caixa)[3] + 120);
+/** Pan de saída (mesma curva, viagem e defasagem das telas Pxx). */
+const dxSai = (t: number, saiEm: number | undefined, p: Plano) =>
+  saiEm === undefined || p.saiK === undefined ? 0 : -tw(t, saiEm + p.saiK * PASSO, VIAGEM, panCurva) * 2400;
 
 const estado = (t: number, l: LayoutFigma, planos: Plano[], i: number, saiEm?: number) => {
   const e = l.elementos[i];
@@ -474,7 +479,7 @@ const estado = (t: number, l: LayoutFigma, planos: Plano[], i: number, saiEm?: n
   let escala = 1;
   let opac = 1;
   let reveal = 0;
-  const dx = p.dx ? p.dx(t) : 0;
+  let dx = p.dx ? p.dx(t) : 0;
   if (p.papel === "faixa") dy = dyFaixa(t, p, e);
   if (p.papel === "coluna") dy = (1 - tw(t, p.em, 20)) * (p.sobe ?? 0);
   if (p.papel === "modulo" || p.papel === "traco" || p.papel === "revelaX") {
@@ -488,8 +493,8 @@ const estado = (t: number, l: LayoutFigma, planos: Plano[], i: number, saiEm?: n
   if ((p.papel === "texto" || p.papel === "titulo") && e.tipo === "texto") reveal = (1 - tw(t, p.em, 16)) * e.caixa[3] * 1.25;
   if (p.dentroDe !== undefined) {
     dy += dyFaixa(t, planos[p.dentroDe], l.elementos[p.dentroDe]);
-    dy += dySai(t, saiEm, planos[p.dentroDe], l.elementos[p.dentroDe]); // sai junto com a faixa
-  } else dy += dySai(t, saiEm, p, e);
+    dx += dxSai(t, saiEm, planos[p.dentroDe]); // sai junto com a faixa
+  } else dx += dxSai(t, saiEm, p);
   return { dx, dy, escala, opac, reveal };
 };
 
@@ -631,11 +636,16 @@ export const TelaFigmaAnimada: React.FC<{
   saiEm?: number;
   /** o fundo cinza fica a cargo do bloco (para a tela seguinte entrar por baixo da que sai) */
   semFundo?: boolean;
+  /** < 1 = a tela se monta mais rápido, na mesma ordem (sobra tempo de leitura) */
+  ritmo?: number;
   children?: React.ReactNode;
-}> = ({ id, inicio = 0, dur = 150, saiEm, semFundo = false, children }) => {
+}> = ({ id, inicio = 0, dur = 150, saiEm, semFundo = false, ritmo = 1, children }) => {
   const t = useT();
   const l = LAYOUTS_FIGMA[id];
-  const planos = React.useMemo(() => coreografia(id, l, inicio), [id, l, inicio]);
+  const planos = React.useMemo(
+    () => coreografia(id, l, inicio).map((p) => (ritmo === 1 ? p : { ...p, em: inicio + (p.em - inicio) * ritmo, desenha: p.desenha && p.desenha * ritmo })),
+    [id, l, inicio, ritmo],
+  );
   const noticias = FAMILIA[id] === "noticias";
   // rodada 5: a frase e os veículos sobem juntos, já no empurrão da janela
   const emLista = noticias ? Math.min(...planos.filter((p) => p.papel === "texto").map((p) => p.em)) + 2 : 0;
@@ -656,34 +666,45 @@ export const TelaFigmaAnimada: React.FC<{
             tit = tituloT(t, p, e);
             v += Math.abs(tit.Y - tituloT(t - 1, p, e).Y);
           }
-          const blur = Math.min(v * 0.22, 16); // rastro curto: o item sai, não vira fade
+          // rodada VS06 v2: sem <filter> SVG (o Chrome deixava de desenhar o item em quadros soltos no render paralelo).
+          // O rastro são cópias do item ao longo do último quadro de movimento (ver Rastro.tsx).
+          void v;
           const [x, y, w, h] = e.caixa;
-          const idF = `mb-${id}-${i}`;
+          const ddx = agora.dx - antes.dx;
+          const ddy = agora.dy - antes.dy;
           const idC = `mk-${id}-${i}`;
-          const filtro = blur > 0.6 ? `url(#${idF})` : undefined;
-          const filtroDef =
-            blur > 0.6 ? (
-              <filter id={idF} x="-5%" y="-50%" width="110%" height="200%">
-                <feGaussianBlur stdDeviation={`0 ${blur.toFixed(2)}`} />
-              </filter>
-            ) : null;
+          const rastro = (no: React.ReactNode) => {
+            const dist = Math.hypot(ddx, ddy);
+            const n = dist < 2.5 ? 1 : Math.min(14, Math.ceil(dist / 8) + 1);
+            if (n === 1) return no;
+            return Array.from({ length: n }, (_, j) => {
+              const s = (j / (n - 1)) * OBTURADOR;
+              return (
+                <g key={j} opacity={1 / (j + 1)} transform={`translate(${(-ddx * s).toFixed(2)} ${(-ddy * s).toFixed(2)})`}>
+                  {no}
+                </g>
+              );
+            });
+          };
           const s = e.tipo === "texto" && p.conta ? contar(e.s, tw(t, p.em, 26, Easing.bezier(0.65, 0, 0.35, 1))) : undefined;
 
           // coluna: sobe de trás da própria linha de base (o bloco "cresce" com o número junto)
           if (p.papel === "coluna" && p.corte) {
-            const [cx0, cw, base] = p.corte;
+            const base = p.corte[2];
             return (
               <g key={i}>
                 <defs>
-                  {filtroDef}
                   <clipPath id={idC}>
-                    <rect x={cx0 - 10} y={-2000} width={cw + 20} height={base + 2000} />
+                    {/* só corta embaixo (linha de base): na horizontal o pan e o rastro passam livres */}
+                    <rect x={-4000} y={-2000} width={10000} height={base + 2000} />
                   </clipPath>
                 </defs>
                 <g clipPath={`url(#${idC})`}>
-                  <g transform={`translate(0 ${agora.dy})`} filter={filtro}>
-                    {e.tipo === "svg" ? <g fill="none" dangerouslySetInnerHTML={{ __html: e.markup }} /> : <Texto e={e} s={s} />}
-                  </g>
+                  {rastro(
+                    <g transform={`translate(${agora.dx} ${agora.dy})`}>
+                      {e.tipo === "svg" ? <g fill="none" dangerouslySetInnerHTML={{ __html: e.markup }} /> : <Texto e={e} s={s} />}
+                    </g>,
+                  )}
                 </g>
               </g>
             );
@@ -697,7 +718,7 @@ export const TelaFigmaAnimada: React.FC<{
             const markup =
               p.papel === "traco" ? e.markup.replace(/<path /g, `<path pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="${(1 - k).toFixed(4)}" `) : e.markup;
             return (
-              <g key={i} transform={`translate(0 ${agora.dy})`}>
+              <g key={i}>
                 {p.papel === "revelaX" ? (
                   <defs>
                     <clipPath id={idR}>
@@ -705,7 +726,11 @@ export const TelaFigmaAnimada: React.FC<{
                     </clipPath>
                   </defs>
                 ) : null}
-                <g fill="none" clipPath={p.papel === "revelaX" ? `url(#${idR})` : undefined} dangerouslySetInnerHTML={{ __html: markup }} />
+                {rastro(
+                  <g transform={`translate(${agora.dx} ${agora.dy})`}>
+                    <g fill="none" clipPath={p.papel === "revelaX" ? `url(#${idR})` : undefined} dangerouslySetInnerHTML={{ __html: markup }} />
+                  </g>,
+                )}
               </g>
             );
           }
@@ -714,30 +739,34 @@ export const TelaFigmaAnimada: React.FC<{
             const cx = x + w / 2;
             const cy = y + h / 2;
             return (
-              <g key={i} opacity={agora.opac} filter={filtro}>
-                <defs>{filtroDef}</defs>
-                <g
-                  fill="none"
-                  transform={`translate(${agora.dx} ${agora.dy}) translate(${cx} ${cy}) scale(${agora.escala}) translate(${-cx} ${-cy})`}
-                  dangerouslySetInnerHTML={{ __html: e.markup }}
-                />
+              <g key={i} opacity={agora.opac}>
+                {rastro(
+                  <g
+                    fill="none"
+                    transform={`translate(${agora.dx} ${agora.dy}) translate(${cx} ${cy}) scale(${agora.escala}) translate(${-cx} ${-cy})`}
+                    dangerouslySetInnerHTML={{ __html: e.markup }}
+                  />,
+                )}
               </g>
             );
           }
           const grupo = tit
-            ? `translate(0 ${agora.dy}) translate(${tit.X} ${tit.Y}) scale(${tit.S}) translate(${-tit.cx} ${-tit.cy})`
+            ? `translate(${agora.dx} ${agora.dy}) translate(${tit.X} ${tit.Y}) scale(${tit.S}) translate(${-tit.cx} ${-tit.cy})`
             : `translate(${agora.dx} ${agora.dy})`;
           return (
-            <g key={i} transform={grupo}>
+            <g key={i}>
               <defs>
-                {filtroDef}
                 <clipPath id={idC}>
-                  <rect x={x - 20} y={y - e.fs * 0.35} width={w + 40} height={h + e.fs * 0.35 + 6} />
+                  <rect x={x - 400} y={y - e.fs * 0.35} width={w + 800} height={h + e.fs * 0.35 + 6} />
                 </clipPath>
               </defs>
-              <g clipPath={`url(#${idC})`}>
-                <Texto e={e} s={s} dy={agora.reveal} filtro={filtro} />
-              </g>
+              {rastro(
+                <g transform={grupo}>
+                  <g clipPath={`url(#${idC})`}>
+                    <Texto e={e} s={s} dy={agora.reveal} />
+                  </g>
+                </g>,
+              )}
             </g>
           );
         })}

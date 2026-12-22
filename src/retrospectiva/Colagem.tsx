@@ -5,6 +5,8 @@ import { cor } from "../brand/theme";
 import { fontFamily } from "../fonts";
 import { MoscaF } from "./Familias";
 import { prog, useT } from "./Movimento";
+import type { Materia } from "./Familias";
+import { Card } from "./Mosaico";
 
 /*
  * Cenas 14 e 27 · colagem (referência: colagem de imprensa do "Welcome to Nu").
@@ -18,12 +20,19 @@ import { prog, useT } from "./Movimento";
 const M = "projects/retrospectiva-2026/midia/";
 type Janela =
   | { tipo: "video"; src: string; desde?: number; x: number; y: number; w: number; h: number; z: number; em?: number }
-  | { tipo: "foto"; src: string; x: number; y: number; w: number; h: number; z: number; foco?: string; em?: number }
-  | { tipo: "noticia"; veiculo: string; manchete: string; x: number; y: number; w: number; z: number; p?: number; tam?: number; em?: number };
+  /** `p`: paralaxe própria (padrão = z) */
+  | { tipo: "foto"; src: string; x: number; y: number; w: number; h: number; z: number; foco?: string; em?: number; p?: number }
+  | { tipo: "noticia"; veiculo: string; manchete: string; x: number; y: number; w: number; z: number; p?: number; tam?: number; em?: number }
+  /** card de matéria com logo do veículo + manchete palavra por palavra (o mesmo do mosaico de mídia) */
+  | { tipo: "materia"; m: Materia; x: number; y: number; w: number; z: number; p?: number; fs?: number; em?: number; vel?: number };
+export type { Janela };
 
 /** Desfoque de profundidade: só nas camadas de fundo (z < 0.85) e de frente (z > 1.2). */
-const desfoque = (z: number) => (z < 0.85 ? 5 : z > 1.2 ? 7 : 0);
+const desfoque = (z: number) => (z < 0.7 ? 14 : z < 0.85 ? 5 : z > 1.2 ? 7 : 0); // z < 0,7: fundo bem longe (IPO, ref. Nubank)
 const PAN = 900; // deslocamento total da câmera em z = 1
+const texto = (j: Janela) => j.tipo === "noticia" || j.tipo === "materia";
+/** ordem de desenho: manchete acima de tudo até o meio (z ≤ 1.05); só a frente (z 1.3) passa por cima */
+const plano = (j: Janela) => (texto(j) ? 1.06 + j.z / 100 : j.z);
 
 const Noticia: React.FC<{ j: Extract<Janela, { tipo: "noticia" }>; t: number; em: number }> = ({ j, t, em }) => {
   const tam = j.tam ?? 40;
@@ -52,7 +61,7 @@ export const Colagem: React.FC<{ janelas: Janela[]; dur: number; saiEm?: number;
   // posição na tela em cada quadro (x, y no meio do filme = layout de referência)
   const pos = (j: Janela, tt: number) => {
     const c = interpolate(tt, [0, dur], [-pan / 2, pan / 2]);
-    const p = j.tipo === "noticia" && j.p !== undefined ? j.p : j.z;
+    const p = (j.tipo === "noticia" || j.tipo === "materia" || j.tipo === "foto") && j.p !== undefined ? j.p : j.z;
     return { x: j.x - c * p, y: j.y };
   };
   const largura = (j: Janela) => j.w * j.z;
@@ -74,19 +83,19 @@ export const Colagem: React.FC<{ janelas: Janela[]; dur: number; saiEm?: number;
   return (
     <AbsoluteFill style={{ backgroundColor: semFundo ? undefined : cor.cinzaClaro, overflow: "hidden" }}>
       {[...ordem]
-        .sort((a, b) => a.j.z + (a.j.tipo === "noticia" ? 0.01 : 0) - (b.j.z + (b.j.tipo === "noticia" ? 0.01 : 0))) // manchete sempre acima dos vídeos do mesmo plano
+        .sort((a, b) => plano(a.j) - plano(b.j)) // manchete sempre acima das imagens do fundo e do meio
         .map(({ j, i, em }) => {
           if (t < em) return null;
           const { x, y } = pos(j, t);
           const w = largura(j);
-          const h = j.tipo === "noticia" ? undefined : j.h * j.z;
+          const h = j.tipo === "noticia" || j.tipo === "materia" ? undefined : j.h * j.z;
           const mola = spring({ frame: t - em, fps, config: { damping: 15, stiffness: 140, mass: 0.8 } });
           const k = saiK.indexOf(i);
           const ps = interpolate(t, [sai + k * passo, sai + k * passo + 13], [0, 1], {
             extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.5, 0, 0.75, 0),
           });
           const dy = (1 - mola) * 90 - ps * 1300;
-          const b = desfoque(j.z);
+          const b = texto(j) ? 0 : desfoque(j.z); // manchete nunca fora de foco
           const r = w >= 900 ? 30 : 16;
           return (
             <div
@@ -97,7 +106,11 @@ export const Colagem: React.FC<{ janelas: Janela[]; dur: number; saiEm?: number;
                 filter: b ? `blur(${b}px)` : undefined,
               }}
             >
-              {j.tipo === "noticia" ? (
+              {j.tipo === "materia" ? (
+                <div style={{ transform: `translateY(-50%) scale(${j.z})`, transformOrigin: "50% 50%", width: j.w, marginLeft: (w - j.w) / 2 }}>
+                  <Card m={j.m} k={(t - em) * (j.vel ?? 1)} w={j.w} fs={j.fs} />
+                </div>
+              ) : j.tipo === "noticia" ? (
                 <div style={{ transform: `translateY(-50%) scale(${j.z})`, transformOrigin: "50% 50%", width: j.w, marginLeft: (w - j.w) / 2 }}>
                   <Noticia j={j} t={t} em={em} />
                 </div>
@@ -127,7 +140,7 @@ const reel = (src: string, x: number, y: number, w: number, z: number, desde?: n
 /** Manchetes copiadas das matérias (enviadas pelo time em 2026-12-06), sem edição. */
 export const NOTICIAS_14 = {
   meio: { veiculo: "Meio & Mensagem", manchete: "Agibank escala Simone Mendes para campanha nacional" },
-  ge: { veiculo: "ge", manchete: "O Santos anunciou o Agibank como o novo patrocinador máster." },
+  ge: { veiculo: "Globo Esporte", manchete: "O Santos anunciou o Agibank como o novo patrocinador máster." },
   maquina: { veiculo: "Máquina do Esporte", manchete: "Santos e Agibank criam varal com 1,5 mil camisas na Vila Belmiro para promover abertura de contas" },
   maranhense: { veiculo: "O Maranhense", manchete: "Agibank consolida presença no Nordeste e patrocina o São João da Thay 2026 com ações exclusivas" },
 };
@@ -145,7 +158,7 @@ export const JANELAS_14: Janela[] = [
   // meio: Simone Mendes → Santos → varal → São João, cada manchete com as imagens dela
   comEm(filme("AGIBANK_HERO_30s_16x9_ON_YT_1.mp4", -40, 560, 600, 1, 5), 0),
   manchete("meio", 430, 250, 6),
-  comEm(reel("santos-2.mp4", 960, 330, 300, 1, 21), 22),
+  comEm(reel("santos-2.mp4", 960, 330, 300, 1, 17.8), 22),
   manchete("ge", 1490, 290, 36),
   comEm(filme("santos-1.mp4", 990, 810, 600, 1, 24), 52),
   manchete("maquina", 470, 790, 66),
@@ -162,7 +175,7 @@ const F = M + "feiras/leve/";
 const foto = (n: string, x: number, y: number, w: number, z: number, foco?: string): Janela => ({ tipo: "foto", src: F + n + ".jpg", x, y, w, h: (w * 2) / 3, z, foco });
 
 /** Manchete simulada já aprovada (mesmo texto da cena 27 anterior). */
-export const FACAMP = { veiculo: "Ranking FACAMP 2026", manchete: "Agibank é a empresa mais desejada para se trabalhar entre os estudantes da FACAMP." };
+export const FACAMP = { veiculo: "Ranking FACAMP 2026", manchete: "Agibank é a empresa mais desejada para se trabalhar entre os estudantes de Campinas." };
 
 export const JANELAS_27: Janela[] = [
   foto("DSC04347", -120, 250, 620, 0.75),

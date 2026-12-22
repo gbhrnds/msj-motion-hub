@@ -3,7 +3,7 @@
 //   - texto: <text> vivo em Agibank Sans (peso pelo nome da fonte do Illustrator), posição exata.
 // Uso: node scripts/figma/importa-ai-svg.cjs <pasta-svg> <pasta-saida-json> ids...
 //      (lê <pasta-svg>/RET-2026_<id>.svg e escreve <pasta-saida-json>/<id>.json)
-const { chromium } = require("playwright");
+const { chromium } = (() => { try { return require("playwright"); } catch { return require("./playwright-chrome.cjs"); } })();
 const fs = require("fs");
 const path = require("path");
 const [dirSvg, dirOut, ...ids] = process.argv.slice(2);
@@ -52,6 +52,8 @@ const FF = Object.entries(PESOS)
             }
             if (cs.opacity !== "1") e.setAttribute("opacity", cs.opacity);
           }
+          // máscara de recorte vinda de classe CSS (o Illustrator esconde sobras assim): vira atributo
+          if (cs.clipPath && cs.clipPath !== "none") e.setAttribute("clip-path", cs.clipPath.replace(/"/g, ""));
           e.removeAttribute("class");
           e.removeAttribute("style");
         });
@@ -63,14 +65,17 @@ const FF = Object.entries(PESOS)
         const tr = t.transform.baseVal.consolidate();
         const ox = tr ? tr.matrix.e : 0;
         const oy = tr ? tr.matrix.f : 0;
-        const fs = parseFloat(cs.fontSize);
-        const ls = cs.letterSpacing === "normal" ? 0 : parseFloat(cs.letterSpacing);
-        const spans = t.querySelectorAll("tspan");
-        const partes = spans.length ? [...spans] : [t];
+        // só as tspans "folha": cada uma com o próprio estilo (o Illustrator mistura peso e cor dentro de uma linha)
+        const spans = [...t.querySelectorAll("tspan")].filter((s) => !s.querySelector("tspan"));
+        const partes = spans.length ? spans : [t];
         for (const s of partes) {
+          const ss = getComputedStyle(s);
+          const fs = parseFloat(ss.fontSize);
+          const ls = ss.letterSpacing === "normal" ? 0 : parseFloat(ss.letterSpacing);
           const x = ox + (parseFloat(s.getAttribute("x")) || 0);
           const y = oy + (parseFloat(s.getAttribute("y")) || 0);
-          elementos.push({ tipo: "texto", s: s.textContent, peso: pesoDe(cs.fontFamily), fs: r2(fs), ls: r2(ls), cor: hex(cs.fill), x: r2(x), y: r2(y), caixa: caixa(s) });
+          if (y < 0 || y > 1080 + fs || x > 1920) continue; // fora da prancheta (sobras do arquivo)
+          elementos.push({ tipo: "texto", s: s.textContent, peso: pesoDe(ss.fontFamily), fs: r2(fs), ls: r2(ls), cor: hex(ss.fill), x: r2(x), y: r2(y), caixa: caixa(s) });
         }
       };
       const anda = (el) => {
@@ -78,6 +83,7 @@ const FF = Object.entries(PESOS)
           if (c.tagName === "defs" || c.tagName === "style" || c.tagName === "title") continue;
           if (c.tagName === "text") texto(c);
           else if (c.tagName === "g" && c.querySelector("text")) anda(c);
+          else if (caixa(c)[1] > 1080) continue; // fora da prancheta
           else {
             const bx = caixa(c);
             const nome = c.getAttribute("data-name") || c.id || c.tagName;
